@@ -1,5 +1,5 @@
 # Du lieu: lon, data/raw bat bien, khong commit
-data/
+/data/
 # Bi mat (API key)
 .env
 # Moi truong ao
