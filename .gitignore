@@ -1,0 +1,10 @@
+# Du lieu: lon, data/raw bat bien, khong commit
+data/
+# Bi mat (API key)
+.env
+# Moi truong ao
+.venv/
+venv/
+# File tam cua Python/pytest
+__pycache__/
+.pytest_cache/

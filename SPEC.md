@@ -1,0 +1,129 @@
+# SPEC — Quant trading
+
+> Mục tiêu hệ thống: **chứng minh một chiến lược CÓ hoặc KHÔNG có edge** bằng dữ liệu và kiểm định đáng tin cậy — không phải tạo ra backtest đẹp. Kết quả âm tính là kết quả hợp lệ.
+>
+> Ký hiệu: **[BẮT BUỘC]** = phải có để module "xong". **[MỞ RỘNG]** = làm sau, không chặn tiến độ. **[CHƯA XÁC MINH]** = phải kiểm tra thực tế trước khi dựa vào.
+
+## 1. Phạm vi
+- **Trade chính:** Binance USDⓈ-M perpetual **BTCUSDT**.
+- **Chỉ nghiên cứu, chưa trade:** Nasdaq-100.
+  - **QQQ ETF**: dữ liệu ngày, nguồn chính để nghiên cứu ý tưởng Nasdaq. Chỉ hỗ trợ chiến lược khung ngày.
+  - **QQQUSDT** (Binance perp, niêm yết 2026-04-06): chỉ để so sánh với QQQ ETF. Không trade.
+- **Dữ liệu Binance:** nến last price (15m, 1h, 4h, 1d), **nến mark price**, lịch sử funding (`fundingRate`, `fundingTime`, `markPrice`), thông tin chu kỳ funding (`fundingInfo` → `fundingIntervalHours`). Sau này: aggTrades.
+- **Nguồn:** data.binance.vision + API công khai Binance. QQQ ETF: **Yahoo chart API** (từ 1999-03-10, ngày QQQ bắt đầu giao dịch), đối chiếu với chỉ số Nasdaq-100 `^NDX`. Stooq đã bị thay (2026-12-03): Stooq chặn tải tự động; Nasdaq.com (403) và FRED (không phản hồi) cũng không dùng được. Đổi nguồn tiếp → hỏi trước.
+- **Phong cách trade:** theo xu hướng khung lớn. D1/H4 xác định trạng thái thị trường (tăng / giảm / nhịp hồi / đi ngang); H1/M15 tìm điểm vào (FVG, sweep...) cùng chiều. Đi ngang → không trade.
+- **KHÔNG làm** (cho đến khi được yêu cầu): HFT, order book/heatmap, options, ML, web dashboard. Không thêm công nghệ/mô hình chỉ để dự án phức tạp hơn.
+
+## 2. Cấu trúc thư mục
+```
+Quant trading/
+├── CLAUDE.md
+├── SPEC.md
+├── lab/
+│   ├── data/        # tải, kiểm tra, lưu Parquet
+│   ├── signals/     # mỗi tín hiệu 1 hàm: df -> Series {-1, 0, 1} hoặc forecast số thực
+│   ├── backtest/    # engine, execution, chi phí, metrics
+│   ├── validation/  # train/test, walk-forward, bootstrap, thống kê, multiple testing
+│   ├── risk/        # sizing, liquidation, VaR/CVaR, stress test
+│   └── live/        # bot (module 8)
+├── data/raw/        # bất biến, không commit lên git
+├── data/processed/
+├── research/        # notebook + báo cáo .md + trials.csv
+└── tests/
+```
+
+## 3. Hợp đồng dữ liệu (data contract)
+- **Nến (last price và mark price, lưu riêng):** index `open_time` (UTC), cột `open, high, low, close, volume` (mark price không có volume), float64. Tăng dần, không trùng.
+- **Funding:** index `funding_time` (UTC), cột `rate`, `mark_price`. Chu kỳ lấy từ dữ liệu thực tế / `fundingInfo`, **không giả định 8 giờ**.
+- **QQQ ETF:** index `close_time` = 16:00 America/New_York → UTC (giá đóng cửa chỉ biết từ lúc đó). Cột `open, high, low, close, volume` = **chỉ điều chỉnh split**; `close_raw` = giá giao dịch thật; `close_adj` = **split + cổ tức** (đã xác minh: tự tính lại từ 90 lần cổ tức theo phương pháp CRSP khớp Yahoo ≤ 0.1%).
+- **QQQUSDT:** cột `us_session` (sàn Mỹ mở 9:30–16:00 New York, tính DST và ngày lễ). Lịch ngày lễ cần thư viện → hỏi trước.
+- **Holdout [BẮT BUỘC]:** 12 tháng dữ liệu gần nhất (tính tại thời điểm tải lần đầu) bị **khóa** — ghi mốc ngày vào `research/holdout.md`. Mọi hàm đọc dữ liệu mặc định cắt bỏ khoảng này; muốn đọc phải gọi rõ `include_holdout=True`. Không vẽ, không thống kê, không backtest trên holdout cho đến khi chiến lược đã chốt; mở **một lần duy nhất**, ghi vào `trials.csv`, không chỉnh chiến lược sau khi mở.
+- **Kiểm tra chất lượng [BẮT BUỘC]** — ghi vào báo cáo chất lượng, không tự "sửa":
+  gap (nến thiếu), trùng timestamp, sai/lệch múi giờ, OHLC bất hợp lệ (high < max(open, close), low > min(open, close), giá ≤ 0), giá trị ngoại lai bất thường, và **nhất quán giữa nguồn** (data.binance.vision vs API trên cùng khoảng; last vs mark lệch bất thường).
+
+## 4. Quy ước backtest
+**Thời điểm**
+- Tín hiệu tính đến hết nến t → vào lệnh ở `open[t+1]`.
+- **Nhiều khung thời gian [BẮT BUỘC]:** tại thời điểm t của khung nhỏ, chỉ được dùng **nến khung lớn đã đóng gần nhất** (10h ngày 5 chỉ thấy nến D1 ngày 4, nến H4 đóng lúc 8h). Có một hàm duy nhất để ghép khung lớn vào khung nhỏ; mọi chỗ khác phải dùng hàm này.
+
+**Loại giá [BẮT BUỘC]**
+- Vào/ra lệnh thường, take profit: last price.
+- Stop loss: theo cấu hình `stop_trigger` = `last` hoặc `mark` (Binance cho chọn), mặc định `mark`.
+- Thanh lý: **luôn theo mark price**.
+
+**Thứ tự sự kiện trong một nến (intrabar) [BẮT BUỘC]**
+- OHLC không cho biết sự kiện nào xảy ra trước. Khi nhiều sự kiện có thể xảy ra trong cùng nến, giả định thứ tự **bất lợi nhất**: thanh lý → stop loss → take profit.
+- Giả định bất lợi nhất có thể **giết nhầm edge thật**. Vì vậy engine phải **đếm tỷ lệ lệnh rơi vào nến mơ hồ** và in trong metrics. Nếu tỷ lệ > 5% → **[BẮT BUỘC]** dùng nến 1m để xác định thứ tự thật và báo cáo cả hai kết quả (bảo thủ vs 1m). Nếu ≤ 5% → giữ giả định bảo thủ.
+
+**Khớp lệnh stop [BẮT BUỘC]**
+- Giá kích hoạt ≠ giá khớp. Giá khớp stop = giá kích hoạt + trượt giá bất lợi.
+- Nếu nến mở cửa **vượt qua** stop (gap) → khớp tại `open` của nến đó, không phải tại giá stop.
+- Trượt giá stop **không cố định**: tăng theo biến động (ví dụ tỷ lệ với ATR hoặc biên độ nến). Tham số cụ thể là giả định → phải chạy kiểm tra độ nhạy.
+
+**Thanh lý [BẮT BUỘC khi dùng đòn bẩy]**
+- Vốn nhỏ → chỉ ở tier thấp nhất: tính giá thanh lý gần đúng từ đòn bẩy và maintenance margin rate của tier 1 (isolated margin).
+- **Luật an toàn:** mỗi lệnh phải có giá thanh lý nằm xa hơn stop loss ít nhất `liq_buffer` (tham số, ví dụ 1 ATR). Lệnh vi phạm → engine báo lỗi, không cho chạy. Nếu thanh lý vẫn xảy ra (gap) → mất ký quỹ của vị thế, ghi `liquidation` trong trade log.
+- [MỞ RỘNG] Mô hình đầy đủ nhiều tier, cross margin.
+
+**Chi phí [BẮT BUỘC]**
+- Phí taker/maker theo biểu phí hiện hành (tham số, mặc định taker 0.05% **[CHƯA XÁC MINH]**).
+- Trượt giá vào lệnh thường: tham số, có kiểm tra độ nhạy.
+- Funding: tại đúng `fundingTime` thực tế, theo `rate × giá trị vị thế (mark price)`, chỉ khi đang giữ vị thế tại thời điểm đó.
+
+**Output mỗi lần chạy:** trade log (có cột lý do thoát: tp / sl / liquidation / signal / end), đường vốn, metrics GROSS và NET.
+
+## 5. Metrics bắt buộc
+Số lệnh, tỷ lệ thắng, R trung bình, EV/lệnh (net), profit factor, Sharpe (năm hóa), max drawdown, chuỗi thua dài nhất, số lệnh bị thanh lý, % lệnh rơi vào nến mơ hồ, phân bổ lệnh theo trạng thái thị trường, EV và khoảng tin cậy 95% (bootstrap), t-stat kèm ghi chú giả định. In cả GROSS và NET.
+
+## 6. Ba tầng kiểm chứng
+Một chiến lược chỉ được coi là **ứng viên có edge** khi qua cả ba tầng. Không tầng nào đảm bảo lợi nhuận tương lai.
+
+**Tầng A — Backtest validity** (kết quả có được tính đúng không?) — Module 4
+1. Buy & hold: khớp thay đổi giá (trừ phí vào/ra) với sai số < 0.01%.
+2. Tín hiệu ngẫu nhiên (1000 lần): EV trung bình ≈ −chi phí.
+3. Tín hiệu "nhìn trộm" dùng `close[t+1]`: bị phát hiện/chặn.
+4. Chuỗi giá tự tạo, kết quả tính tay (5–10 lệnh): khớp từng lệnh.
+5. Test execution: stop bị gap → khớp ở open; stop và TP cùng nến → stop trước; lệnh vi phạm `liq_buffer` bị chặn; funding tính đúng khi chu kỳ đổi (8h → 4h).
+6. Test nhiều khung thời gian: cố tình dùng nến D1/H4 **chưa đóng** → test phải phát hiện; hàm ghép khung chỉ trả về nến đã đóng.
+7. Test holdout: hàm đọc dữ liệu mặc định không trả về khoảng holdout.
+
+**Tầng B — Statistical validity** (kết quả có ý nghĩa thống kê không?) — Module 5
+- Phân phối lợi nhuận lệnh, autocorrelation của kết quả lệnh.
+- Khoảng tin cậy bằng bootstrap; **block bootstrap thử nhiều độ dài khối** và báo cáo độ nhạy (không chọn một độ dài cố định).
+- t-stat: **mốc tham chiếu mặc định t ≈ 3** (Harvey, Liu & Zhu 2016 — do nhiều lần thử), luôn **kèm** đánh giá: các lệnh có độc lập không, đuôi dày, số lần thử. Mốc tham chiếu, không phải quy tắc tự động pass/fail.
+- **Multiple testing [BẮT BUỘC]:** `research/trials.csv` được **dùng trong đánh giá** — báo cáo số lần thử liên quan và điều chỉnh kết quả theo số lần thử (ví dụ Deflated Sharpe Ratio [MỞ RỘNG]).
+
+**Tầng C — Out-of-sample validity** (có tồn tại trên dữ liệu chưa dùng để thiết kế?) — Module 5, 8
+- Train/test chia theo thời gian, walk-forward, các giai đoạn chưa thấy — **chỉ trên dữ liệu ngoài holdout**.
+- Holdout (mục 3): kiểm tra cuối cùng, mở một lần duy nhất.
+- Paper trading (Module 8) chỉ kiểm tra **vận hành**, không phải bằng chứng thống kê của edge.
+
+## 7. Roadmap module
+| # | Module | Yêu cầu chính | Xong khi |
+|---|---|---|---|
+| 1 | Data | BTCUSDT last + mark price (1h, 4h, 1d), funding + fundingInfo (≥ 3 năm); QQQ ETF; QQQUSDT 1h; kiểm tra chất lượng mục 3; **khóa holdout 12 tháng** | Có dữ liệu + báo cáo chất lượng + `research/holdout.md`; test data contract và test holdout pass; mục [CHƯA XÁC MINH] về QQQ đã xác minh hoặc ghi rõ giới hạn |
+| 2 | Khám phá thống kê (ngoài holdout) | Phân phối return, fat tails, autocorrelation, volatility clustering; **% thời gian BTC ở mỗi trạng thái** (tăng / giảm / hồi / đi ngang) | Có báo cáo trước khi xây chiến lược |
+| 3 | Signals | **`regime` khung lớn** (D1/H4): chốt trước 2–3 định nghĩa — giá vs MA + độ dốc MA, lợi nhuận N ngày, cấu trúc đỉnh/đáy — và định nghĩa nhịp hồi; tín hiệu vào lệnh FVG, liquidity sweep, funding. Mỗi tín hiệu có định nghĩa toán học, input/output rõ, không yếu tố cảm tính | Test trên dữ liệu tự tạo pass; **đối chiếu với nhật ký giao dịch thật** để kiểm tra code mô tả đúng setup đang trade |
+| 4 | Backtest engine | Mục 4 đầy đủ | Pass toàn bộ Tầng A (7 nhóm test) |
+| 5 | Validation | Tầng B + Tầng C | Có báo cáo OOS + đánh giá multiple testing, không chỉ kết quả train |
+| 6 | Research (3–5 bài). **Bài 1:** setup ICT có lọc xu hướng khung lớn vs không lọc — EV out-of-sample có cao hơn không? | Giả thuyết → phương pháp → thí nghiệm → kết quả → kết luận; lưu cả kết quả âm | Báo cáo tái lập được (chạy lại ra cùng kết quả) |
+| 7 | Risk | **[BẮT BUỘC]** sizing theo ATR/biến động; block bootstrap Monte Carlo drawdown; stress test (lịch sử: 3/2020, 5/2022, 11/2022 + kịch bản giả định như gap qua stop); **edge decay: chạy lại với EV giảm 0–100%**. **[MỞ RỘNG]** risk of ruin, VaR & CVaR, tương quan BTC–QQQ, Kelly, GARCH, Monte Carlo đuôi dày | Báo cáo phân phối rủi ro, drawdown, kịch bản bất lợi và mức suy giảm edge mà chiến lược còn chịu được |
+| 8 | Paper trading / live readiness | Testnet ≥ 4 tuần, dùng chung hàm signal; so sánh giá vào/ra, phí, funding dự kiến vs thực tế; ghi lỗi và độ lệch | Xác nhận hệ thống vận hành đúng. **Không** dùng làm bằng chứng edge |
+
+## 8. Giới hạn đã biết
+- BTC perp chỉ có vài năm dữ liệu, ít chu kỳ thị trường → kết luận walk-forward yếu hơn thị trường cổ phiếu lâu đời.
+- Block bootstrap giữ được một phần cấu trúc phụ thuộc thời gian, nhưng không giải quyết thay đổi chế độ thị trường hay overfitting.
+- Stress test không bao phủ được mọi rủi ro.
+- Kết quả trên QQQ ETF (giờ sàn Mỹ) không áp dụng thẳng cho QQQUSDT (24/7).
+
+## 9. Quyết định còn chờ xác minh
+- [x] Nguồn QQQ: Yahoo, đủ từ 1999-03-10; có giá thật, giá điều chỉnh split và giá điều chỉnh split + cổ tức (xem mục 3). Giới hạn: chưa có nhà cung cấp giá QQQ thứ hai độc lập. Đối chiếu bằng ^NDX: lịch giao dịch khớp 100%, lợi nhuận ngày lệch trung vị 0.03% từ 2010; 145 ngày lệch > 1%, phần lớn ở 1999–2003, ghi trong `research/data_quality.md`, không sửa.
+- [x] Lịch ngày lễ sàn Mỹ: tự viết danh sách NYSE 2026–2027 trong `lab/data/us_calendar.py` (đối chiếu nyse.com 2026-12-03), không thêm thư viện. Hết 2027 phải bổ sung.
+- [ ] Biểu phí Binance hiện hành cho tài khoản của bạn.
+- [ ] Maintenance margin rate tier 1 của BTCUSDT (để tính thanh lý) — cần trước Module 4.
+- [ ] Biểu phí, `stop_trigger`, `liq_buffer`: cần trước Module 4, **không** chặn Module 1.
+- [x] Mặc định `stop_trigger` = `mark` — khớp cách chủ dự án đặt stop khi trade thật (xác nhận 2026-12-03).
+
+## 10. Trạng thái
+- [x] Module 1 — xong 2026-12-03. BTCUSDT last + mark (1h, 4h, 1d) và funding 2021-01 → 2026-12, QQQUSDT 1h + `us_session`, QQQ ETF 1999-03 → 2026-12, `research/data_quality.md`, `research/holdout.md` (mốc 2025-12-03), 50 test pass (gồm test data contract trên file Parquet thật).
+  - Ghi chú dữ liệu: mark price trên vision thủng 9 ngày → đã bù từ API (ghi trong báo cáo). `mark_price` của funding trống trước 2023-10-31 (API không có) → để NaN.
