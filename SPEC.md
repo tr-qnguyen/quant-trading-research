@@ -121,8 +121,9 @@ Một chiến lược chỉ được coi là **ứng viên có edge** khi qua c�
 - [x] Lịch ngày lễ sàn Mỹ: tự viết danh sách NYSE 2026–2027 trong `lab/data/us_calendar.py` (đối chiếu nyse.com 2026-12-03), không thêm thư viện. Hết 2027 phải bổ sung.
 - [ ] Biểu phí Binance hiện hành cho tài khoản của bạn.
 - [ ] Maintenance margin rate tier 1 của BTCUSDT (để tính thanh lý) — cần trước Module 4.
-- [ ] Biểu phí, `stop_trigger`, `liq_buffer`: cần trước Module 4, **không** chặn Module 1.
-- [x] Mặc định `stop_trigger` = `mark` — khớp cách chủ dự án đặt stop khi trade thật (xác nhận 2026-12-03).
+- [ ] Biểu phí, `liq_buffer`: cần trước Module 4, **không** chặn Module 1.
+- [x] `stop_trigger` = `mark` — khớp cách chủ dự án đặt stop khi trade thật (xác nhận 2026-12-03, nhắc lại 2026-12-04).
+- [x] Giờ phiên cho setup ICT = killzone kiểu ICT theo giờ New York (Asia 20:00–00:00, London 02:00–05:00, NY 07:00–10:00), chi tiết ở `research/ICT_RULES.md` (xác nhận 2026-12-04).
 
 ## 10. Trạng thái
 - [x] Module 1 — xong 2026-12-03. BTCUSDT last + mark (1h, 4h, 1d) và funding 2021-01 → 2026-12, QQQUSDT 1h + `us_session`, QQQ ETF 1999-03 → 2026-12, `research/data_quality.md`, `research/holdout.md` (mốc 2025-12-03), 50 test pass (gồm test data contract trên file Parquet thật).

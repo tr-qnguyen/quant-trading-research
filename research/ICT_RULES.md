@@ -24,9 +24,8 @@ Mọi biến thể khai báo trước; mỗi biến thể chạy = 1 dòng `tria
 ## 2. Liquidity
 - [~] Liquidity D1 = đỉnh/đáy ngày trước + swing high/low D1 chưa bị quét.
 - [x] Đỉnh/đáy phiên Asia, London, New York.
-- [ ] Giờ phiên: "trên mạng" có hai quy ước khác nhau — chủ dự án chọn một:
-  - (A) Killzone kiểu ICT, theo giờ New York (tự tính giờ mùa hè): Asia 20:00–00:00, London 02:00–05:00, NY 07:00–10:00.
-  - (B) Phiên giao dịch đầy đủ: Tokyo 09:00–15:00 giờ Tokyo, London 08:00–16:30 giờ London, NY 09:30–16:00 giờ New York.
+- [x] Giờ phiên = (A) killzone kiểu ICT, theo giờ New York (tự tính giờ mùa hè): Asia 20:00–00:00, London 02:00–05:00, NY 07:00–10:00.
+  Phiên Asia bắt đầu 20:00 tối HÔM TRƯỚC theo giờ New York.
   Lưu trong code theo giờ địa phương của từng sàn rồi đổi sang UTC (dùng `zoneinfo` có sẵn trong Python, không cần thư viện mới).
 
 ## 3. Vùng vào lệnh (H1, H4)
@@ -53,7 +52,7 @@ Mọi biến thể khai báo trước; mỗi biến thể chạy = 1 dòng `tria
 - [x] Đặt sau thanh khoản gần nhất có nguy cơ bị quét, cộng thêm khoảng đệm để tránh bị quét rồi quay đầu.
 - [~] "Thanh khoản gần nhất" = swing M15 gần nhất phía sau entry (N như mục 1).
 - [~] Khoảng đệm = 0.2 × ATR(14) M15 (không dùng pip: BTC từ 16k lên 100k+, pip cố định sẽ sai).
-- [ ] Trigger SL theo mark hay last (SPEC: stop_trigger) — xem lệnh của bạn đặt trên Binance đang chọn loại nào.
+- [x] Trigger SL theo **mark price** (SPEC: `stop_trigger = mark`).
 
 ## 7. Take profit
 - [x] TP tại thanh khoản phía đối diện; chỉ trade nếu R:R ≥ 2, tính SAU khi đã trừ phí ước lượng.
