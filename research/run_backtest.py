@@ -3,12 +3,14 @@ Run: python -m research.run_backtest --layer 0 --tp first --risk 0.02 --max-open
 """
 import argparse
 import json
+from pathlib import Path
 
 from lab.backtest import engine, metrics, trials
 from lab.data.store import PROCESSED, load
 from lab.signals import ict
 
 STRATEGY, VERSION = "ict_fvg", "0.1.0"
+TRADES = Path(__file__).parent / "trades"   # one trade log per trial, read by Module 5
 
 
 def main():
@@ -24,7 +26,8 @@ def main():
     names = [f"BTCUSDT_last_{k}" for k in ict.FREQ] + ["BTCUSDT_mark_15m", "BTCUSDT_funding"]
     record = {"strategy": STRATEGY, "strategy_version": VERSION, "timeframe": "15m entry, 1h/4h zones, 1d/4h trend",
               "data_hash": trials.data_hash([PROCESSED / f"{n}.parquet" for n in names]),
-              "params": {"layer": args.layer, "signal": signal_cfg, "backtest": bt_cfg},
+              "params": {"layer": args.layer, "signal": signal_cfg, "backtest": bt_cfg,
+                         "engine_version": engine.ENGINE_VERSION},
               "costs": {k: bt_cfg[k] for k in ("fee_taker", "fee_maker", "slip_entry", "slip_stop_frac",
                                                  "slip_stop_atr")} | {"funding": "real fundingTime and rate"}}
     try:
@@ -44,6 +47,8 @@ def main():
         trials.log_trial(record)
         raise
     tid = trials.log_trial(record)
+    TRADES.mkdir(exist_ok=True)
+    trades.to_parquet(TRADES / f"{tid}.parquet")
     print(f"{tid}: {json.dumps(s, default=str, indent=1)}")
     if s.get("ambiguous_pct", 0) > 5:
         print("WARNING: > 5% of trades hit stop and take-profit in the same bar -> SPEC requires a 1m re-check")

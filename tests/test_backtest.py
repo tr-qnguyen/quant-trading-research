@@ -182,6 +182,13 @@ def test_liquidation_on_gap_loses_margin():
     assert tr.net_pnl == pytest.approx(-tr.margin - 0.0005 * tr.qty * 100)
 
 
+def test_stop_before_liquidation_without_gap():
+    # bar 2 opens at 99 (between stop 95 and liquidation ~75.3) and spikes to 70: the stop is met first
+    df = ohlc([[100, 100, 100, 100], [100, 100.5, 99.5, 100], [99, 99, 70, 72], [72, 73, 71, 72]])
+    trades, _ = run(df, [setup(df, 0, 1, 95, 110)], dict(CFG, liq_buffer_atr=0.0))
+    assert trades.exit_reason.iloc[0] == "stop" and trades.exit_fill.iloc[0] == pytest.approx(95 - 95 * 0.0002)
+
+
 def test_max_open_limits_concurrent_trades():
     rows = [setup(HAND, 0, 1, 98, 104), setup(HAND, 1, 1, 98, 104)]
     trades, skipped = run(HAND, rows)

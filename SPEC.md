@@ -53,6 +53,7 @@ Quant trading/
 
 **Thứ tự sự kiện trong một nến (intrabar) [BẮT BUỘC]**
 - OHLC không cho biết sự kiện nào xảy ra trước. Khi nhiều sự kiện có thể xảy ra trong cùng nến, giả định thứ tự **bất lợi nhất**: thanh lý → stop loss → take profit.
+  - [~] (2026-12-04, engine 0.2.0) Thanh lý vs stop: giá thanh lý nằm xa hơn stop nên đường giá liên tục chạm stop trước → chỉ tính thanh lý khi nến mark MỞ CỬA vượt giá thanh lý (gap) hoặc stop không kích hoạt. Thấy qua 2 lệnh ở T00001 (nến CPI 14/02/2023).
 - Giả định bất lợi nhất có thể **giết nhầm edge thật**. Vì vậy engine phải **đếm tỷ lệ lệnh rơi vào nến mơ hồ** và in trong metrics. Nếu tỷ lệ > 5% → **[BẮT BUỘC]** dùng nến 1m để xác định thứ tự thật và báo cáo cả hai kết quả (bảo thủ vs 1m). Nếu ≤ 5% → giữ giả định bảo thủ.
 
 **Khớp lệnh stop [BẮT BUỘC]**
@@ -139,6 +140,13 @@ Một chiến lược chỉ được coi là **ứng viên có edge** khi qua c�
 - [x] Module 1 bổ sung 2026-12-04: nến 15m last + mark (2021-01 → 2026-12), 207 648 nến; mark 15m thiếu 1 nến (ghi trong báo cáo, không sửa). Code đổi toàn bộ comment/nhãn sang tiếng Anh (CLAUDE.md).
 - [x] Module 3 — xong 2026-12-04 (tạm). Chủ dự án xem 10 chart (`research/setup_charts/`): "chưa ưng 1 vài tấm nhưng tạm ổn". Giữ mặc định: FVG tối thiểu 0.1 × ATR, SL = swing M15 chưa bị quét ± 0.2 ATR. 103 test pass.
 - [x] Module 4 — xong 2026-12-04: `lab/backtest/` (engine, metrics, trials), `lab/validation/lookahead.py`, `research/run_backtest.py`. Tầng A: 7 nhóm test pass (117 test toàn bộ). Chạy thật lần đầu: trial T00001–T00004 (lớp 0, TP first, rủi ro 2%/3%, tối đa 1/3 lệnh), dữ liệu 2021-01-01 → 2025-12-02. Chưa có: thứ tự 1m cho nến mơ hồ (chỉ tải khi > 5%).
+- [x] Module 5 — xong 2026-12-04: `lab/validation/evaluate.py` (t-test, block bootstrap nhiều độ dài khối, Holm, phụ thuộc lệnh lớn nhất, chia thời gian), `research/validate.py` → `research/module5_report.md`. Dữ liệu 2021-01-01 → 2025-12-02. 124 test pass.
+  - 64 trial (T00001–T00064; T00005–T00064 = lưới 60 biến thể khai báo trước, engine 0.2.0). Engine 0.2.0: chỉ thanh lý khi nến mark mở cửa vượt giá thanh lý (xem mục 4).
+  - **Kết luận: không có ứng viên có edge.** Không biến thể nào có p Holm < 1 trên 64 trial; không biến thể nào đạt t ≈ 3.
+    - TP "first" và "fixed": R trung bình NET −0.02 → −0.32 (GROSS ≈ 0); CI bootstrap 95% hầu hết nằm hẳn dưới 0. Chi phí ≈ 0.2R/lệnh vì SL sát (đòn bẩy TB ~30x).
+    - TP "farthest": R trung bình dương nhờ 1–3 lệnh (một lệnh +490R, long 01/2023 → TP đỉnh lịch sử, giữ 14 tháng); bỏ 3 lệnh lớn nhất → âm. Ngoài mẫu (từ 2024-01-01) âm ở cả 10 biến thể.
+    - Chọn biến thể tốt nhất trong mẫu (L4 farthest) → ngoài mẫu −0.67R/lệnh.
+    - Lớp 4 (xác nhận M15) tốt nhất trong nhóm first/fixed (≈ −0.02 đến −0.10R) nhưng chỉ ~110 lệnh, CI rộng chứa 0.
   - `lab/signals/`: `mtf.align_closed` (hàm DUY NHẤT ghép khung lớn, chỉ nến đã đóng), `structure` (ATR, swing fractal, xu hướng HH/HL, 3 định nghĩa regime: MA, momentum, structure), `fvg` (FVG/IFVG có vòng đời), `liquidity` (đỉnh/đáy ngày trước, swing D1, phiên killzone, đánh dấu bị quét, tín hiệu sweep), `ict` (setup theo `research/ICT_RULES.md`, lớp 0/1/3/4 qua config).
   - `tests/test_signals.py`: 24 test trên dữ liệu tự tạo, gồm test nến khung lớn chưa đóng (Tầng A #6) và test không look-ahead cho toàn bộ setup (cắt dữ liệu giữa chừng → setup trước điểm cắt không đổi). Test này đã bắt một lỗi thật (so thời gian micro giây với nano giây → TP dùng mức giá tương lai), đã sửa. Toàn bộ: 99 test pass.
   - Số setup ngoài holdout (2021-01 → 2025-12, TP "first"): lớp 0: 623, lớp 1: 946, lớp 2: 404, lớp 3: 408, lớp 4: 109 (sau khi sửa SL = swing chưa bị quét) (lớp 2–4 cộng dồn premium/discount). Chỉ đếm, chưa tính lãi lỗ.

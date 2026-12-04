@@ -13,7 +13,10 @@ Execution model:
 - Stop: triggered by `stop_trigger` price (mark by default), filled on last price at the stop, or at the open if
   the bar opens beyond it, minus slippage max(slip_stop_frac × price, slip_stop_atr × ATR). Taker fee.
 - Take-profit: limit at tp (or at a better open), maker fee, no slippage.
-- Same-bar ambiguity: worst case liquidation -> stop -> take-profit, and the trade is flagged `ambiguous`.
+- Same-bar ambiguity: worst case stop/liquidation before take-profit, and the trade is flagged `ambiguous`.
+  Liquidation vs stop is not ambiguous: the liquidation price lies beyond the stop, so a continuous mark path
+  meets the stop first. Liquidation is taken only when the bar's mark opens beyond it (gap) or the stop did not
+  trigger (stop_trigger = last while the mark spikes).
 - Funding: at every real funding_time with entry_time <= funding_time < close of the exit bar,
   cash -= side × rate × qty × mark price. Missing funding mark price -> open of the mark M15 bar containing it.
 - A bar with no mark data triggers stops and liquidation on last price; counted in `mark_missing_bars`.
@@ -24,6 +27,7 @@ import pandas as pd
 from lab.signals.structure import atr
 
 BAR = pd.Timedelta("15min")
+ENGINE_VERSION = "0.2.0"  # 0.2.0: liquidation only on a mark gap or untriggered stop
 BASE_CFG = {
     "initial_equity": 1000.0,
     "risk_frac": 0.02,           # rulebook 8: 2% and 3%
@@ -88,6 +92,7 @@ def run_backtest(setups, last, mark, funding, cfg):
     m_open, m_high, m_low = (mk[k].to_numpy(float) for k in ("open", "high", "low"))
     no_mark = np.isnan(m_low) | np.isnan(m_high)
     liq_low, liq_high = np.where(no_mark, l, m_low), np.where(no_mark, h, m_high)
+    liq_open = np.where(np.isnan(m_open), o, m_open)
     trig_low, trig_high = (liq_low, liq_high) if cfg["stop_trigger"] == "mark" else (l, h)
     a = atr(last, cfg["atr_n"]).to_numpy()
     f_time, f_rate, f_mark = _funding_rates(funding, mark)
@@ -143,7 +148,7 @@ def run_backtest(setups, last, mark, funding, cfg):
         if j is None:
             j, reason, exit_ref = n - 1, "end", c[n - 1]
             exit_fill, fee_rate = exit_ref * (1 - d * cfg["slip_entry"]), cfg["fee_taker"]
-        elif liq_hit:
+        elif liq_hit and (not stop_hit or d * (liq - liq_open[j]) >= 0):
             reason, exit_ref, exit_fill, fee_rate = "liquidation", liq, liq, 0.0
         elif stop_hit:
             exit_ref = o[j] if d * (o[j] - stop) <= 0 else stop
