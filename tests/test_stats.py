@@ -97,3 +97,52 @@ def test_regime_momentum():
 def test_spell_lengths():
     out = stats.spell_lengths(pd.Series([np.nan, "a", "a", "b", "a"], dtype=object))
     assert out.label.tolist() == ["a", "b", "a"] and out.length.tolist() == [2, 1, 1]
+
+
+def days(labels, start="2024-01-01"):
+    return pd.Series(labels, index=pd.date_range(start, periods=len(labels), freq="D", tz="UTC"), dtype=object)
+
+
+def test_markov_counts_skips_gaps():
+    s = days(["a", "a", "b", "a", None, "b", "b"]).drop(pd.Timestamp("2024-01-05", tz="UTC"))
+    c1 = stats.markov_counts(s)
+    assert c1.loc["a", "a"] == 1 and c1.loc["a", "b"] == 1 and c1.loc["b", "a"] == 1 and c1.loc["b", "b"] == 1
+    assert c1.values.sum() == 4  # 04→06 là chỗ hổng, không đếm
+    c2 = stats.markov_counts(s, order=2)
+    assert c2.values.sum() == 2 and c2.loc[("a", "a"), "b"] == 1 and c2.loc[("a", "b"), "a"] == 1
+
+
+def test_markov_counts_nan_breaks_chain():
+    c = stats.markov_counts(days(["a", np.nan, "a", "a"]))
+    assert c.values.sum() == 1
+
+
+def test_transition_probs_and_dwell():
+    P = stats.transition_probs(pd.DataFrame([[9, 1], [5, 5]], index=["a", "b"], columns=["a", "b"]))
+    assert P.loc["a", "a"] == pytest.approx(0.9)
+    assert stats.dwell_time(P).tolist() == pytest.approx([10.0, 2.0])
+
+
+@pytest.mark.parametrize("x,df", [(3.841459, 1), (5.991465, 2), (7.814728, 3), (11.0705, 5), (18.30704, 10), (31.41043, 20)])
+def test_chi2_sf_critical_values(x, df):
+    assert stats.chi2_sf(x, df) == pytest.approx(0.05, abs=1e-5)
+
+
+def simulate(next_state, n, seed):
+    rng = np.random.default_rng(seed)
+    x = [0, 1]
+    for _ in range(n):
+        x.append(next_state(x, rng))
+    return days([str(v) for v in x])
+
+
+def test_markov_order_test_first_order_not_rejected():
+    P = np.array([[0.8, 0.15, 0.05], [0.2, 0.6, 0.2], [0.1, 0.3, 0.6]])
+    res = stats.markov_order_test(simulate(lambda x, rng: rng.choice(3, p=P[x[-1]]), 20000, 1))
+    assert res["df"] == 12 and res["p_value"] > 0.01
+
+
+def test_markov_order_test_second_order_rejected():
+    # 80% lặp lại trạng thái của hôm kia: hôm qua một mình không đủ để dự đoán
+    step = lambda x, rng: x[-2] if rng.random() < 0.8 else rng.integers(3)
+    assert stats.markov_order_test(simulate(step, 5000, 2))["p_value"] < 1e-6

@@ -131,4 +131,7 @@ Một chiến lược chỉ được coi là **ứng viên có edge** khi qua c�
 - [x] Module 2 — xong 2026-12-03. `lab/validation/stats.py` (+ `tests/test_stats.py`, 62 test pass), `python -m research.explore` → `research/module2_report.md` + `research/fig/`. Thêm thư viện: matplotlib (đã duyệt).
   - Kết luận chính (ngoài holdout): return BTC đuôi rất dày (biến động > 5σ ở 1h: 179 lần thực tế, phân phối chuẩn dự đoán 0.02 lần; α Hill ≈ 2.6–3.4); **không** thấy tự tương quan của return khi dùng dải robust (số lag vượt dải ≈ mức ngẫu nhiên); volatility clustering mạnh (ACF |r| lag 1 ≈ 0.15–0.28, vẫn dương ở lag 48).
   - Trạng thái D1 (định nghĩa TẠM): MA200 → tăng 33%, hồi trong xu hướng tăng 17%, giảm 14%, hồi trong xu hướng giảm 4%, đi ngang 32%; momentum 60 ngày → tăng 41%, đi ngang 31%, giảm 28%. Hai định nghĩa bất đồng nhiều (chỉ ~43% số ngày cùng nhãn tăng/giảm/ngang) → Module 3 phải chốt định nghĩa trước khi xem kết quả chiến lược.
-  - [ ] Bổ sung 2026-12-04: Markov chain trạng thái D1 (xem dòng Module 2 ở mục 7) — chưa làm.
+  - [x] Bổ sung 2026-12-04: Markov chain trạng thái D1 — `markov_counts`, `transition_probs`, `dwell_time`, `chi2_sf`, `markov_order_test` trong `stats.py`, mục 4 của `module2_report.md`. Nhãn TẠM, tính lại khi Module 3 chốt regime.
+    - Trạng thái rất "dính": P(ở lại) 0.87–0.95, tức trung bình mỗi đợt kéo dài khoảng 7–22 ngày. Không có bước nhảy thẳng giữa up và down (ô = 0).
+    - Kiểm định G² **bác bỏ bậc 1** ở cả hai định nghĩa: MA p = 0.003 (df 26), Momentum p ≈ 8e-12 (df 6). Trạng thái hôm kia có thêm thông tin → Markov bậc 1 chỉ là xấp xỉ. Lưu ý: nhiều ô có ít mẫu (pullback_down 70 ngày) nên xấp xỉ χ² của MA kém tin cậy.
+    - Thời gian ở lại 1/(1−P) khớp độ dài đợt thực tế theo cấu tạo, không phải bằng chứng.

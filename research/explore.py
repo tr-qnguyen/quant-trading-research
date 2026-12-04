@@ -133,10 +133,23 @@ def main():
                           "số đợt": sp.size(), "độ dài TB (ngày)": sp.mean(), "dài nhất": sp.max(),
                           "r(t+1) TB %": next_r.groupby(valid).mean() * 100,
                           "r(t+1) std %": next_r.groupby(valid).std() * 100})
-        trans = pd.crosstab(valid.shift().iloc[1:], valid.iloc[1:], normalize="index") * 100
+        counts = stats.markov_counts(lab)
+        P = stats.transition_probs(counts)
+        dwell = pd.DataFrame({"P(ở lại)": pd.Series(np.diag(P.reindex(columns=P.index, fill_value=0)), index=P.index),
+                              "1/(1−P) ngày": stats.dwell_time(P), "đợt thực tế TB (ngày)": sp.mean()})
+        mt = stats.markov_order_test(lab)
         rep += [f"### {name} ({valid.index[0]:%Y-%m-%d} → {valid.index[-1]:%Y-%m-%d}, {len(valid)} ngày)\n",
-                fmt_table(t), "\nMa trận chuyển trạng thái (% hàng: hôm qua → hôm nay):\n",
-                fmt_table(trans, "{:.1f}"), ""]
+                fmt_table(t),
+                "\n**Markov chain (nhãn TẠM — tính lại khi Module 3 chốt regime)**\n",
+                "Số lần chuyển (hàng = hôm qua, cột = hôm nay):\n", fmt_table(counts),
+                "\nP(hôm nay | hôm qua) %:\n", fmt_table(P * 100, "{:.1f}"),
+                "\nThời gian ở lại kỳ vọng 1/(1−P_ii):\n",
+                fmt_table(dwell, "{:.2f}"),
+                "\nHai cột cuối khớp **theo cấu tạo**, không phải bằng chứng Markov: P_ii ước lượng từ chính các đợt "
+                "đó nên 1/(1−P̂) = số ngày / số lần rời đi ≈ độ dài đợt TB (lệch nhỏ do đợt cuối chưa kết thúc). "
+                "Kiểm tra thật là G² dưới đây.\n",
+                f"\nKiểm tra tính Markov (H0: bậc 1 đủ, hôm kia không thêm thông tin): "
+                f"G² = {mt['G2']:.1f}, df = {mt['df']}, p = {mt['p_value']:.3g}, n = {mt['n']} bộ ba.\n"]
     both = pd.concat(regimes, axis=1).dropna()
     rep += ["### Hai định nghĩa đồng ý đến đâu (% số ngày, hàng = MA, cột = Momentum)\n",
             fmt_table(pd.crosstab(both.MA, both.Momentum, normalize="all") * 100, "{:.1f}"),

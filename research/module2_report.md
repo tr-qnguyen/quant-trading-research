@@ -71,7 +71,19 @@ Kỳ vọng ngẫu nhiên: ~5% số lag (2.4/48) nằm ngoài dải 95% dù khô
 | range | 32.07 | 27 | 18.74 | 78 | 0.2695 | 2.948 |
 | up | 32.7 | 29 | 17.79 | 73 | 0.03732 | 2.401 |
 
-Ma trận chuyển trạng thái (% hàng: hôm qua → hôm nay):
+**Markov chain (nhãn TẠM — tính lại khi Module 3 chốt regime)**
+
+Số lần chuyển (hàng = hôm qua, cột = hôm nay):
+
+| | down | pullback_down | pullback_up | range | up |
+|---|---|---|---|---|---|
+| down | 211 | 9 | 0 | 1 | 0 |
+| pullback_down | 7 | 61 | 0 | 2 | 0 |
+| pullback_up | 0 | 0 | 230 | 17 | 18 |
+| range | 3 | 0 | 12 | 479 | 11 |
+| up | 0 | 0 | 23 | 6 | 487 |
+
+P(hôm nay | hôm qua) %:
 
 | | down | pullback_down | pullback_up | range | up |
 |---|---|---|---|---|---|
@@ -81,6 +93,21 @@ Ma trận chuyển trạng thái (% hàng: hôm qua → hôm nay):
 | range | 0.6 | 0.0 | 2.4 | 94.9 | 2.2 |
 | up | 0.0 | 0.0 | 4.5 | 1.2 | 94.4 |
 
+Thời gian ở lại kỳ vọng 1/(1−P_ii):
+
+| | P(ở lại) | 1/(1−P) ngày | đợt thực tế TB (ngày) |
+|---|---|---|---|
+| down | 0.95 | 22.10 | 22.10 |
+| pullback_down | 0.87 | 7.78 | 7.78 |
+| pullback_up | 0.87 | 7.57 | 7.57 |
+| range | 0.95 | 19.42 | 18.74 |
+| up | 0.94 | 17.79 | 17.79 |
+
+Hai cột cuối khớp **theo cấu tạo**, không phải bằng chứng Markov: P_ii ước lượng từ chính các đợt đó nên 1/(1−P̂) = số ngày / số lần rời đi ≈ độ dài đợt TB (lệch nhỏ do đợt cuối chưa kết thúc). Kiểm tra thật là G² dưới đây.
+
+
+Kiểm tra tính Markov (H0: bậc 1 đủ, hôm kia không thêm thông tin): G² = 50.7, df = 26, p = 0.00262, n = 1576 bộ ba.
+
 ### Momentum (2021-03-02 → 2025-12-02, 1737 ngày)
 
 | | % thời gian | số đợt | độ dài TB (ngày) | dài nhất | r(t+1) TB % | r(t+1) std % |
@@ -89,13 +116,36 @@ Ma trận chuyển trạng thái (% hàng: hôm qua → hôm nay):
 | range | 31.38 | 76 | 7.171 | 80 | -0.06684 | 2.665 |
 | up | 40.7 | 40 | 17.68 | 99 | 0.1992 | 2.797 |
 
-Ma trận chuyển trạng thái (% hàng: hôm qua → hôm nay):
+**Markov chain (nhãn TẠM — tính lại khi Module 3 chốt regime)**
+
+Số lần chuyển (hàng = hôm qua, cột = hôm nay):
+
+| | down | range | up |
+|---|---|---|---|
+| down | 448 | 36 | 0 |
+| range | 37 | 469 | 39 |
+| up | 0 | 40 | 667 |
+
+P(hôm nay | hôm qua) %:
 
 | | down | range | up |
 |---|---|---|---|
 | down | 92.6 | 7.4 | 0.0 |
 | range | 6.8 | 86.1 | 7.2 |
 | up | 0.0 | 5.7 | 94.3 |
+
+Thời gian ở lại kỳ vọng 1/(1−P_ii):
+
+| | P(ở lại) | 1/(1−P) ngày | đợt thực tế TB (ngày) |
+|---|---|---|---|
+| down | 0.93 | 13.44 | 13.11 |
+| range | 0.86 | 7.17 | 7.17 |
+| up | 0.94 | 17.68 | 17.68 |
+
+Hai cột cuối khớp **theo cấu tạo**, không phải bằng chứng Markov: P_ii ước lượng từ chính các đợt đó nên 1/(1−P̂) = số ngày / số lần rời đi ≈ độ dài đợt TB (lệch nhỏ do đợt cuối chưa kết thúc). Kiểm tra thật là G² dưới đây.
+
+
+Kiểm tra tính Markov (H0: bậc 1 đủ, hôm kia không thêm thông tin): G² = 63.7, df = 6, p = 7.77e-12, n = 1735 bộ ba.
 
 ### Hai định nghĩa đồng ý đến đâu (% số ngày, hàng = MA, cột = Momentum)
 

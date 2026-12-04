@@ -97,3 +97,63 @@ def spell_lengths(labels):
     spell_id = (s != s.shift()).cumsum()
     g = s.groupby(spell_id)
     return pd.DataFrame({"label": g.first().values, "length": g.size().values})
+
+
+def markov_counts(labels, order=1, step=pd.Timedelta("1D")):
+    """Đếm số lần chuyển trạng thái. Hàng = trạng thái `order` bước trước (bậc 2: (hôm kia, hôm qua)), cột = hôm nay.
+    Chỉ đếm khi các ngày liền nhau đúng `step` — chỗ hổng dữ liệu không bị tính thành một lần chuyển.
+    """
+    s = labels.dropna()
+    t = s.index.to_series()
+    ok = pd.Series(True, index=s.index)
+    for k in range(1, order + 1):
+        ok &= (t - t.shift(k)) == k * step
+    lags = [s.shift(k)[ok].rename(f"t-{k}") for k in range(order, 0, -1)]
+    return pd.crosstab(lags, s[ok].rename("t"))
+
+
+def transition_probs(counts):
+    """P(hôm nay = k | hàng) = số lần chuyển / tổng số lần ở trạng thái gốc."""
+    return counts.div(counts.sum(axis=1), axis=0)
+
+
+def dwell_time(P):
+    """Thời gian ở lại kỳ vọng = 1/(1 - P_ii): số ngày ở lại ~ phân phối hình học với xác suất rời đi 1 - P_ii."""
+    P = P.reindex(columns=P.index, fill_value=0.0)
+    return pd.Series(1.0 / (1.0 - np.diag(P.values)), index=P.index)
+
+
+def chi2_sf(x, df):
+    """P(χ²_df > x) cho df nguyên, dạng đóng (không cần scipy).
+    df chẵn: e^(-y) Σ_{m<df/2} y^m/m!;  df lẻ: erfc(√y) + e^(-y) Σ_{m=1}^{(df-1)/2} y^(m-1/2)/Γ(m+1/2), với y = x/2.
+    """
+    y = x / 2.0
+    if df % 2 == 0:
+        term, total = 1.0, 1.0
+        for m in range(1, df // 2):
+            term *= y / m
+            total += term
+        return math.exp(-y) * total
+    term, total = math.sqrt(y) / math.gamma(1.5), 0.0
+    for m in range(1, (df - 1) // 2 + 1):
+        total += term
+        term *= y / (m + 0.5)
+    return math.erfc(math.sqrt(y)) + math.exp(-y) * total
+
+
+def markov_order_test(labels, step=pd.Timedelta("1D")):
+    """Kiểm định tỉ số hợp lý H0: chuỗi Markov bậc 1 (trạng thái hôm kia không đổi xác suất ngày mai).
+    G² = 2 Σ n_ijk ln( P̂(k|i,j) / P̂(k|j) ), i = hôm kia, j = hôm qua, k = hôm nay; cả hai P̂ ước lượng trên cùng bộ ba.
+    Dưới H0, G² ~ χ²(df), df = Σ_j (số i có mẫu − 1)(số k có mẫu − 1) (bỏ ô cấu trúc bằng 0).
+    """
+    n = markov_counts(labels, order=2, step=step)
+    p2 = transition_probs(n)
+    n_jk = n.groupby(level="t-1").sum()
+    p1 = transition_probs(n_jk).reindex(n.index.get_level_values("t-1"))
+    p1.index = n.index
+    mask = n.values > 0
+    g2 = 2.0 * float(np.sum(n.values[mask] * np.log(p2.values[mask] / p1.values[mask])))
+    df = 0
+    for j, sub in n.groupby(level="t-1"):
+        df += max((sub.sum(axis=1) > 0).sum() - 1, 0) * max((sub.sum(axis=0) > 0).sum() - 1, 0)
+    return {"G2": g2, "df": int(df), "p_value": chi2_sf(g2, df) if df > 0 else float("nan"), "n": int(n.values.sum())}
