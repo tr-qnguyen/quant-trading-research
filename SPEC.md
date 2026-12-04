@@ -149,7 +149,10 @@ Một chiến lược chỉ được coi là **ứng viên có edge** khi qua c�
     - Lớp 4 (xác nhận M15) tốt nhất trong nhóm first/fixed (≈ −0.02 đến −0.10R) nhưng chỉ ~110 lệnh, CI rộng chứa 0.
 - [~] Module 6 — bài 1/3–5 xong 2026-12-04: lọc xu hướng D1+H4 vs không lọc (`research/article1_design.md` khai báo trước, `research/article1.py` → `research/article1_report.md`, tái lập được: 4 trial mới T00065–T00068 tính lại khớp từng lệnh).
   - Kết quả: **không có bằng chứng bộ lọc xu hướng giúp tăng EV ngoài mẫu** (Holm p ≥ 0.65 cả 4 so sánh). Ở lớp 0, bản không lọc có R NET +0.08 → +0.11 nhưng không có ý nghĩa (t ≈ 1.4, CI chứa 0, năm 2025 ≈ 0) → giả thuyết mới, cần dữ liệu mới để kiểm.
-  - Tổng trial: 68. Còn 2–4 bài nghiên cứu.
+- Bài 2 xong 2026-12-04: SL rộng (xa hơn giữa swing chưa quét và mép xa của vùng) + bỏ lọc xu hướng (`research/article2_design.md`, `research/article2.py` → `research/article2_report.md`, trial T00069–T00072, tái lập khớp).
+  - Kết quả: **không cấu hình nào có EV ngoài mẫu dương có ý nghĩa** (Holm p ≥ 0.66). Lớp 0: R NET ngoài mẫu +0.08 → +0.11 nhưng CI chứa 0; SL rộng chỉ giảm chi phí ~0.01R ở lớp 0 (SL swing thường đã nằm ngoài vùng), ~0.05R ở lớp 4; không tốt hơn SL swing có ý nghĩa.
+  - Độ mạnh kiểm định: độ lệch chuẩn R ≈ 2.0 → cần ~1600 lệnh để phát hiện EV 0.1R ở t = 2; dữ liệu ngoài holdout chỉ có ~300–400 lệnh ngoài mẫu.
+  - Tổng trial: 72. Còn 1–3 bài nghiên cứu.
   - `lab/signals/`: `mtf.align_closed` (hàm DUY NHẤT ghép khung lớn, chỉ nến đã đóng), `structure` (ATR, swing fractal, xu hướng HH/HL, 3 định nghĩa regime: MA, momentum, structure), `fvg` (FVG/IFVG có vòng đời), `liquidity` (đỉnh/đáy ngày trước, swing D1, phiên killzone, đánh dấu bị quét, tín hiệu sweep), `ict` (setup theo `research/ICT_RULES.md`, lớp 0/1/3/4 qua config).
   - `tests/test_signals.py`: 24 test trên dữ liệu tự tạo, gồm test nến khung lớn chưa đóng (Tầng A #6) và test không look-ahead cho toàn bộ setup (cắt dữ liệu giữa chừng → setup trước điểm cắt không đổi). Test này đã bắt một lỗi thật (so thời gian micro giây với nano giây → TP dùng mức giá tương lai), đã sửa. Toàn bộ: 99 test pass.
   - Số setup ngoài holdout (2021-01 → 2025-12, TP "first"): lớp 0: 623, lớp 1: 946, lớp 2: 404, lớp 3: 408, lớp 4: 109 (sau khi sửa SL = swing chưa bị quét) (lớp 2–4 cộng dồn premium/discount). Chỉ đếm, chưa tính lãi lỗ.

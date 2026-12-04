@@ -20,9 +20,11 @@ def main():
     ap.add_argument("--risk", type=float, choices=[0.02, 0.03], required=True)
     ap.add_argument("--max-open", type=int, choices=[1, 3], required=True)
     ap.add_argument("--no-trend-filter", action="store_true", help="research article 1 variant")
+    ap.add_argument("--stop-mode", choices=["swing", "wide"], default="swing", help="research article 2 variant")
     args = ap.parse_args()
 
-    signal_cfg = dict(ict.BASE_CFG, **ict.LAYERS[args.layer], tp_mode=args.tp, trend_filter=not args.no_trend_filter)
+    signal_cfg = dict(ict.BASE_CFG, **ict.LAYERS[args.layer], tp_mode=args.tp, trend_filter=not args.no_trend_filter,
+                      stop_mode=args.stop_mode)
     bt_cfg = dict(engine.BASE_CFG, risk_frac=args.risk, max_open=args.max_open)
     names = [f"BTCUSDT_last_{k}" for k in ict.FREQ] + ["BTCUSDT_mark_15m", "BTCUSDT_funding"]
     record = {"strategy": STRATEGY, "strategy_version": VERSION, "timeframe": "15m entry, 1h/4h zones, 1d/4h trend",

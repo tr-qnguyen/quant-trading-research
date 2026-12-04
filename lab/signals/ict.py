@@ -25,6 +25,7 @@ BASE_CFG = {
     "max_wait": 8,                      # M15 bars allowed between touch and confirmation
     "atr_n": 14,
     "stop_atr_buffer": 0.2,             # rulebook 6
+    "stop_mode": "swing",               # swing | wide (research article 2: farther of swing and zone far edge)
     "tp_mode": "first",                 # rulebook 7: first | farthest | fixed
     "min_rr": 2.0,
     "fee_rate": 0.0005,                 # per side, taker default, UNVERIFIED (SPEC section 9)
@@ -187,9 +188,15 @@ def ict_setups(bars, cfg):
         entry = close[u]
         kind = "low" if d == 1 else "high"
         j = _nearest_unswept_swing(sw_price[kind], sw_bar[kind], sw_pos[kind], u, d, entry, low, high)
-        if j is None or np.isnan(a[u]):
+        if np.isnan(a[u]) or (j is None and cfg["stop_mode"] == "swing"):
             continue
-        stop_level, stop_swing = sw_price[kind][j], idx[sw_bar[kind][j]]
+        stop_level, stop_swing = (sw_price[kind][j], idx[sw_bar[kind][j]]) if j is not None else (np.nan, pd.NaT)
+        if cfg["stop_mode"] == "wide":
+            edge = z.bottom if d == 1 else z.top
+            if j is None or d * (edge - stop_level) < 0:
+                stop_level, stop_swing = edge, pd.NaT
+            if d * (entry - stop_level) <= 0:
+                continue
         stop = stop_level - d * cfg["stop_atr_buffer"] * a[u]
         tp, rr = _take_profit(entry, stop, d, levels, (idx[u] + f).value, cfg)
         if tp is None:

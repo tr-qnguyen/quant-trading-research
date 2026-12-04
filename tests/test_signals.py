@@ -255,6 +255,18 @@ def test_trend_filter_off_trades_both_directions(synthetic):
                         synthetic["15m"].index[[len(synthetic["15m"]) // 2]])
 
 
+def test_wide_stop_is_beyond_zone_and_swing(synthetic):
+    base = dict(ict.BASE_CFG, tp_mode="fixed", trend_filter=False)
+    wide_cfg = dict(base, stop_mode="wide")
+    w = ict.ict_setups(synthetic, wide_cfg)
+    assert len(w) > 0
+    edge = np.where(w.side == 1, w.zone_bottom, w.zone_top)
+    assert (w.side * (edge - w.stop_level) >= -1e-9).all()
+    assert (w.side * (w.entry_ref - w.stop) > 0).all()
+    assert_no_lookahead(lambda b: ict.ict_setups(b, wide_cfg), synthetic,
+                        synthetic["15m"].index[[len(synthetic["15m"]) // 2]])
+
+
 def test_ict_setups_no_lookahead(synthetic):
     cfg = dict(ict.BASE_CFG, **ict.LAYERS[4], tp_mode="first")
     assert_no_lookahead(lambda b: ict.ict_setups(b, cfg), synthetic,
