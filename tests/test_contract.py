@@ -1,4 +1,4 @@
-"""Data contract (SPEC mục 3) trên file Parquet THẬT trong data/processed. Bỏ qua nếu chưa tải dữ liệu."""
+"""Data contract (SPEC section 3) on the REAL Parquet files in data/processed. Skipped if data is not downloaded."""
 import pandas as pd
 import pytest
 
@@ -8,10 +8,10 @@ FILES = sorted(PROCESSED.glob("*.parquet"))
 INDEX_NAME = {"funding": "funding_time", "QQQ_1d": "close_time"}
 
 
-@pytest.mark.skipif(not FILES, reason="chưa có dữ liệu — chạy python -m lab.data.download")
+@pytest.mark.skipif(not FILES, reason="no data yet — run python -m lab.data.download")
 @pytest.mark.parametrize("path", FILES, ids=[p.stem for p in FILES])
 def test_processed_file_meets_contract(path):
-    df = pd.read_parquet(path)  # đọc thẳng (không qua load) để kiểm tra cả phần holdout
+    df = pd.read_parquet(path)  # read directly (not via load) to also check the holdout part
     expected = next((v for k, v in INDEX_NAME.items() if k in path.stem), "open_time")
     assert df.index.name == expected
     assert str(df.index.tz) == "UTC"

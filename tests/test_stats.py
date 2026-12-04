@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from lab.signals import structure
 from lab.validation import stats
 
 RNG = np.random.default_rng(0)
@@ -19,13 +20,13 @@ def test_log_returns():
 
 
 def test_resample_ohlc_values_and_drops_incomplete():
-    df = hourly(10)  # 4h: 2 nến đủ + 1 nến chỉ có 2 giờ -> bỏ
+    df = hourly(10)  # 4h: 2 full bars + 1 bar with only 2 hours -> dropped
     out = stats.resample_ohlc(df, "4h")
     assert len(out) == 2
     first = out.iloc[0]
     assert (first.open, first.high, first.low, first.close, first.volume) == (1.0, 4.5, 0.5, 4.1, 4.0)
     assert out.index[1] == pd.Timestamp("2024-01-01 04:00", tz="UTC")
-    assert len(stats.resample_ohlc(df.drop(df.index[1]), "4h")) == 1  # thiếu 1 giờ -> bỏ nến đó
+    assert len(stats.resample_ohlc(df.drop(df.index[1]), "4h")) == 1  # one hour missing -> that bar is dropped
 
 
 def test_describe_normal_vs_fat_tail():
@@ -38,7 +39,7 @@ def test_describe_normal_vs_fat_tail():
 
 
 def test_hill_alpha_pareto():
-    x = RNG.pareto(3.0, 200_000) + 1  # đuôi P(X>x) = x^-3
+    x = RNG.pareto(3.0, 200_000) + 1  # tail P(X>x) = x^-3
     assert stats.hill_alpha(x) == pytest.approx(3.0, abs=0.2)
 
 
@@ -56,7 +57,7 @@ def test_acf_bands_robust_wider_under_volatility_clustering():
     iid = RNG.normal(size=50_000)
     b = stats.acf_bands(iid, 5)
     assert b["robust"].tolist() == pytest.approx(b["standard"].tolist(), rel=0.05)
-    # phương sai đổi theo cụm: robust/standard -> sqrt(E[s^4]/E[s^2]^2) = sqrt(40.5/20.43) ≈ 1.41
+    # variance changes in clusters: robust/standard -> sqrt(E[s^4]/E[s^2]^2) = sqrt(40.5/20.43) ≈ 1.41
     vol = np.repeat(RNG.choice([0.2, 3.0], size=500), 100)
     b2 = stats.acf_bands(vol * RNG.normal(size=50_000), 5)
     assert (b2["robust"] / b2["standard"]).tolist() == pytest.approx([1.41] * 5, abs=0.1)
@@ -67,30 +68,30 @@ CFG_MA = {"ma_long": 20, "ma_mid": 5, "slope_n": 5, "slope_min": 0.0}
 
 def test_regime_ma_trends_and_warmup():
     idx = pd.date_range("2024-01-01", periods=60, freq="D", tz="UTC")
-    up = stats.regime_ma(pd.Series(np.linspace(100, 200, 60), index=idx), CFG_MA)
-    down = stats.regime_ma(pd.Series(np.linspace(200, 100, 60), index=idx), CFG_MA)
-    assert up.iloc[:24].isna().all()  # MA20 cần 20 nến + độ dốc 5 nến
+    up = structure.regime_ma(pd.Series(np.linspace(100, 200, 60), index=idx), CFG_MA)
+    down = structure.regime_ma(pd.Series(np.linspace(200, 100, 60), index=idx), CFG_MA)
+    assert up.iloc[:24].isna().all()  # MA20 needs 20 bars + 5-bar slope
     assert (up.iloc[24:] == "up").all() and (down.iloc[24:] == "down").all()
 
 
 def test_regime_ma_pullback():
     idx = pd.date_range("2024-01-01", periods=60, freq="D", tz="UTC")
-    c = pd.Series(np.r_[np.linspace(100, 200, 58), [197, 196]], index=idx)  # dưới MA5, trên MA20
-    assert stats.regime_ma(c, CFG_MA).iloc[-1] == "pullback_up"
+    c = pd.Series(np.r_[np.linspace(100, 200, 58), [197, 196]], index=idx)  # below MA5, above MA20
+    assert structure.regime_ma(c, CFG_MA).iloc[-1] == "pullback_up"
 
 
-@pytest.mark.parametrize("fn,cfg", [(stats.regime_ma, CFG_MA), (stats.regime_momentum, {"n": 10, "thr": 0.05})])
+@pytest.mark.parametrize("fn,cfg", [(structure.regime_ma, CFG_MA), (structure.regime_momentum, {"n": 10, "thr": 0.05})])
 def test_regime_no_lookahead(fn, cfg):
     idx = pd.date_range("2024-01-01", periods=80, freq="D", tz="UTC")
     c = pd.Series(100 * np.exp(np.cumsum(RNG.normal(0, 0.03, 80))), index=idx)
     changed = c.copy()
-    changed.iloc[50:] *= 3  # đổi tương lai
+    changed.iloc[50:] *= 3  # change the future
     pd.testing.assert_series_equal(fn(c, cfg).iloc[:50], fn(changed, cfg).iloc[:50])
 
 
 def test_regime_momentum():
     idx = pd.date_range("2024-01-01", periods=4, freq="D", tz="UTC")
-    lab = stats.regime_momentum(pd.Series([100.0, 120.0, 100.0, 101.0], index=idx), {"n": 1, "thr": 0.1})
+    lab = structure.regime_momentum(pd.Series([100.0, 120.0, 100.0, 101.0], index=idx), {"n": 1, "thr": 0.1})
     assert lab.iloc[1:].tolist() == ["up", "down", "range"] and pd.isna(lab.iloc[0])
 
 
@@ -107,7 +108,7 @@ def test_markov_counts_skips_gaps():
     s = days(["a", "a", "b", "a", None, "b", "b"]).drop(pd.Timestamp("2024-01-05", tz="UTC"))
     c1 = stats.markov_counts(s)
     assert c1.loc["a", "a"] == 1 and c1.loc["a", "b"] == 1 and c1.loc["b", "a"] == 1 and c1.loc["b", "b"] == 1
-    assert c1.values.sum() == 4  # 04→06 là chỗ hổng, không đếm
+    assert c1.values.sum() == 4  # 04→06 is a gap, not counted
     c2 = stats.markov_counts(s, order=2)
     assert c2.values.sum() == 2 and c2.loc[("a", "a"), "b"] == 1 and c2.loc[("a", "b"), "a"] == 1
 
@@ -143,6 +144,6 @@ def test_markov_order_test_first_order_not_rejected():
 
 
 def test_markov_order_test_second_order_rejected():
-    # 80% lặp lại trạng thái của hôm kia: hôm qua một mình không đủ để dự đoán
+    # 80% repeat the state from t-2: t-1 alone is not enough to predict
     step = lambda x, rng: x[-2] if rng.random() < 0.8 else rng.integers(3)
     assert stats.markov_order_test(simulate(step, 5000, 2))["p_value"] < 1e-6

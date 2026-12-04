@@ -1,4 +1,4 @@
-"""Test holdout — SPEC mục 6, Tầng A #7: hàm đọc mặc định không trả về khoảng holdout."""
+"""Holdout test — SPEC section 6, Tier A #7: the default reader never returns the holdout period."""
 import pandas as pd
 import pytest
 

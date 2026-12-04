@@ -66,7 +66,7 @@ Quant trading/
 - [MỞ RỘNG] Mô hình đầy đủ nhiều tier, cross margin.
 
 **Chi phí [BẮT BUỘC]**
-- Phí taker/maker theo biểu phí hiện hành (tham số, mặc định taker 0.05% **[CHƯA XÁC MINH]**).
+- Phí taker/maker theo biểu phí hiện hành (tham số). Chủ dự án chọn biểu phí tiêu chuẩn (2026-12-04): taker 0.05%, maker 0.02%.
 - Trượt giá vào lệnh thường: tham số, có kiểm tra độ nhạy.
 - Funding: tại đúng `fundingTime` thực tế, theo `rate × giá trị vị thế (mark price)`, chỉ khi đang giữ vị thế tại thời điểm đó.
 
@@ -101,9 +101,9 @@ Một chiến lược chỉ được coi là **ứng viên có edge** khi qua c�
 ## 7. Roadmap module
 | # | Module | Yêu cầu chính | Xong khi |
 |---|---|---|---|
-| 1 | Data | BTCUSDT last + mark price (1h, 4h, 1d), funding + fundingInfo (≥ 3 năm); QQQ ETF; QQQUSDT 1h; kiểm tra chất lượng mục 3; **khóa holdout 12 tháng** | Có dữ liệu + báo cáo chất lượng + `research/holdout.md`; test data contract và test holdout pass; mục [CHƯA XÁC MINH] về QQQ đã xác minh hoặc ghi rõ giới hạn |
+| 1 | Data | BTCUSDT last + mark price (15m, 1h, 4h, 1d), funding + fundingInfo (≥ 3 năm); QQQ ETF; QQQUSDT 1h; kiểm tra chất lượng mục 3; **khóa holdout 12 tháng** | Có dữ liệu + báo cáo chất lượng + `research/holdout.md`; test data contract và test holdout pass; mục [CHƯA XÁC MINH] về QQQ đã xác minh hoặc ghi rõ giới hạn |
 | 2 | Khám phá thống kê (ngoài holdout) | Phân phối return, fat tails, autocorrelation, volatility clustering; **% thời gian BTC ở mỗi trạng thái** (tăng / giảm / hồi / đi ngang); **Markov chain trạng thái D1**: ma trận xác suất chuyển P(trạng thái ngày mai \| hôm nay) = đếm số lần chuyển / tổng số ngày ở trạng thái gốc, kèm số mẫu mỗi ô, thời gian ở lại trung bình mỗi trạng thái (= 1/(1−P(ở lại))), và kiểm tra tính Markov (so P bậc 1 với bậc 2: trạng thái 2 ngày trước có đổi xác suất không) | Có báo cáo trước khi xây chiến lược; Markov tính trên nhãn TẠM, **tính lại khi Module 3 chốt định nghĩa regime** |
-| 3 | Signals | **`regime` khung lớn** (D1/H4): chốt trước 2–3 định nghĩa — giá vs MA + độ dốc MA, lợi nhuận N ngày, cấu trúc đỉnh/đáy — và định nghĩa nhịp hồi; tín hiệu vào lệnh FVG, liquidity sweep, funding. Mỗi tín hiệu có định nghĩa toán học, input/output rõ, không yếu tố cảm tính | Test trên dữ liệu tự tạo pass; **đối chiếu với nhật ký giao dịch thật** để kiểm tra code mô tả đúng setup đang trade. Luật setup ICT của chủ dự án: **`research/ICT_RULES.md`** — đọc trước khi làm Module 3; ô `[ ]` chưa chốt thì hỏi, không tự chọn |
+| 3 | Signals | **`regime` khung lớn** (D1/H4): chốt trước 2–3 định nghĩa — giá vs MA + độ dốc MA, lợi nhuận N ngày, cấu trúc đỉnh/đáy — và định nghĩa nhịp hồi; tín hiệu vào lệnh FVG, liquidity sweep (tín hiệu funding đã bỏ 2026-12-04, funding chỉ là chi phí). Mỗi tín hiệu có định nghĩa toán học, input/output rõ, không yếu tố cảm tính | Test trên dữ liệu tự tạo pass; **kiểm tra bằng mắt** (chủ dự án duyệt 2026-12-04, thay đối chiếu nhật ký vì nhật ký không có lệnh BTC kèm giá): 10 chart setup BTC ngẫu nhiên ngoài holdout, chart dừng ở nến tín hiệu (không lộ kết quả); ≥ 8/10 chủ dự án chấm "đúng setup" → xong, chart sai thì sửa luật trước khi backtest. Luật setup ICT của chủ dự án: **`research/ICT_RULES.md`** — đọc trước khi làm Module 3; ô `[ ]` chưa chốt thì hỏi, không tự chọn |
 | 4 | Backtest engine | Mục 4 đầy đủ | Pass toàn bộ Tầng A (7 nhóm test) |
 | 5 | Validation | Tầng B + Tầng C | Có báo cáo OOS + đánh giá multiple testing, không chỉ kết quả train |
 | 6 | Research (3–5 bài). **Bài 1:** setup ICT có lọc xu hướng khung lớn vs không lọc — EV out-of-sample có cao hơn không? | Giả thuyết → phương pháp → thí nghiệm → kết quả → kết luận; lưu cả kết quả âm | Báo cáo tái lập được (chạy lại ra cùng kết quả) |
@@ -119,9 +119,9 @@ Một chiến lược chỉ được coi là **ứng viên có edge** khi qua c�
 ## 9. Quyết định còn chờ xác minh
 - [x] Nguồn QQQ: Yahoo, đủ từ 1999-03-10; có giá thật, giá điều chỉnh split và giá điều chỉnh split + cổ tức (xem mục 3). Giới hạn: chưa có nhà cung cấp giá QQQ thứ hai độc lập. Đối chiếu bằng ^NDX: lịch giao dịch khớp 100%, lợi nhuận ngày lệch trung vị 0.03% từ 2010; 145 ngày lệch > 1%, phần lớn ở 1999–2003, ghi trong `research/data_quality.md`, không sửa.
 - [x] Lịch ngày lễ sàn Mỹ: tự viết danh sách NYSE 2026–2027 trong `lab/data/us_calendar.py` (đối chiếu nyse.com 2026-12-03), không thêm thư viện. Hết 2027 phải bổ sung.
-- [ ] Biểu phí Binance hiện hành cho tài khoản của bạn.
-- [ ] Maintenance margin rate tier 1 của BTCUSDT (để tính thanh lý) — cần trước Module 4.
-- [ ] Biểu phí, `liq_buffer`: cần trước Module 4, **không** chặn Module 1.
+- [x] Biểu phí: tiêu chuẩn, taker 0.05% / maker 0.02% (chủ dự án 2026-12-04).
+- [x] Maintenance margin rate tier 1 của BTCUSDT: dùng 0.4% (bảng công khai Binance, chủ dự án duyệt 2026-12-04), vẫn chưa đối chiếu trên tài khoản.
+- [x] Mặc định Module 4 (chủ dự án duyệt 2026-12-04): `liq_buffer` = 1 × ATR(14) M15; ký quỹ = 5 × tiền rủi ro; đòn bẩy tối đa 125x; trượt giá vào 0.01%, trượt giá stop = max(0.02%, 0.1 × ATR); funding thiếu mark price → giá mở nến mark M15 tại giờ funding; nến thiếu mark → kích hoạt stop/thanh lý theo last price (đếm trong `mark_missing_bars`).
 - [x] `stop_trigger` = `mark` — khớp cách chủ dự án đặt stop khi trade thật (xác nhận 2026-12-03, nhắc lại 2026-12-04).
 - [x] Giờ phiên cho setup ICT = killzone kiểu ICT theo giờ New York (Asia 20:00–00:00, London 02:00–05:00, NY 07:00–10:00), chi tiết ở `research/ICT_RULES.md` (xác nhận 2026-12-04).
 
@@ -135,3 +135,12 @@ Một chiến lược chỉ được coi là **ứng viên có edge** khi qua c�
     - Trạng thái rất "dính": P(ở lại) 0.87–0.95, tức trung bình mỗi đợt kéo dài khoảng 7–22 ngày. Không có bước nhảy thẳng giữa up và down (ô = 0).
     - Kiểm định G² **bác bỏ bậc 1** ở cả hai định nghĩa: MA p = 0.003 (df 26), Momentum p ≈ 8e-12 (df 6). Trạng thái hôm kia có thêm thông tin → Markov bậc 1 chỉ là xấp xỉ. Lưu ý: nhiều ô có ít mẫu (pullback_down 70 ngày) nên xấp xỉ χ² của MA kém tin cậy.
     - Thời gian ở lại 1/(1−P) khớp độ dài đợt thực tế theo cấu tạo, không phải bằng chứng.
+  - 2026-12-04: bổ sung regime Structure (HH/HL, `lab/signals/structure.py`) vào báo cáo; Markov tính lại trên cả 3 định nghĩa. Structure: P(ở lại) thấp hơn (mỗi đợt ~4–6 ngày), đi ngang 39% số ngày; G² vẫn bác bỏ bậc 1 (p ≈ 2e-5, df 36). Ba định nghĩa chỉ trùng nhãn 36–49% số ngày.
+- [x] Module 1 bổ sung 2026-12-04: nến 15m last + mark (2021-01 → 2026-12), 207 648 nến; mark 15m thiếu 1 nến (ghi trong báo cáo, không sửa). Code đổi toàn bộ comment/nhãn sang tiếng Anh (CLAUDE.md).
+- [x] Module 3 — xong 2026-12-04 (tạm). Chủ dự án xem 10 chart (`research/setup_charts/`): "chưa ưng 1 vài tấm nhưng tạm ổn". Giữ mặc định: FVG tối thiểu 0.1 × ATR, SL = swing M15 chưa bị quét ± 0.2 ATR. 103 test pass.
+- [x] Module 4 — xong 2026-12-04: `lab/backtest/` (engine, metrics, trials), `lab/validation/lookahead.py`, `research/run_backtest.py`. Tầng A: 7 nhóm test pass (117 test toàn bộ). Chạy thật lần đầu: trial T00001–T00004 (lớp 0, TP first, rủi ro 2%/3%, tối đa 1/3 lệnh), dữ liệu 2021-01-01 → 2025-12-02. Chưa có: thứ tự 1m cho nến mơ hồ (chỉ tải khi > 5%).
+  - `lab/signals/`: `mtf.align_closed` (hàm DUY NHẤT ghép khung lớn, chỉ nến đã đóng), `structure` (ATR, swing fractal, xu hướng HH/HL, 3 định nghĩa regime: MA, momentum, structure), `fvg` (FVG/IFVG có vòng đời), `liquidity` (đỉnh/đáy ngày trước, swing D1, phiên killzone, đánh dấu bị quét, tín hiệu sweep), `ict` (setup theo `research/ICT_RULES.md`, lớp 0/1/3/4 qua config).
+  - `tests/test_signals.py`: 24 test trên dữ liệu tự tạo, gồm test nến khung lớn chưa đóng (Tầng A #6) và test không look-ahead cho toàn bộ setup (cắt dữ liệu giữa chừng → setup trước điểm cắt không đổi). Test này đã bắt một lỗi thật (so thời gian micro giây với nano giây → TP dùng mức giá tương lai), đã sửa. Toàn bộ: 99 test pass.
+  - Số setup ngoài holdout (2021-01 → 2025-12, TP "first"): lớp 0: 623, lớp 1: 946, lớp 2: 404, lớp 3: 408, lớp 4: 109 (sau khi sửa SL = swing chưa bị quét) (lớp 2–4 cộng dồn premium/discount). Chỉ đếm, chưa tính lãi lỗ.
+  - `python -m research.ict_setups` → `research/ict_setups.csv` để chủ dự án đối chiếu với nhật ký thật.
+  - Chi tiết thực thi Claude Code tự chọn: `research/ICT_RULES.md` mục 10 (`[~]`, chờ duyệt). Lớp 2 premium/discount đã code (2026-12-04); tín hiệu funding đã bỏ.

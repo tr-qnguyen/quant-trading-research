@@ -9,13 +9,13 @@ def at(*times):
 
 
 def test_winter_regular_day():
-    # 2026-01-12 thứ Hai, giờ mùa đông: NY = UTC-5 -> 9:30 NY = 14:30 UTC, 16:00 NY = 21:00 UTC
+    # 2026-01-12 Monday, winter time: NY = UTC-5 -> 9:30 NY = 14:30 UTC, 16:00 NY = 21:00 UTC
     assert at("2026-01-12 14:00", "2026-01-12 14:30", "2026-01-12 20:59", "2026-01-12 21:00") == \
         [False, True, True, False]
 
 
 def test_summer_regular_day():
-    # 2026-07-06 thứ Hai, giờ mùa hè: NY = UTC-4 -> 9:30 NY = 13:30 UTC, 16:00 NY = 20:00 UTC
+    # 2026-07-06 Monday, summer time: NY = UTC-4 -> 9:30 NY = 13:30 UTC, 16:00 NY = 20:00 UTC
     assert at("2026-07-06 13:29", "2026-07-06 13:30", "2026-07-06 19:59", "2026-07-06 20:00") == \
         [False, True, True, False]
 
@@ -25,12 +25,12 @@ def test_holiday_and_weekend():
 
 
 def test_early_close():
-    # 2026-11-27 (sau Thanksgiving) đóng 13:00 NY = 18:00 UTC
+    # 2026-11-27 (after Thanksgiving) closes 13:00 NY = 18:00 UTC
     assert at("2026-11-27 17:59", "2026-11-27 18:00") == [True, False]
 
 
 def test_hourly_candle_counts_by_open_time():
-    # Nến 1h mở 13:00 UTC mùa hè = 9:00 NY -> chưa vào phiên; nến 14:00 UTC = 10:00 NY -> trong phiên
+    # 1h bar opening 13:00 UTC in summer = 9:00 NY -> before session; 14:00 UTC bar = 10:00 NY -> in session
     assert at("2026-07-06 13:00", "2026-07-06 14:00") == [False, True]
 
 

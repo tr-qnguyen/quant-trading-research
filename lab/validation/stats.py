@@ -1,10 +1,10 @@
-"""Thống kê mô tả cho Module 2 (khám phá dữ liệu). Hàm thuần: không sửa input."""
+"""Descriptive statistics for Module 2 (data exploration). Pure functions: inputs are never modified."""
 import math
 
 import numpy as np
 import pandas as pd
 
-RULE_BARS = {"4h": 4, "1D": 24}  # số nến 1h trong một nến khung lớn
+RULE_BARS = {"4h": 4, "1D": 24}  # number of 1h bars in one higher-timeframe bar
 
 
 def log_returns(close):
@@ -13,36 +13,36 @@ def log_returns(close):
 
 
 def resample_ohlc(df, rule):
-    """Gộp nến 1h thành khung lớn (nhãn = giờ mở). Bỏ nến khung lớn thiếu nến 1h, không bù."""
+    """Aggregate 1h bars to a higher timeframe (label = open time). Drop bars missing any 1h bar, no filling."""
     g = df.resample(rule, label="left", closed="left")
     out = g.agg({"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
     return out[g.size() == RULE_BARS[rule]]
 
 
 def hill_alpha(r, tail_frac=0.05):
-    """Chỉ số đuôi Hill trên |r|: đuôi P(|r|>x) ~ x^-alpha. alpha nhỏ = đuôi càng dày (chuẩn: alpha = vô cùng)."""
+    """Hill tail index on |r|: tail P(|r|>x) ~ x^-alpha. Smaller alpha = fatter tail (normal: alpha = infinity)."""
     x = np.sort(np.abs(np.asarray(r)))[::-1]
     k = int(len(x) * tail_frac)
     return 1.0 / np.mean(np.log(x[:k] / x[k]))
 
 
 def describe_returns(r, periods_per_year):
-    """Mô tả phân phối return, kèm so sánh với phân phối chuẩn cùng mean/std."""
+    """Describe the return distribution and compare it with a normal of the same mean/std."""
     n, s = len(r), r.std()
-    skew, kurt = r.skew(), r.kurt()  # kurt = excess kurtosis (chuẩn = 0)
+    skew, kurt = r.skew(), r.kurt()  # kurt = excess kurtosis (normal = 0)
     jb = n / 6 * (skew**2 + kurt**2 / 4)
     z = ((r - r.mean()) / s).abs()
     out = {
         "n": n, "mean": r.mean(), "std": s, "ann_vol": s * math.sqrt(periods_per_year),
         "skew": skew, "excess_kurt": kurt, "jarque_bera": jb,
-        # χ² với 2 bậc tự do có CDF đóng: p = e^(-JB/2)
+        # χ² with 2 degrees of freedom has a closed-form CDF: p = e^(-JB/2)
         "jb_pvalue": math.exp(-jb / 2), "hill_alpha": hill_alpha(r),
         "min": r.min(), "q0.1%": r.quantile(0.001), "q1%": r.quantile(0.01),
         "q99%": r.quantile(0.99), "q99.9%": r.quantile(0.999), "max": r.max(),
     }
     for k in (3, 4, 5):
         out[f">{k}sd_obs"] = int((z > k).sum())
-        out[f">{k}sd_normal"] = n * math.erfc(k / math.sqrt(2))  # P(|Z|>k) nếu chuẩn
+        out[f">{k}sd_normal"] = n * math.erfc(k / math.sqrt(2))  # P(|Z|>k) under normality
     return out
 
 
@@ -54,9 +54,9 @@ def acf(x, lags):
 
 
 def acf_bands(x, lags, z=1.96):
-    """Dải tin cậy 95% cho rho_k khi giả thuyết 'không tự tương quan' đúng.
-    standard: z/sqrt(n) — chỉ đúng khi return i.i.d.
-    robust:   z*sqrt(sum e_t^2 e_{t-k}^2)/sum e_t^2 — vẫn đúng khi phương sai thay đổi (volatility clustering).
+    """95% bands for rho_k under the null of no autocorrelation.
+    standard: z/sqrt(n) — valid only for i.i.d. returns.
+    robust:   z*sqrt(sum e_t^2 e_{t-k}^2)/sum e_t^2 — still valid under changing variance (volatility clustering).
     """
     e = np.asarray(x, dtype=float) - np.mean(x)
     d = np.sum(e**2)
@@ -64,35 +64,8 @@ def acf_bands(x, lags, z=1.96):
     return pd.DataFrame({"standard": z / math.sqrt(len(e)), "robust": robust}, index=range(1, lags + 1))
 
 
-def regime_ma(close, cfg):
-    """Trạng thái theo MA (định nghĩa TẠM, Module 3 mới chốt). Chỉ dùng dữ liệu <= t.
-    up/down: close so với MA dài và độ dốc MA dài (% thay đổi trong slope_n nến) vượt ngưỡng.
-    pullback_up: đang up nhưng close < MA trung; pullback_down: đang down nhưng close > MA trung.
-    range: còn lại. NaN trong giai đoạn khởi động MA.
-    """
-    ma_long = close.rolling(cfg["ma_long"]).mean()
-    ma_mid = close.rolling(cfg["ma_mid"]).mean()
-    slope = ma_long.pct_change(cfg["slope_n"], fill_method=None)
-    up = (close > ma_long) & (slope > cfg["slope_min"])
-    down = (close < ma_long) & (slope < -cfg["slope_min"])
-    lab = pd.Series("range", index=close.index, dtype=object)
-    lab[up] = np.where(close[up] < ma_mid[up], "pullback_up", "up")
-    lab[down] = np.where(close[down] > ma_mid[down], "pullback_down", "down")
-    lab[slope.isna() | ma_mid.isna()] = np.nan
-    return lab
-
-
-def regime_momentum(close, cfg):
-    """Trạng thái theo lợi nhuận n nến: > +thr up, < -thr down, còn lại range."""
-    ret = close / close.shift(cfg["n"]) - 1
-    lab = pd.Series(np.where(ret > cfg["thr"], "up", np.where(ret < -cfg["thr"], "down", "range")),
-                    index=close.index, dtype=object)
-    lab[ret.isna()] = np.nan
-    return lab
-
-
 def spell_lengths(labels):
-    """Độ dài mỗi đợt trạng thái liên tiếp: DataFrame(label, length)."""
+    """Length of each run of consecutive identical states: DataFrame(label, length)."""
     s = labels.dropna()
     spell_id = (s != s.shift()).cumsum()
     g = s.groupby(spell_id)
@@ -100,8 +73,8 @@ def spell_lengths(labels):
 
 
 def markov_counts(labels, order=1, step=pd.Timedelta("1D")):
-    """Đếm số lần chuyển trạng thái. Hàng = trạng thái `order` bước trước (bậc 2: (hôm kia, hôm qua)), cột = hôm nay.
-    Chỉ đếm khi các ngày liền nhau đúng `step` — chỗ hổng dữ liệu không bị tính thành một lần chuyển.
+    """Count state transitions. Rows = state `order` steps back (order 2: (t-2, t-1)), columns = state at t.
+    Only counted when observations are exactly `step` apart — a data gap is never counted as a transition.
     """
     s = labels.dropna()
     t = s.index.to_series()
@@ -113,19 +86,19 @@ def markov_counts(labels, order=1, step=pd.Timedelta("1D")):
 
 
 def transition_probs(counts):
-    """P(hôm nay = k | hàng) = số lần chuyển / tổng số lần ở trạng thái gốc."""
+    """P(state_t = k | row) = transition count / total count from the origin state."""
     return counts.div(counts.sum(axis=1), axis=0)
 
 
 def dwell_time(P):
-    """Thời gian ở lại kỳ vọng = 1/(1 - P_ii): số ngày ở lại ~ phân phối hình học với xác suất rời đi 1 - P_ii."""
+    """Expected dwell time = 1/(1 - P_ii): time spent in a state is geometric with exit probability 1 - P_ii."""
     P = P.reindex(columns=P.index, fill_value=0.0)
     return pd.Series(1.0 / (1.0 - np.diag(P.values)), index=P.index)
 
 
 def chi2_sf(x, df):
-    """P(χ²_df > x) cho df nguyên, dạng đóng (không cần scipy).
-    df chẵn: e^(-y) Σ_{m<df/2} y^m/m!;  df lẻ: erfc(√y) + e^(-y) Σ_{m=1}^{(df-1)/2} y^(m-1/2)/Γ(m+1/2), với y = x/2.
+    """P(χ²_df > x) for integer df, closed form (no scipy needed).
+    even df: e^(-y) Σ_{m<df/2} y^m/m!;  odd df: erfc(√y) + e^(-y) Σ_{m=1}^{(df-1)/2} y^(m-1/2)/Γ(m+1/2), where y = x/2.
     """
     y = x / 2.0
     if df % 2 == 0:
@@ -142,9 +115,9 @@ def chi2_sf(x, df):
 
 
 def markov_order_test(labels, step=pd.Timedelta("1D")):
-    """Kiểm định tỉ số hợp lý H0: chuỗi Markov bậc 1 (trạng thái hôm kia không đổi xác suất ngày mai).
-    G² = 2 Σ n_ijk ln( P̂(k|i,j) / P̂(k|j) ), i = hôm kia, j = hôm qua, k = hôm nay; cả hai P̂ ước lượng trên cùng bộ ba.
-    Dưới H0, G² ~ χ²(df), df = Σ_j (số i có mẫu − 1)(số k có mẫu − 1) (bỏ ô cấu trúc bằng 0).
+    """Likelihood-ratio test of H0: first-order Markov chain (state at t-2 does not change next-state probabilities).
+    G² = 2 Σ n_ijk ln( P̂(k|i,j) / P̂(k|j) ), i = t-2, j = t-1, k = t; both P̂ are estimated on the same triples.
+    Under H0, G² ~ χ²(df), df = Σ_j (#observed i − 1)(#observed k − 1) (structural zeros excluded).
     """
     n = markov_counts(labels, order=2, step=step)
     p2 = transition_probs(n)

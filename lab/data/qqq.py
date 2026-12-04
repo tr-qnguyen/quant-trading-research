@@ -1,11 +1,11 @@
-"""QQQ ETF dữ liệu ngày từ Yahoo (từ 1999), đối chiếu với chỉ số Nasdaq-100 (^NDX) mà QQQ mô phỏng.
+"""QQQ ETF daily data from Yahoo (since 1999), cross-checked against the Nasdaq-100 index (^NDX) that QQQ tracks.
 
-Stooq (chặn tải tự động), Nasdaq.com (403 chống bot), FRED (không phản hồi) đã thử ngày 2026-12-03, không dùng được.
+Stooq (blocks automated downloads), Nasdaq.com (403 anti-bot), FRED (no response) were tried on 2026-12-03 and are unusable.
 
-Ba loại giá (SPEC mục 3):
-- open/high/low/close: chỉ điều chỉnh SPLIT (chuỗi giá liên tục, không cộng cổ tức) — Yahoo `close`.
-- close_raw: giá giao dịch thật trên sàn = close nhân ngược lại các split xảy ra SAU ngày đó.
-- close_adj: điều chỉnh split + cổ tức (tổng lợi nhuận) — Yahoo `adjclose`.
+Three price series (SPEC section 3):
+- open/high/low/close: SPLIT-adjusted only (continuous price series, dividends not added back) — Yahoo `close`.
+- close_raw: actual traded price = close multiplied back by the splits that happened AFTER that day.
+- close_adj: split + dividend adjusted (total return) — Yahoo `adjclose`.
 """
 import json
 from pathlib import Path
@@ -21,19 +21,19 @@ YAHOO = ("https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
 
 
 def fetch_raw(url, dest):
-    """Tải JSON về dest (data/raw), không ghi đè. Trả nội dung đã parse."""
+    """Download JSON to dest (data/raw), never overwriting. Return the parsed content."""
     dest = Path(dest)
     if not dest.exists():
         data = _get(url)
         if not data:
-            raise RuntimeError(f"Không tải được {url}")
+            raise RuntimeError(f"Could not download {url}")
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
     return json.loads(dest.read_bytes())
 
 
 def _close_time(dates):
-    """Ngày giao dịch -> 16:00 New York -> UTC (giá đóng cửa chỉ được biết từ lúc này)."""
+    """Trading date -> 16:00 New York -> UTC (the close is only known from this moment)."""
     local = pd.to_datetime(pd.Series(dates)).dt.normalize() + pd.Timedelta(hours=16)
     return pd.DatetimeIndex(local.dt.tz_localize(NY).dt.tz_convert("UTC"), name="close_time")
 
@@ -43,11 +43,11 @@ def _ny_dates(unix_seconds):
 
 
 def parse_yahoo(raw):
-    """JSON chart của Yahoo -> (giá, cổ tức, split).
+    """Yahoo chart JSON -> (prices, dividends, splits).
 
-    giá: index close_time, cột open, high, low, close, volume, close_raw, close_adj (float64).
-    cổ tức: Series index close_time của ngày giao dịch không hưởng quyền (ex-date), giá trị USD/cổ phiếu.
-    split: Series index close_time của ngày hiệu lực, giá trị = tỷ lệ (2.0 cho split 2:1).
+    prices: indexed by close_time, columns open, high, low, close, volume, close_raw, close_adj (float64).
+    dividends: Series indexed by close_time of the ex-date, value in USD per share.
+    splits: Series indexed by close_time of the effective date, value = ratio (2.0 for a 2:1 split).
     """
     r = raw["chart"]["result"][0]
     q = r["indicators"]["quote"][0]
@@ -66,7 +66,7 @@ def parse_yahoo(raw):
 
 
 def split_factor(index, splits):
-    """Hệ số đổi giá đã điều chỉnh split -> giá thật: tích các tỷ lệ split có hiệu lực SAU thời điểm t."""
+    """Factor from split-adjusted to actual price: product of split ratios effective AFTER time t."""
     f = np.ones(len(index))
     for t, ratio in splits.items():
         f[index < t] *= ratio
@@ -74,11 +74,11 @@ def split_factor(index, splits):
 
 
 def adjust_for_dividends(close, dividends):
-    """Tự tính giá điều chỉnh cổ tức (phương pháp CRSP/Yahoo), để kiểm tra close_adj của Yahoo.
+    """Compute dividend-adjusted prices ourselves (CRSP/Yahoo method) to verify Yahoo's close_adj.
 
-    Với mỗi ngày ex-date e, cổ tức D: mọi giá TRƯỚC e nhân với (1 − D / close của phiên ngay trước e).
-    Ý nghĩa: ngày ex-date giá giảm khoảng D vì cổ tức được tách ra; hệ số này khử bước giảm đó
-    để chuỗi giá phản ánh tổng lợi nhuận (giá + cổ tức tái đầu tư).
+    For each ex-date e with dividend D: every price BEFORE e is multiplied by (1 − D / close of the session before e).
+    Why: on the ex-date the price drops by about D as the dividend is paid out; this factor removes that drop
+    so the series reflects total return (price + reinvested dividends).
     """
     f = np.ones(len(close))
     for e, d in dividends.items():

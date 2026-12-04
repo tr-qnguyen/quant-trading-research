@@ -1,7 +1,7 @@
-"""Phiên giao dịch sàn Mỹ (NYSE) cho cột us_session.
+"""US exchange (NYSE) trading session for the us_session column.
 
-Nguồn: https://www.nyse.com/markets/hours-calendars (đối chiếu 2026-12-03).
-shortcut: chỉ có 2026–2027, hết 2027 phải bổ sung tay (ngoài khoảng -> báo lỗi, không đoán).
+Source: https://www.nyse.com/markets/hours-calendars (checked 2026-12-03).
+shortcut: only covers 2026–2027, extend by hand after 2027 (out of range -> raises, never guesses).
 """
 from datetime import date
 from zoneinfo import ZoneInfo
@@ -35,7 +35,7 @@ NYSE_HOLIDAYS = {
     date(2027, 12, 24): "Christmas Day (observed)",
 }
 
-# Ngày đóng cửa sớm lúc 13:00 New York
+# Early-close days at 13:00 New York
 NYSE_EARLY_CLOSES = {
     date(2026, 11, 27): "Day after Thanksgiving",
     date(2026, 12, 24): "Christmas Eve",
@@ -46,14 +46,14 @@ OPEN_MIN = 9 * 60 + 30
 
 
 def us_session(index):
-    """True khi thời điểm (giờ UTC) nằm trong phiên NYSE 9:30–16:00 New York (13:00 ngày đóng sớm).
+    """True when the (UTC) time falls within the NYSE session 9:30–16:00 New York (13:00 on early-close days).
 
-    Với nến, truyền vào thời điểm MỞ nến: nến chỉ được tính là "trong phiên" khi phiên đã mở lúc nến bắt đầu.
+    For bars, pass the bar OPEN time: a bar counts as "in session" only if the session was open when the bar started.
     """
     local = pd.DatetimeIndex(index).tz_convert(NY)
     outside = set(local.year) - COVERED_YEARS
     if outside:
-        raise ValueError(f"Lịch NYSE chưa có năm {sorted(outside)} — bổ sung vào us_calendar.py")
+        raise ValueError(f"NYSE calendar has no data for years {sorted(outside)} — add them to us_calendar.py")
     days = pd.Index(local.date)
     minutes = local.hour * 60 + local.minute
     close_min = np.where(days.isin(list(NYSE_EARLY_CLOSES)), 13 * 60, 16 * 60)

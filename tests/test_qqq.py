@@ -8,7 +8,7 @@ UTC = "UTC"
 
 
 def ts(local_date):
-    """Unix giây lúc 9:30 New York, như Yahoo trả về."""
+    """Unix seconds at 9:30 New York, as Yahoo returns them."""
     return int(pd.Timestamp(local_date + " 09:30", tz="America/New_York").timestamp())
 
 
@@ -25,12 +25,12 @@ def yahoo_json():
 
 def test_parse_yahoo():
     df, div, splits = qqq.parse_yahoo(yahoo_json())
-    # 16:00 New York -> UTC: mùa đông 21:00, mùa hè 20:00
+    # 16:00 New York -> UTC: 21:00 in winter, 20:00 in summer
     assert df.index[0] == pd.Timestamp("2000-03-16 21:00", tz=UTC)
     assert df.index[-1] == pd.Timestamp("2026-07-06 20:00", tz=UTC)
     assert df.index.name == "close_time"
     assert (df.dtypes == "float64").all() and np.isnan(df["volume"].iloc[-1])
-    # Giá thật trước ngày split 2:1 = gấp đôi giá đã điều chỉnh; từ ngày split trở đi giữ nguyên
+    # Actual price before a 2:1 split = twice the adjusted price; unchanged from the split date on
     assert df["close_raw"].tolist() == [200.0, 220.0, 108.0, 600.0]
     assert df["close_adj"].iloc[0] == 90.0
     assert splits.tolist() == [2.0] and splits.index[0] == pd.Timestamp("2000-03-20 21:00", tz=UTC)
@@ -40,14 +40,14 @@ def test_parse_yahoo():
 def test_adjust_for_dividends_hand_computed():
     idx = pd.date_range("2024-01-01", periods=4, freq="D", tz=UTC)
     close = pd.Series([100.0, 102.0, 101.0, 103.0], index=idx)
-    div = pd.Series([2.0], index=[idx[2]])  # ex-date ngày 3, phiên trước đóng 102
+    div = pd.Series([2.0], index=[idx[2]])  # ex-date on day 3, previous session closed at 102
     f = 1 - 2 / 102
     assert qqq.adjust_for_dividends(close, div).tolist() == pytest.approx([100 * f, 102 * f, 101, 103])
-    assert close.tolist() == [100.0, 102.0, 101.0, 103.0]  # input không đổi
+    assert close.tolist() == [100.0, 102.0, 101.0, 103.0]  # input unchanged
 
 
 def test_parse_yahoo_index_without_events():
-    # Chỉ số ^NDX: Yahoo không trả mục events (không có split/cổ tức)
+    # ^NDX index: Yahoo returns no events section (no splits/dividends)
     raw = yahoo_json()
     del raw["chart"]["result"][0]["events"]
     df, div, splits = qqq.parse_yahoo(raw)

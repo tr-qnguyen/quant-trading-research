@@ -5,7 +5,7 @@ from lab.data import quality
 
 
 def candles(n=200, freq="1h"):
-    """Nến hợp lệ tự tạo: close đi ngẫu nhiên nhỏ (có seed), open = close trước, high/low bao ngoài."""
+    """Synthetic valid bars: small seeded random-walk close, open = previous close, high/low enclose both."""
     idx = pd.date_range("2024-01-01", periods=n, freq=freq, tz="UTC", name="open_time")
     close = 100 * np.exp(np.cumsum(np.random.default_rng(0).normal(0, 0.005, n)))
     open_ = np.r_[100, close[:-1]]
@@ -37,42 +37,42 @@ def test_gap():
 
 def test_duplicate_and_unordered():
     df = candles()
-    assert "trung_timestamp" in checks(quality.check_candles(pd.concat([df, df.iloc[[10]]]), "1h"))
-    assert "nguoc_thu_tu" in checks(quality.check_candles(df.iloc[::-1], "1h"))
+    assert "duplicate_timestamp" in checks(quality.check_candles(pd.concat([df, df.iloc[[10]]]), "1h"))
+    assert "out_of_order" in checks(quality.check_candles(df.iloc[::-1], "1h"))
 
 
 def test_high_below_low():
     df = candles()
     df.iloc[5, df.columns.get_loc("high")] = df["low"].iloc[5] - 1
     issues = quality.check_candles(df, "1h")
-    assert issues.loc[issues.check == "ohlc_sai", "time"].tolist() == [df.index[5]]
+    assert issues.loc[issues.check == "invalid_ohlc", "time"].tolist() == [df.index[5]]
 
 
 def test_nonpositive_price():
     df = candles()
     df.iloc[7, df.columns.get_loc("low")] = -1.0
-    assert df.index[7] in set(quality.check_candles(df, "1h").query("check == 'gia_khong_duong'")["time"])
+    assert df.index[7] in set(quality.check_candles(df, "1h").query("check == 'non_positive_price'")["time"])
 
 
 def test_off_grid_timestamp():
     df = candles()
     df.index = df.index.where(df.index != df.index[20], df.index[20] + pd.Timedelta(minutes=1))
-    assert "lech_luoi" in checks(quality.check_candles(df, "1h"))
+    assert "off_grid" in checks(quality.check_candles(df, "1h"))
 
 
 def test_naive_timezone():
     df = candles()
     df.index = df.index.tz_localize(None)
-    assert "mui_gio" in checks(quality.check_candles(df))
+    assert "bad_timezone" in checks(quality.check_candles(df))
 
 
 def test_outlier():
     df = candles()
-    df.iloc[100:, :4] *= 1.3  # nhảy +30% đúng một lần ở nến 100 (sau đó giá vẫn liên tục)
+    df.iloc[100:, :4] *= 1.3  # a single +30% jump at bar 100 (prices continuous afterwards)
     df.iloc[100, df.columns.get_loc("open")] = df["close"].iloc[99]
     df.iloc[100, df.columns.get_loc("low")] = df["close"].iloc[99] * 0.999
     issues = quality.check_candles(df, "1h")
-    assert issues.loc[issues.check == "ngoai_lai", "time"].tolist() == [df.index[100]]
+    assert issues.loc[issues.check == "outlier", "time"].tolist() == [df.index[100]]
 
 
 def funding(hours):
@@ -82,14 +82,14 @@ def funding(hours):
 
 def test_funding_interval_change_is_listed_not_error():
     issues = quality.check_funding(funding([8, 8, 8, 4, 4, 4]))
-    assert checks(issues) == {"doi_chu_ky"}
+    assert checks(issues) == {"interval_change"}
     assert len(issues) == 1
 
 
 def test_funding_abnormal_interval_and_nan():
     df = funding([8, 3, 8])
     df.iloc[0, 1] = np.nan
-    assert {"chu_ky_bat_thuong", "thieu_gia_tri"} <= checks(quality.check_funding(df))
+    assert {"irregular_interval", "missing_value"} <= checks(quality.check_funding(df))
 
 
 def test_funding_ms_jitter_ok():
@@ -103,17 +103,17 @@ def test_compare_sources():
     b = a.drop(a.index[3]).copy()
     b.iloc[5, b.columns.get_loc("close")] *= 1.01
     issues = quality.compare_sources(a, b, 1e-9, ("vision", "api"))
-    assert checks(issues) == {"chi_co_o_vision", "lech_gia"}
+    assert checks(issues) == {"only_in_vision", "price_mismatch"}
     assert quality.compare_sources(a, a.copy()).empty
 
 
 def test_compare_returns():
     idx = pd.date_range("2024-01-01", periods=5, freq="D", tz="UTC")
     index = pd.Series([1000.0, 1010, 1000, 1020, 1030], index=idx)
-    etf = index / 40  # cùng lợi nhuận, khác mức giá -> không lệch
+    etf = index / 40  # same returns, different price level -> no mismatch
     assert quality.compare_returns(etf, index, 0.01).empty
     bad = etf.copy()
-    bad.iloc[2] *= 1.05  # một ngày sai số liệu: lệch ngày đó và ngày kế tiếp
+    bad.iloc[2] *= 1.05  # one bad data day: mismatch on that day and the next
     assert quality.compare_returns(bad, index, 0.01)["time"].tolist() == [idx[2], idx[3]]
 
 
@@ -128,6 +128,6 @@ def test_compare_last_mark():
 def test_write_report(tmp_path):
     df = candles(10)
     path = tmp_path / "r.md"
-    quality.write_report({"X": (df, quality.check_candles(df.drop(df.index[3]), "1h"))}, path, ["ghi chú"])
+    quality.write_report({"X": (df, quality.check_candles(df.drop(df.index[3]), "1h"))}, path, ["a note"])
     text = path.read_text(encoding="utf-8")
-    assert "gap: 1" in text and "ghi chú" in text
+    assert "gap: 1" in text and "a note" in text

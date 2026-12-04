@@ -1,4 +1,4 @@
-"""Tải và đọc dữ liệu Binance USDⓈ-M futures: data.binance.vision (file lịch sử) + API công khai."""
+"""Download and parse Binance USDⓈ-M futures data: data.binance.vision (history files) + public API."""
 import hashlib
 import io
 import json
@@ -17,7 +17,7 @@ OHLC = ["open", "high", "low", "close"]
 
 
 def _get(url):
-    """Tải bytes từ URL; trả None nếu 404 (file không tồn tại)."""
+    """Fetch bytes from a URL; return None on 404 (file does not exist)."""
     req = urllib.request.Request(url, headers={"User-Agent": "quant-research-downloader"})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
@@ -29,22 +29,22 @@ def _get(url):
 
 
 def _to_utc(values):
-    """Epoch -> Timestamp UTC. Binance dùng mili giây; file mới có thể dùng micro giây (số > 1e14)."""
+    """Epoch -> UTC Timestamp. Binance uses milliseconds; newer files may use microseconds (values > 1e14)."""
     v = np.asarray(values, dtype="int64")
     return pd.to_datetime(np.where(v > 10**14, v // 1000, v), unit="ms", utc=True)
 
 
 def vision_url(kind, symbol, interval, period, freq="monthly"):
-    """kind: 'klines' | 'markPriceKlines' | 'fundingRate'; period: '2024-06' (monthly) hoặc '2024-06-01' (daily)."""
+    """kind: 'klines' | 'markPriceKlines' | 'fundingRate'; period: '2024-06' (monthly) or '2024-06-01' (daily)."""
     if kind == "fundingRate":
         return f"{VISION}/{freq}/fundingRate/{symbol}/{symbol}-fundingRate-{period}.zip"
     return f"{VISION}/{freq}/{kind}/{symbol}/{interval}/{symbol}-{interval}-{period}.zip"
 
 
 def download_raw(url, raw_dir):
-    """Lưu file gốc vào raw_dir (giữ cấu trúc đường dẫn của URL). Không bao giờ ghi đè.
+    """Save the original file under raw_dir (mirroring the URL path). Never overwrites.
 
-    Trả đường dẫn file, hoặc None nếu file không có trên server.
+    Return the file path, or None if the file is not on the server.
     """
     dest = Path(raw_dir) / url.split("/data/", 1)[1]
     if dest.exists():
@@ -54,18 +54,18 @@ def download_raw(url, raw_dir):
         return None
     checksum = _get(url + ".CHECKSUM")
     if checksum is None:
-        raise RuntimeError(f"Thiếu file CHECKSUM cho {url}")
+        raise RuntimeError(f"Missing CHECKSUM file for {url}")
     if hashlib.sha256(data).hexdigest() != checksum.decode().split()[0]:
-        raise ValueError(f"Sai checksum SHA256: {url} — không lưu file")
+        raise ValueError(f"SHA256 checksum mismatch: {url} — file not saved")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dest.with_name(dest.name + ".part")  # ghi tạm rồi đổi tên: không bao giờ để lại file dở dang
+    tmp = dest.with_name(dest.name + ".part")  # write then rename: never leave a partial file behind
     tmp.write_bytes(data)
     tmp.replace(dest)
     return dest
 
 
 def _read_zip_csv(path, first_col):
-    """Đọc CSV trong zip. File cũ của Binance không có dòng tiêu đề, file mới có."""
+    """Read the CSV inside a zip. Old Binance files have no header row, newer ones do."""
     with zipfile.ZipFile(path) as z:
         raw = z.read(z.namelist()[0])
     has_header = raw.lstrip().startswith(first_col.encode())
@@ -73,7 +73,7 @@ def _read_zip_csv(path, first_col):
 
 
 def _klines_frame(rows, has_volume):
-    """rows: bảng có 6 cột đầu theo thứ tự open_time, open, high, low, close, volume."""
+    """rows: table whose first 6 columns are open_time, open, high, low, close, volume."""
     cols = OHLC + (["volume"] if has_volume else [])
     out = pd.DataFrame(rows.iloc[:, 1:1 + len(cols)].to_numpy(dtype="float64"), columns=cols)
     out.index = pd.DatetimeIndex(_to_utc(rows.iloc[:, 0]), name="open_time")
@@ -81,12 +81,12 @@ def _klines_frame(rows, has_volume):
 
 
 def parse_klines(path, has_volume=True):
-    """File zip nến -> DataFrame index open_time (UTC), float64. Mark price: has_volume=False."""
+    """Kline zip file -> DataFrame indexed by open_time (UTC), float64. Mark price: has_volume=False."""
     return _klines_frame(_read_zip_csv(path, "open_time"), has_volume)
 
 
 def parse_funding_vision(path):
-    """File zip funding (cột calc_time, funding_interval_hours, last_funding_rate) -> index funding_time."""
+    """Funding zip file (columns calc_time, funding_interval_hours, last_funding_rate) -> indexed by funding_time."""
     df = _read_zip_csv(path, "calc_time")
     out = pd.DataFrame({"rate": df.iloc[:, 2].astype("float64").to_numpy(),
                         "interval_hours": df.iloc[:, 1].astype("float64").to_numpy()})
@@ -95,13 +95,13 @@ def parse_funding_vision(path):
 
 
 def _api_json(path, params, raw_dir, suffix=""):
-    """Gọi API, lưu phản hồi nguyên văn vào raw_dir trước khi dùng. Đã có file cùng tham số thì đọc lại."""
+    """Call the API and save the verbatim response under raw_dir before use. Reuse the file if the same params exist."""
     name = path.strip("/").replace("/", "_") + "".join(f"_{k}={v}" for k, v in params.items()) + suffix + ".json"
     dest = Path(raw_dir) / name
     if not dest.exists():
         data = _get(f"{FAPI}{path}?{urllib.parse.urlencode(params)}")
         if data is None:
-            raise RuntimeError(f"API trả 404: {path}")
+            raise RuntimeError(f"API returned 404: {path}")
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
     return json.loads(dest.read_bytes())
@@ -112,7 +112,7 @@ def _ms(ts):
 
 
 def fetch_klines_api(symbol, interval, start, end, price_type, raw_dir):
-    """Nến trong [start, end) qua API. price_type: 'last' | 'mark'. Cùng định dạng parse_klines."""
+    """Klines in [start, end) via the API. price_type: 'last' | 'mark'. Same format as parse_klines."""
     path = "/fapi/v1/klines" if price_type == "last" else "/fapi/v1/markPriceKlines"
     rows, t, end_ms = [], _ms(start), _ms(end) - 1
     while t <= end_ms:
@@ -126,9 +126,9 @@ def fetch_klines_api(symbol, interval, start, end, price_type, raw_dir):
 
 
 def fetch_funding_api(symbol, start, end, raw_dir):
-    """Lịch sử funding trong [start, end) qua API -> index funding_time, cột rate, mark_price.
+    """Funding history in [start, end) via the API -> indexed by funding_time, columns rate, mark_price.
 
-    API để trống markPrice ở các dòng cũ -> giữ NaN, không tự điền.
+    The API leaves markPrice empty on old rows -> keep NaN, never fill.
     """
     rows, t, end_ms = [], _ms(start), _ms(end) - 1
     while t <= end_ms:
@@ -146,7 +146,7 @@ def fetch_funding_api(symbol, start, end, raw_dir):
 
 
 def fetch_funding_info(raw_dir, snapshot_date):
-    """Ảnh chụp fundingInfo hiện tại (không có lịch sử). Chỉ chứa các mã có chu kỳ khác mặc định."""
+    """Current fundingInfo snapshot (no history). Only lists symbols whose interval differs from the default."""
     rows = _api_json("/fapi/v1/fundingInfo", {}, raw_dir, suffix=f"_{snapshot_date}")
     return pd.DataFrame(rows).set_index("symbol")[["fundingIntervalHours"]].rename(
         columns={"fundingIntervalHours": "interval_hours"})

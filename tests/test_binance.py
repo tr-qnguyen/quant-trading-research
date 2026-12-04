@@ -76,7 +76,7 @@ def test_download_raw_saves_and_never_redownloads(tmp_path, monkeypatch):
     assert path.read_bytes() == data
     assert path == tmp_path / "futures/um/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2024-06.zip"
     n = len(calls)
-    path.write_bytes(b"do not touch")  # file đã có -> không tải lại, không ghi đè
+    path.write_bytes(b"do not touch")  # file exists -> no re-download, no overwrite
     assert binance.download_raw(URL, tmp_path) == path
     assert len(calls) == n and path.read_bytes() == b"do not touch"
 
