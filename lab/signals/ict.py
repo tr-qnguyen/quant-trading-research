@@ -16,6 +16,7 @@ SESSION_SOURCES = ["session_asia", "session_london", "session_ny"]
 
 BASE_CFG = {
     "swing_n": 2,                       # rulebook 1: fractal N, variants {2, 3}
+    "trend_filter": True,               # research article 1: False = trade zones of both directions in any trend
     "zone_tfs": ["1h", "4h"],           # rulebook 3
     "fvg": {"atr_n": 14, "min_atr_frac": 0.1, "max_age": 50},
     "use_ifvg": False,                  # layer 1
@@ -127,6 +128,7 @@ def ict_setups(bars, cfg):
     trend_d1 = align_closed(structure_trend(bars["1d"], n), FREQ["1d"], idx, FREQ["15m"])
     trend_h4 = align_closed(structure_trend(bars["4h"], n), FREQ["4h"], idx, FREQ["15m"])
     trend = trend_d1.where(trend_d1 == trend_h4, 0).fillna(0).to_numpy()
+    allowed = {d: (trend == d) if cfg["trend_filter"] else np.ones(len(idx), bool) for d in (1, -1)}
 
     zone_list = []
     for tf in cfg["zone_tfs"]:
@@ -168,7 +170,7 @@ def ict_setups(bars, cfg):
         if start >= end:
             continue
         seg = slice(start, end)
-        touched = ((low[seg] <= z.top) if d == 1 else (high[seg] >= z.bottom)) & (trend[seg] == d)
+        touched = ((low[seg] <= z.top) if d == 1 else (high[seg] >= z.bottom)) & allowed[d][seg]
         if not touched.any():
             continue
         s = start + int(np.argmax(touched))
@@ -179,7 +181,7 @@ def ict_setups(bars, cfg):
                 continue
             u = s + 1 + int(np.argmax(window))
         broken = (close[s:u + 1] < z.bottom) if d == 1 else (close[s:u + 1] > z.top)
-        if broken.any() or (trend[s:u + 1] != d).any():
+        if broken.any() or (~allowed[d][s:u + 1]).any():
             continue
 
         entry = close[u]

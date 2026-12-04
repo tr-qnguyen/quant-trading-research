@@ -246,6 +246,15 @@ def test_stop_skips_swept_swing():
     assert j == 1
 
 
+def test_trend_filter_off_trades_both_directions(synthetic):
+    on = ict.ict_setups(synthetic, dict(ict.BASE_CFG, tp_mode="fixed"))
+    off_cfg = dict(ict.BASE_CFG, tp_mode="fixed", trend_filter=False)
+    off = ict.ict_setups(synthetic, off_cfg)
+    assert len(off) > len(on) and set(off.side) == {1, -1}
+    assert_no_lookahead(lambda b: ict.ict_setups(b, off_cfg), synthetic,
+                        synthetic["15m"].index[[len(synthetic["15m"]) // 2]])
+
+
 def test_ict_setups_no_lookahead(synthetic):
     cfg = dict(ict.BASE_CFG, **ict.LAYERS[4], tp_mode="first")
     assert_no_lookahead(lambda b: ict.ict_setups(b, cfg), synthetic,

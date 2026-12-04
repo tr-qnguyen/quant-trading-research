@@ -46,3 +46,12 @@ def test_split_by_time():
     t = pd.DataFrame({"entry_time": pd.date_range("2024-01-01", periods=4, freq="D", tz="UTC"), "net_r": [1, 2, 3, 4]})
     a, b = evaluate.split_by_time(t, pd.Timestamp("2024-01-03", tz="UTC"))
     assert a.net_r.tolist() == [1, 2] and b.net_r.tolist() == [3, 4]
+
+
+def test_bootstrap_diff_detects_shift_and_null():
+    rng = np.random.default_rng(1)
+    a, b = rng.normal(1.0, 1, 300), rng.normal(0.0, 1, 300)
+    lo, hi, p = evaluate.bootstrap_diff(a, b, 1, 4000)
+    assert lo < 1.0 < hi and p < 0.01
+    lo, hi, p = evaluate.bootstrap_diff(b, b.copy(), 1, 4000)
+    assert lo < 0 < hi and 0.3 < p < 0.7

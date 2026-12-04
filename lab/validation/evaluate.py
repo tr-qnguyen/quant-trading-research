@@ -67,3 +67,10 @@ def top_trade_dependence(r, ks=(1, 3, 5)):
 def split_by_time(trades, cut):
     """In-sample = entries before `cut`, out-of-sample = entries at or after it."""
     return trades[trades.entry_time < cut], trades[trades.entry_time >= cut]
+
+
+def bootstrap_diff(a, b, block, n_boot=10000, seed=0, level=0.95):
+    """CI of mean(a) − mean(b) by block-bootstrapping each sample separately (treats them as independent).
+    Returns (ci_low, ci_high, share of draws <= 0) — the last is a one-sided p-value for H0: difference <= 0."""
+    d = block_bootstrap_means(a, block, n_boot, seed) - block_bootstrap_means(b, block, n_boot, seed + 1)
+    return float(np.quantile(d, (1 - level) / 2)), float(np.quantile(d, 1 - (1 - level) / 2)), float((d <= 0).mean())
