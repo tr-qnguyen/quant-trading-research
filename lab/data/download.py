@@ -137,6 +137,12 @@ def main(argv=None):
     sections[f"{sym} 1h {cfg['compare_month']}: vision vs API"] = (
         None, quality.compare_sources(vis, api, cfg["tol_sources"], ("vision", "api")))
 
+    if sym != CONFIG["symbol"]:  # extra crypto symbols: own report, no QQQ refresh
+        report = REPORT.with_name(f"data_quality_{sym}.md")
+        quality.write_report(sections, report, notes)
+        print("Done. Report:", report)
+        return
+
     # 4. QQQUSDT 1h + us_session
     q = cfg["qqqusdt"]
     print(f"{q['symbol']} {q['interval']} ...", flush=True)
