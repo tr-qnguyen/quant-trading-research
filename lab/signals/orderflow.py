@@ -1,4 +1,4 @@
-"""Order-flow and volume-profile rules from research/article5_design.md, shared by research and live.
+"""Order-flow and volume-profile rules from research/article5/design.md, shared by research and live.
 
 Input `m`: M15 bars indexed by open time (UTC) with open, high, low, close, volume, taker_buy_volume.
 Every rule returns a ±1/0 Series decided at the close of bar t, using data up to and including t only.

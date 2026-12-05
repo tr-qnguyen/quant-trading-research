@@ -1,4 +1,4 @@
-"""Daily portfolio backtest for weight-based strategies (research/article9_design.md).
+"""Daily portfolio backtest for weight-based strategies (research/article9/design.md).
 
 Weight w decided at the close of day t is held during day t + 1: return = w × (close / open − 1) of day t + 1,
 minus cost × |change of weight| at the open, minus w × the funding rates paid on day t + 1 (real times and rates;

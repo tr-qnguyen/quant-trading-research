@@ -1,5 +1,5 @@
-"""Research article 4: enter only after a reaction off the FVG (design: research/article4_design.md).
-Run: python -m research.article4 -> research/article4_report.md. Recomputes the logged trials, adds no trial.
+"""Research article 4: enter only after a reaction off the FVG (design: research/article4/design.md).
+Run: python -m research.article4.run -> research/article4/report.md. Recomputes the logged trials, adds no trial.
 """
 from pathlib import Path
 
@@ -7,10 +7,10 @@ import numpy as np
 import pandas as pd
 
 from lab.validation import evaluate
-from research.article1 import fmt
-from research.article3 import describe, reproduce
+from research.article1.run import fmt
+from research.article3.run import describe, reproduce
 
-OUT = Path(__file__).parent
+OUT = Path(__file__).parents[1]                # research/
 CONFIG = {
     "trials": {"BTCUSDT": ("T00075", "T00070"), "ETHUSDT": ("T00076", "T00073"),
                "SOLUSDT": ("T00077", "T00074")},   # (reaction, no reaction)
@@ -47,7 +47,7 @@ def main():
         "Waiting until price has bounced 1 × ATR(14, M15) off the lowest (highest) point since the zone touch, "
         "within 8 M15 bars, gives the frozen article 3 candidate a positive EV after costs.\n",
         "## Method\n",
-        "Declared before the trials were run: `research/article4_design.md`. Data: "
+        "Declared before the trials were run: `research/article4/design.md`. Data: "
         + "; ".join(f"{s} {a:%Y-%m-%d} → {b:%Y-%m-%d}" for s, (a, b) in spans.items())
         + " (holdout ≥ 2025-12-03 excluded). Same data as articles 1–3 (not fresh; disclosed). Block bootstrap "
         f"(block {CONFIG['block']} trades, {CONFIG['n_boot']} draws, seed {CONFIG['seed']}). The 3 trials were "
@@ -62,8 +62,8 @@ def main():
          "rule the ICT FVG line of research is closed; no parameter is changed to rescue it."),
         f"\nTrials in the log at the time of this report: {len(trials)}. Negative results are kept (SPEC).\n",
     ]
-    (OUT / "article4_report.md").write_text("\n".join(rep), encoding="utf-8")
-    print("Wrote", OUT / "article4_report.md")
+    (OUT / "article4" / "report.md").write_text("\n".join(rep), encoding="utf-8")
+    print("Wrote", OUT / "article4" / "report.md")
 
 
 if __name__ == "__main__":

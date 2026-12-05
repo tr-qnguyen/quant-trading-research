@@ -6,7 +6,7 @@ Holding each coin long or short by the sign of its 20/60/120-day return, sized t
 
 ## Method
 
-Declared before any momentum return was computed: `research/article9_design.md`. Data BTCUSDT, ETHUSDT, SOLUSDT daily, trading 2022-02-01 → 2025-12-02 (holdout ≥ 2025-12-03 excluded). Costs 0.05% + 0.01% per unit traded, real funding. Paired block bootstrap of days (block 20, 10000 draws, seed 0). The coin results were recomputed and matched the saved logs exactly.
+Declared before any momentum return was computed: `research/article9/design.md`. Data BTCUSDT, ETHUSDT, SOLUSDT daily, trading 2022-02-01 → 2025-12-02 (holdout ≥ 2025-12-03 excluded). Costs 0.05% + 0.01% per unit traded, real funding. Paired block bootstrap of days (block 20, 10000 draws, seed 0). The coin results were recomputed and matched the saved logs exactly.
 
 ## Result
 

@@ -1,6 +1,6 @@
-"""Research article 9: daily time-series momentum sized by GARCH (design: research/article9_design.md).
-Needs research/vol_forecasts.parquet from `python -m research.article8`.
-Run once: python -m research.article9 --run (logs 4 trials, saves daily returns); then without --run for the report.
+"""Research article 9: daily time-series momentum sized by GARCH (design: research/article9/design.md).
+Needs research/vol_forecasts.parquet from `python -m research.article8.run`.
+Run once: python -m research.article9.run --run (logs 4 trials, saves daily returns); then without --run for the report.
 """
 import argparse
 import json
@@ -13,9 +13,9 @@ from lab.backtest import daily, trials
 from lab.data.store import PROCESSED, load
 from lab.signals import momentum
 from lab.validation import evaluate
-from research.article1 import fmt
+from research.article1.run import fmt
 
-OUT = Path(__file__).parent
+OUT = Path(__file__).parents[1]                # research/
 SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT"]
 STRATEGY, VERSION = "tsmom_vt", "0.1.0"
 CONFIG = {"start": "2022-01-01", "oos_cut": "2024-01-01", "block": 20, "n_boot": 10000, "seed": 0, "alpha": 0.05}
@@ -115,7 +115,7 @@ def report():
         "target with the GARCH forecast, earns a positive return after costs and funding, with a higher Sharpe "
         "than buy & hold.\n",
         "## Method\n",
-        "Declared before any momentum return was computed: `research/article9_design.md`. Data "
+        "Declared before any momentum return was computed: `research/article9/design.md`. Data "
         f"{', '.join(SYMBOLS)} daily, trading {first[0]:%Y-%m-%d} → {first[-1]:%Y-%m-%d} (holdout ≥ 2025-12-03 "
         "excluded). Costs 0.05% + 0.01% per unit traded, real funding. Paired block bootstrap of days "
         f"(block {CONFIG['block']}, {CONFIG['n_boot']} draws, seed {CONFIG['seed']}). The coin results were "
@@ -128,8 +128,8 @@ def report():
          "**Not supported on BTC** by the declared rule (both Holm p < 0.05 required). No parameter is changed."),
         "\nFour years of daily data is a short sample for a trend strategy; the result is reported as it is.\n",
     ]
-    (OUT / "article9_report.md").write_text("\n".join(rep), encoding="utf-8")
-    print("Wrote", OUT / "article9_report.md")
+    (OUT / "article9" / "report.md").write_text("\n".join(rep), encoding="utf-8")
+    print("Wrote", OUT / "article9" / "report.md")
 
 
 if __name__ == "__main__":

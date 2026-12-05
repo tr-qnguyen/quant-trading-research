@@ -1,4 +1,4 @@
-"""Daily time-series momentum with volatility targeting (research/article9_design.md)."""
+"""Daily time-series momentum with volatility targeting (research/article9/design.md)."""
 import numpy as np
 import pandas as pd
 

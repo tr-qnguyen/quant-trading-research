@@ -1,5 +1,5 @@
-"""Research article 8: volatility forecasts vs the 30-day baseline (design: research/article8_design.md).
-Run: python -m research.article8 -> research/article8_report.md and research/vol_forecasts.parquet (used by article 9).
+"""Research article 8: volatility forecasts vs the 30-day baseline (design: research/article8/design.md).
+Run: python -m research.article8.run -> research/article8/report.md and research/vol_forecasts.parquet (used by article 9).
 """
 from pathlib import Path
 
@@ -9,9 +9,9 @@ import pandas as pd
 from lab.data.store import load
 from lab.signals import volatility as vol
 from lab.validation import evaluate
-from research.article1 import fmt
+from research.article1.run import fmt
 
-OUT = Path(__file__).parent
+OUT = Path(__file__).parents[1]                # research/
 CONFIG = {"symbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT"], "start": "2022-01-01", "alpha": 0.05, "dm_lags": 5}
 MODELS = ["EWMA", "GARCH", "HAR"]
 
@@ -59,7 +59,7 @@ def main():
         "## Question\n",
         "Do EWMA, GARCH(1,1) or HAR-RV forecast the next day's variance better than the simple 30-day average?\n",
         "## Method\n",
-        "Declared before any forecast was computed: `research/article8_design.md`. Data: "
+        "Declared before any forecast was computed: `research/article8/design.md`. Data: "
         + ", ".join(CONFIG["symbols"]) + " daily, 2021-01-01 → 2025-12-02 (holdout excluded); forecasts evaluated "
         f"from {CONFIG['start']}. Truth = realized variance from M15 returns. Loss QLIKE (lower = better); "
         f"Diebold–Mariano vs RW30, Newey–West {CONFIG['dm_lags']} lags, one-sided; Holm over 3 models on BTC.\n",
@@ -71,8 +71,8 @@ def main():
          "**No model beats the 30-day baseline by the declared rule.**"),
         " Article 9 sizes with GARCH as declared, whatever this result.\n",
     ]
-    (OUT / "article8_report.md").write_text("\n".join(rep), encoding="utf-8")
-    print("Wrote", OUT / "article8_report.md")
+    (OUT / "article8" / "report.md").write_text("\n".join(rep), encoding="utf-8")
+    print("Wrote", OUT / "article8" / "report.md")
 
 
 if __name__ == "__main__":

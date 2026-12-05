@@ -6,7 +6,7 @@ Five pre-declared rules built from every aggressive trade (stacked imbalances, l
 
 ## Method
 
-Declared before any outcome was computed: `research/article6_design.md`. Data: Binance aggTrades BTCUSDT, 2021-01-01 → 2025-12-02 (holdout ≥ 2025-12-03 excluded), aggregated to M15 footprints. Share of bars whose aggTrades volume differs from the kline volume (trades on a bar boundary): BTCUSDT 17.0%. Outcome = side × return from the next open to the close h bars later, bps, **GROSS**. BTC only (design amendment); block bootstrap (block 10, 10000 draws, seed 0); Holm over 10 tests. Out of sample from 2024-01-01. Cost bar ≈ 12 bps.
+Declared before any outcome was computed: `research/article6/design.md`. Data: Binance aggTrades BTCUSDT, 2021-01-01 → 2025-12-02 (holdout ≥ 2025-12-03 excluded), aggregated to M15 footprints. Share of bars whose aggTrades volume differs from the kline volume (trades on a bar boundary): BTCUSDT 17.0%. Outcome = side × return from the next open to the close h bars later, bps, **GROSS**. BTC only (design amendment); block bootstrap (block 10, 10000 draws, seed 0); Holm over 10 tests. Out of sample from 2024-01-01. Cost bar ≈ 12 bps.
 
 ## Result (bps, GROSS)
 

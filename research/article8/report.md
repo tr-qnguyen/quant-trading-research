@@ -6,7 +6,7 @@ Do EWMA, GARCH(1,1) or HAR-RV forecast the next day's variance better than the s
 
 ## Method
 
-Declared before any forecast was computed: `research/article8_design.md`. Data: BTCUSDT, ETHUSDT, SOLUSDT daily, 2021-01-01 → 2025-12-02 (holdout excluded); forecasts evaluated from 2022-01-01. Truth = realized variance from M15 returns. Loss QLIKE (lower = better); Diebold–Mariano vs RW30, Newey–West 5 lags, one-sided; Holm over 3 models on BTC.
+Declared before any forecast was computed: `research/article8/design.md`. Data: BTCUSDT, ETHUSDT, SOLUSDT daily, 2021-01-01 → 2025-12-02 (holdout excluded); forecasts evaluated from 2022-01-01. Truth = realized variance from M15 returns. Loss QLIKE (lower = better); Diebold–Mariano vs RW30, Newey–West 5 lags, one-sided; Holm over 3 models on BTC.
 
 ## Result
 

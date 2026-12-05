@@ -6,7 +6,7 @@ Waiting until price has bounced 1 × ATR(14, M15) off the lowest (highest) point
 
 ## Method
 
-Declared before the trials were run: `research/article4_design.md`. Data: BTCUSDT 2021-01-01 → 2025-12-02; ETHUSDT 2021-01-01 → 2025-12-02; SOLUSDT 2021-01-01 → 2025-12-02 (holdout ≥ 2025-12-03 excluded). Same data as articles 1–3 (not fresh; disclosed). Block bootstrap (block 10 trades, 10000 draws, seed 0). The 3 trials were recomputed from their logged parameters and matched the saved trade logs exactly.
+Declared before the trials were run: `research/article4/design.md`. Data: BTCUSDT 2021-01-01 → 2025-12-02; ETHUSDT 2021-01-01 → 2025-12-02; SOLUSDT 2021-01-01 → 2025-12-02 (holdout ≥ 2025-12-03 excluded). Same data as articles 1–3 (not fresh; disclosed). Block bootstrap (block 10 trades, 10000 draws, seed 0). The 3 trials were recomputed from their logged parameters and matched the saved trade logs exactly.
 
 ## Result
 

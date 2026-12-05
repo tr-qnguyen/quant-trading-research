@@ -1,6 +1,6 @@
-"""Research article 6: footprint, large-trade bubbles, delta divergence (design: research/article6_design.md).
-Run after `python -m lab.data.aggtrades --symbol ...` for each coin: python -m research.article6
--> research/article6_report.md. Predictive tests only: no backtest, no trial.
+"""Research article 6: footprint, large-trade bubbles, delta divergence (design: research/article6/design.md).
+Run after `python -m lab.data.aggtrades --symbol ...` for each coin: python -m research.article6.run
+-> research/article6/report.md. Predictive tests only: no backtest, no trial.
 """
 from pathlib import Path
 
@@ -9,10 +9,10 @@ import pandas as pd
 from lab.data.aggtrades import load_aggflow
 from lab.signals import orderflow as of
 from lab.validation import evaluate
-from research.article1 import fmt
-from research.article5 import CONFIG as A5_CONFIG, bars, predictive_table
+from research.article1.run import fmt
+from research.article5.run import CONFIG as A5_CONFIG, bars, predictive_table
 
-OUT = Path(__file__).parent
+OUT = Path(__file__).parents[1]                # research/
 CONFIG = dict(A5_CONFIG, symbols=["BTCUSDT"])   # owner's choice 2026-12-04: BTC only (design amendment)
 AGG_COLS = ["big_buy", "big_sell", "stack_buy_low", "stack_buy_high", "stack_sell_low", "stack_sell_high"]
 
@@ -20,7 +20,7 @@ AGG_COLS = ["big_buy", "big_sell", "stack_buy_low", "stack_buy_high", "stack_sel
 def data_for(sym):
     m = bars(sym)
     agg = load_aggflow(sym)
-    # aggTrades volume differs from klines only by trades on a bar boundary (article6_design.md)
+    # aggTrades volume differs from klines only by trades on a bar boundary (research/article6/design.md)
     return m.join(agg[AGG_COLS], how="left"), (agg.volume.reindex(m.index) - m.volume).abs().gt(1e-6 * m.volume).mean()
 
 
@@ -41,7 +41,7 @@ def main():
         "Five pre-declared rules built from every aggressive trade (stacked imbalances, large-trade bubbles, "
         "delta-divergence candles) predict the next 1 h / 4 h move by more than a round-trip cost.\n",
         "## Method\n",
-        "Declared before any outcome was computed: `research/article6_design.md`. Data: Binance aggTrades "
+        "Declared before any outcome was computed: `research/article6/design.md`. Data: Binance aggTrades "
         f"{', '.join(CONFIG['symbols'])}, {m.index[0]:%Y-%m-%d} → {m.index[-1]:%Y-%m-%d} (holdout ≥ 2025-12-03 "
         "excluded), aggregated to M15 footprints. Share of bars whose aggTrades volume differs from the kline "
         "volume (trades on a bar boundary): " + ", ".join(f"{s} {v:.1%}" for s, v in off.items()) + ". "
@@ -60,8 +60,8 @@ def main():
         f"\nMultiple testing: with article 5 there are {len(table) + len(a5)} order-flow tests; Holm over all of "
         f"them leaves {n_joint} significant.\n",
     ]
-    (OUT / "article6_report.md").write_text("\n".join(rep), encoding="utf-8")
-    print("Wrote", OUT / "article6_report.md")
+    (OUT / "article6" / "report.md").write_text("\n".join(rep), encoding="utf-8")
+    print("Wrote", OUT / "article6" / "report.md")
 
 
 if __name__ == "__main__":

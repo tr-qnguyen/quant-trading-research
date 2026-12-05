@@ -6,7 +6,7 @@ The best BTC candidate (layer 0, no trend filter, wide stop, fixed 2R net take-p
 
 ## Method
 
-Declared before any ETH/SOL data was examined: `research/article3_design.md`. Data: ETHUSDT 2021-01-01 → 2025-12-02; SOLUSDT 2021-01-01 → 2025-12-02 (holdout ≥ 2025-12-03 excluded for every symbol). Same signal and engine parameters as the BTC trial T00070; per-coin exchange limits as declared. Block bootstrap (block 10 trades, 10000 draws, seed 0). Both trials were recomputed from their logged parameters and matched the saved trade logs exactly.
+Declared before any ETH/SOL data was examined: `research/article3/design.md`. Data: ETHUSDT 2021-01-01 → 2025-12-02; SOLUSDT 2021-01-01 → 2025-12-02 (holdout ≥ 2025-12-03 excluded for every symbol). Same signal and engine parameters as the BTC trial T00070; per-coin exchange limits as declared. Block bootstrap (block 10 trades, 10000 draws, seed 0). Both trials were recomputed from their logged parameters and matched the saved trade logs exactly.
 
 ## Result
 

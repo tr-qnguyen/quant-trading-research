@@ -1,5 +1,5 @@
-"""Research article 5: does bar-level order flow / volume profile predict price? (design: research/article5_design.md)
-Run: python -m research.article5 -> research/article5_report.md. Predictive tests only: no backtest, no trial.
+"""Research article 5: does bar-level order flow / volume profile predict price? (design: research/article5/design.md)
+Run: python -m research.article5.run -> research/article5/report.md. Predictive tests only: no backtest, no trial.
 """
 from pathlib import Path
 
@@ -8,9 +8,9 @@ import pandas as pd
 from lab.data.store import load
 from lab.signals import orderflow as of
 from lab.validation import evaluate
-from research.article1 import fmt
+from research.article1.run import fmt
 
-OUT = Path(__file__).parent
+OUT = Path(__file__).parents[1]                # research/
 CONFIG = {"symbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT"], "horizons": [4, 16], "oos_cut": "2024-01-01",
           "block": 10, "n_boot": 10000, "seed": 0, "alpha": 0.05, "cost_bps": 12.0}
 
@@ -57,7 +57,7 @@ def main():
         "Four pre-declared rules (delta momentum, CVD divergence, absorption, value-area re-entry) predict the "
         "direction of the next 1 h / 4 h move by more than a round-trip cost.\n",
         "## Method\n",
-        f"Declared before computing any feature on real data: `research/article5_design.md`. Data: "
+        f"Declared before computing any feature on real data: `research/article5/design.md`. Data: "
         f"{', '.join(CONFIG['symbols'])} M15, {m.index[0]:%Y-%m-%d} → {m.index[-1]:%Y-%m-%d} (holdout ≥ 2025-12-03 "
         "excluded). Taker buy volume from the raw Binance kline files (volume checked equal to the backtest bars). "
         "Outcome = side × return from the next open to the close h bars later, in bps, **GROSS** (no costs). "
@@ -75,8 +75,8 @@ def main():
          "OOS positive on every coin). No threshold is changed to rescue a rule."),
         "\nNo backtest trial was added (predictive test); these tests are counted in the multiple-testing record.\n",
     ]
-    (OUT / "article5_report.md").write_text("\n".join(rep), encoding="utf-8")
-    print("Wrote", OUT / "article5_report.md")
+    (OUT / "article5" / "report.md").write_text("\n".join(rep), encoding="utf-8")
+    print("Wrote", OUT / "article5" / "report.md")
 
 
 if __name__ == "__main__":

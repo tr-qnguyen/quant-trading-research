@@ -1,5 +1,5 @@
-"""Research article 3: the frozen BTC candidate on ETH and SOL (design: research/article3_design.md).
-Run: python -m research.article3 -> research/article3_report.md. Recomputes the logged trials, adds no trial.
+"""Research article 3: the frozen BTC candidate on ETH and SOL (design: research/article3/design.md).
+Run: python -m research.article3.run -> research/article3/report.md. Recomputes the logged trials, adds no trial.
 """
 import json
 from pathlib import Path
@@ -11,9 +11,9 @@ from lab.backtest import engine
 from lab.data.store import load
 from lab.signals import ict
 from lab.validation import evaluate
-from research.article1 import fmt
+from research.article1.run import fmt
 
-OUT = Path(__file__).parent
+OUT = Path(__file__).parents[1]                # research/
 CONFIG = {
     "trials": {"ETHUSDT": "T00073", "SOLUSDT": "T00074"},
     "btc_reference": "T00070",
@@ -66,7 +66,7 @@ def main():
         "The best BTC candidate (layer 0, no trend filter, wide stop, fixed 2R net take-profit) has a positive EV "
         "after costs on coins it was not designed on.\n",
         "## Method\n",
-        "Declared before any ETH/SOL data was examined: `research/article3_design.md`. Data: "
+        "Declared before any ETH/SOL data was examined: `research/article3/design.md`. Data: "
         + "; ".join(f"{s} {a:%Y-%m-%d} → {b:%Y-%m-%d}" for s, (a, b) in spans.items())
         + " (holdout ≥ 2025-12-03 excluded for every symbol). Same signal and engine parameters as the BTC trial "
         f"{CONFIG['btc_reference']}; per-coin exchange limits as declared. Block bootstrap (block {CONFIG['block']} "
@@ -83,8 +83,8 @@ def main():
          "rule the candidate is rejected; no parameter is changed to rescue it."),
         f"\nTrials in the log at the time of this report: {len(trials)}. Negative results are kept (SPEC).\n",
     ]
-    (OUT / "article3_report.md").write_text("\n".join(rep), encoding="utf-8")
-    print("Wrote", OUT / "article3_report.md")
+    (OUT / "article3" / "report.md").write_text("\n".join(rep), encoding="utf-8")
+    print("Wrote", OUT / "article3" / "report.md")
 
 
 if __name__ == "__main__":

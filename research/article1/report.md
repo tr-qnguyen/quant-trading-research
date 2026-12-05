@@ -6,7 +6,7 @@ The ICT FVG setup taken only in the direction of the D1 + H4 structure trend has
 
 ## Method
 
-Declared before the unfiltered trials were run: `research/article1_design.md`. Data BTCUSDT 2021-01-01 → 2025-12-02 (holdout excluded); out of sample = entries from 2024-01-01. Execution model and costs: Module 4 engine 0.2.0. Statistic: OOS difference of mean net R, block bootstrap (block 10 trades, 10000 draws, seed 0), Holm over 4 comparisons.
+Declared before the unfiltered trials were run: `research/article1/design.md`. Data BTCUSDT 2021-01-01 → 2025-12-02 (holdout excluded); out of sample = entries from 2024-01-01. Execution model and costs: Module 4 engine 0.2.0. Statistic: OOS difference of mean net R, block bootstrap (block 10 trades, 10000 draws, seed 0), Holm over 4 comparisons.
 
 Reproducibility: the 4 unfiltered trials were recomputed from their logged parameters and matched the saved trade logs exactly.
 

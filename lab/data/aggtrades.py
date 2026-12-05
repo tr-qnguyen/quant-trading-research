@@ -1,4 +1,4 @@
-"""Footprint and large-trade features per M15 bar from Binance aggTrades (research/article6_design.md).
+"""Footprint and large-trade features per M15 bar from Binance aggTrades (research/article6/design.md).
 
 Raw zips are kept under data/raw (checksum-verified, never modified); one feature file per symbol and month goes to
 data/processed/aggflow/. Run: python -m lab.data.aggtrades --symbol BTCUSDT

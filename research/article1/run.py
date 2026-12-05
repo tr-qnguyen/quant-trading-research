@@ -1,5 +1,5 @@
-"""Research article 1: trend filter vs no trend filter (design: research/article1_design.md).
-Run: python -m research.article1 -> research/article1_report.md. Re-reads logged trials, recomputes the unfiltered
+"""Research article 1: trend filter vs no trend filter (design: research/article1/design.md).
+Run: python -m research.article1.run -> research/article1/report.md. Re-reads logged trials, recomputes the unfiltered
 trades in memory to prove the logged results reproduce, then writes the report. Adds no trial.
 """
 import json
@@ -13,7 +13,7 @@ from lab.data.store import load
 from lab.signals import ict
 from lab.validation import evaluate
 
-OUT = Path(__file__).parent
+OUT = Path(__file__).parents[1]                # research/
 CONFIG = {
     "pairs": {"L0 first": ("T00005", "T00065"), "L0 fixed": ("T00013", "T00066"),
               "L4 first": ("T00053", "T00067"), "L4 fixed": ("T00061", "T00068")},   # (filtered, unfiltered)
@@ -71,7 +71,7 @@ def main():
         "The ICT FVG setup taken only in the direction of the D1 + H4 structure trend has a higher out-of-sample "
         "mean net R per trade than the same setup taken in both directions regardless of trend.\n",
         "## Method\n",
-        "Declared before the unfiltered trials were run: `research/article1_design.md`. "
+        "Declared before the unfiltered trials were run: `research/article1/design.md`. "
         f"Data BTCUSDT {m.index[0]:%Y-%m-%d} → {m.index[-1]:%Y-%m-%d} (holdout excluded); out of sample = entries "
         f"from {CONFIG['oos_cut']}. Execution model and costs: Module 4 engine {engine.ENGINE_VERSION}. "
         f"Statistic: OOS difference of mean net R, block bootstrap (block {CONFIG['block']} trades, "
@@ -92,8 +92,8 @@ def main():
         "\nThis is a negative result and is kept, as the SPEC requires. Trials used: "
         + ", ".join(f"{a}/{b}" for a, b in CONFIG["pairs"].values()) + ".\n",
     ]
-    (OUT / "article1_report.md").write_text("\n".join(rep), encoding="utf-8")
-    print("Wrote", OUT / "article1_report.md")
+    (OUT / "article1" / "report.md").write_text("\n".join(rep), encoding="utf-8")
+    print("Wrote", OUT / "article1" / "report.md")
 
 
 if __name__ == "__main__":

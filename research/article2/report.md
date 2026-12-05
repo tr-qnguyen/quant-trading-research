@@ -6,7 +6,7 @@ Placing the stop beyond both the nearest unswept swing and the zone's far edge c
 
 ## Method
 
-Declared before the trials were run: `research/article2_design.md`. Data BTCUSDT 2021-01-01 → 2025-12-02 (holdout excluded); out of sample = entries from 2024-01-01. Engine 0.2.0. Block bootstrap (block 10 trades, 10000 draws, seed 0), Holm over 4 configurations. The 4 wide-stop trials were recomputed from their logged parameters and matched the saved trade logs exactly.
+Declared before the trials were run: `research/article2/design.md`. Data BTCUSDT 2021-01-01 → 2025-12-02 (holdout excluded); out of sample = entries from 2024-01-01. Engine 0.2.0. Block bootstrap (block 10 trades, 10000 draws, seed 0), Holm over 4 configurations. The 4 wide-stop trials were recomputed from their logged parameters and matched the saved trade logs exactly.
 
 ## Experiment
 

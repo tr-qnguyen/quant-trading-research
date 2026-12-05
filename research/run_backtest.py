@@ -11,7 +11,7 @@ from lab.signals import ict
 
 STRATEGY, VERSION = "ict_fvg", "0.1.0"
 TRADES = Path(__file__).parent / "trades"   # one trade log per trial, read by Module 5
-# Tier-1 limits per symbol; ETH and SOL are UNVERIFIED conservative values (research/article3_design.md)
+# Tier-1 limits per symbol; ETH and SOL are UNVERIFIED conservative values (research/article3/design.md)
 EXCHANGE_LIMITS = {"BTCUSDT": {}, "ETHUSDT": {"mmr": 0.005, "max_leverage": 100.0},
                    "SOLUSDT": {"mmr": 0.01, "max_leverage": 50.0}}
 

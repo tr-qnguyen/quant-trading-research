@@ -1,5 +1,5 @@
-"""Research article 2: wide stop + no trend filter (design: research/article2_design.md).
-Run: python -m research.article2 -> research/article2_report.md. Recomputes the logged trials, adds no trial.
+"""Research article 2: wide stop + no trend filter (design: research/article2/design.md).
+Run: python -m research.article2.run -> research/article2/report.md. Recomputes the logged trials, adds no trial.
 """
 from pathlib import Path
 
@@ -10,9 +10,9 @@ from lab.backtest import engine
 from lab.data.store import load
 from lab.signals import ict
 from lab.validation import evaluate
-from research.article1 import fmt, reproduce
+from research.article1.run import fmt, reproduce
 
-OUT = Path(__file__).parent
+OUT = Path(__file__).parents[1]                # research/
 CONFIG = {
     "pairs": {"L0 first": ("T00069", "T00065"), "L0 fixed": ("T00070", "T00066"),
               "L4 first": ("T00071", "T00067"), "L4 fixed": ("T00072", "T00068")},   # (wide stop, swing stop)
@@ -61,7 +61,7 @@ def main():
         "Placing the stop beyond both the nearest unswept swing and the zone's far edge cuts costs per R enough for "
         "the unfiltered ICT FVG setup to have a positive out-of-sample EV after costs.\n",
         "## Method\n",
-        "Declared before the trials were run: `research/article2_design.md`. "
+        "Declared before the trials were run: `research/article2/design.md`. "
         f"Data BTCUSDT {m.index[0]:%Y-%m-%d} → {m.index[-1]:%Y-%m-%d} (holdout excluded); out of sample = entries "
         f"from {CONFIG['oos_cut']}. Engine {engine.ENGINE_VERSION}. Block bootstrap (block {CONFIG['block']} trades, "
         f"{CONFIG['n_boot']} draws, seed {CONFIG['seed']}), Holm over 4 configurations. The 4 wide-stop trials were "
@@ -81,8 +81,8 @@ def main():
         f" Best full-period t-stat of the 8 arms: {best_t:.2f} (reference t ≈ {CONFIG['t_reference']}).",
         f"\nTrials in the log at the time of this report: {len(trials)}. Negative results are kept (SPEC).\n",
     ]
-    (OUT / "article2_report.md").write_text("\n".join(rep), encoding="utf-8")
-    print("Wrote", OUT / "article2_report.md")
+    (OUT / "article2" / "report.md").write_text("\n".join(rep), encoding="utf-8")
+    print("Wrote", OUT / "article2" / "report.md")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 """Build the dashboard's data files from logged results (holdout excluded): research/dashboard/*.json.
-Run: python -m research.dashboard_data   (after research.article8 and research.article9)."""
+Run: python -m research.dashboard_data   (after research.article8.run and research.article9.run)."""
 import json
 from pathlib import Path
 
@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from lab.signals import momentum
-from research.article9 import arms
+from research.article9.run import arms
 
 OUT = Path(__file__).parent / "dashboard"
 CODE = Path(__file__).read_text(encoding="utf-8")

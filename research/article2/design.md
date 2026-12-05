@@ -16,5 +16,5 @@ without the trend filter had a small, non-significant positive mean.
 - **Secondary:** OOS difference wide − swing stop, same bootstrap, Holm over 4.
 - **Multiple testing context:** these are trials 69–72; the full-period t-stat is also reported against the
   t ≈ 3 reference.
-- **Reproducibility:** `python -m research.article2` recomputes the 4 trials from their logged parameters and
+- **Reproducibility:** `python -m research.article2.run` recomputes the 4 trials from their logged parameters and
   checks they equal the saved trade logs before writing the report.

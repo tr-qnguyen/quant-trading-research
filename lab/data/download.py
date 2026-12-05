@@ -28,7 +28,7 @@ FREQ = {"15m": "15min", "1h": "1h", "4h": "4h", "1d": "1D"}
 RAW_VISION = ROOT / "data" / "raw" / "binance_vision"
 RAW_API = ROOT / "data" / "raw" / "binance_api"
 RAW_YAHOO = ROOT / "data" / "raw" / "yahoo"
-REPORT = ROOT / "research" / "data_quality.md"
+REPORT = ROOT / "research" / "data_quality" / "data_quality.md"
 
 
 def periods(start, today):

@@ -17,5 +17,5 @@ zone direction) raise the out-of-sample EV of the ICT FVG setup?
   so treating them as independent samples makes the CI wider than necessary: conservative.
 - **Decision rule:** the filter "helps" only if the Holm-adjusted p < 0.05 out of sample. Otherwise: no evidence.
 - **Trials added:** 4 (one per unfiltered configuration). They count for multiple testing like all others.
-- **Reproducibility:** `python -m research.article1` recomputes the unfiltered trades in memory and checks they
+- **Reproducibility:** `python -m research.article1.run` recomputes the unfiltered trades in memory and checks they
   equal the logged trade files before writing the report.

@@ -6,7 +6,7 @@ Four pre-declared rules (delta momentum, CVD divergence, absorption, value-area 
 
 ## Method
 
-Declared before computing any feature on real data: `research/article5_design.md`. Data: BTCUSDT, ETHUSDT, SOLUSDT M15, 2021-01-01 → 2025-12-02 (holdout ≥ 2025-12-03 excluded). Taker buy volume from the raw Binance kline files (volume checked equal to the backtest bars). Outcome = side × return from the next open to the close h bars later, in bps, **GROSS** (no costs). Events of a rule do not overlap. 3 coins pooled; block bootstrap (block 10 events, 10000 draws, seed 0); Holm over 8 tests. Out of sample = from 2024-01-01. Cost bar ≈ 12 bps per round trip.
+Declared before computing any feature on real data: `research/article5/design.md`. Data: BTCUSDT, ETHUSDT, SOLUSDT M15, 2021-01-01 → 2025-12-02 (holdout ≥ 2025-12-03 excluded). Taker buy volume from the raw Binance kline files (volume checked equal to the backtest bars). Outcome = side × return from the next open to the close h bars later, in bps, **GROSS** (no costs). Events of a rule do not overlap. 3 coins pooled; block bootstrap (block 10 events, 10000 draws, seed 0); Holm over 8 tests. Out of sample = from 2024-01-01. Cost bar ≈ 12 bps per round trip.
 
 ## Result (bps, GROSS)
 

@@ -1,4 +1,4 @@
-"""Daily volatility forecasts (research/article8_design.md). Every forecast series is indexed by the day it
+"""Daily volatility forecasts (research/article8/design.md). Every forecast series is indexed by the day it
 forecasts: the value on day t is known at the close of day t − 1 (uses returns up to t − 1 only)."""
 import numpy as np
 import pandas as pd
