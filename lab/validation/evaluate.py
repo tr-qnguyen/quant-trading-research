@@ -27,11 +27,22 @@ def block_bootstrap_means(r, block, n_boot, seed):
     r = np.asarray(r, float)
     n = len(r)
     block = min(block, n)
+    return r[block_indices(n, block, n_boot, seed)].mean(axis=1)
+
+
+def block_indices(n, block, n_boot, seed):
+    """(n_boot, n) index matrix of a moving-block bootstrap; use the same matrix on several series to pair them."""
+    block = min(block, n)
     rng = np.random.default_rng(seed)
     k = math.ceil(n / block)
     starts = rng.integers(0, n - block + 1, size=(n_boot, k))
-    idx = (starts[:, :, None] + np.arange(block)).reshape(n_boot, -1)[:, :n]
-    return r[idx].mean(axis=1)
+    return (starts[:, :, None] + np.arange(block)).reshape(n_boot, -1)[:, :n]
+
+
+def sharpe(r, periods=365):
+    """Annualised Sharpe of per-period returns along the last axis (zero risk-free rate)."""
+    r = np.asarray(r, float)
+    return r.mean(axis=-1) / r.std(axis=-1, ddof=1) * math.sqrt(periods)
 
 
 def bootstrap_ci(r, blocks=(1, 5, 10, 20), n_boot=10000, seed=0, level=0.95):

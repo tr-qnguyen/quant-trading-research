@@ -1,0 +1,212 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.qd { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.qd-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.qd-lead { font-size: var(--cds-font-size-heading); margin: 0; line-height: 1.4; }
+.qd-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+.qd-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+.qd-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.qd-card h3 { margin: 0 0 var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+.qd-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+.qd-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+.qd-panel { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.qd-panel h2 { margin: 0 0 var(--cds-gap-xs); font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+.qd-panel p { margin: 0 0 var(--cds-gap-sm); color: var(--color-fg-muted); font-size: var(--cds-font-size-body); }
+.qd-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
+.qd-key { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.qd-chart { position: relative; min-height: 260px; }
+.qd-chart svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.qd-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.qd-tip b { display: block; margin-bottom: 2px; }
+.qd-wrap { overflow-x: auto; }
+.qd-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
+.qd-table th, .qd-table td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); text-align: right; }
+.qd-table th:first-child, .qd-table td:first-child, .qd-table th:nth-child(2), .qd-table td:nth-child(2) { text-align: left; }
+.qd-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); }
+.qd details { font-size: var(--cds-font-size-body); color: var(--color-fg-muted); }
+.qd details li { margin-bottom: var(--cds-gap-xs); }
+</style>
+
+<div class="qd" lang="vi">
+  <h1 class="qd-title" id="title">Nghiên cứu BTC: dự báo biến động và momentum</h1>
+  <p class="qd-lead" id="takeaway">Momentum BTC (sau phí và funding) có Sharpe <b data-draw="kpi" data-fmt="num" data-source="strategy_summary" data-field="sharpe" data-where="coin=BTCUSDT&amp;arm=momentum" class="dash-skeleton">—</b>, thấp hơn mua và giữ <b data-draw="kpi" data-fmt="num" data-source="strategy_summary" data-field="sharpe" data-where="coin=BTCUSDT&amp;arm=buy%20%26%20hold" class="dash-skeleton">—</b>, nhưng sụt giảm tối đa chỉ <b data-draw="kpi" data-fmt="pct" data-source="strategy_summary" data-field="max_dd" data-where="coin=BTCUSDT&amp;arm=momentum" class="dash-skeleton">—</b> so với <b data-draw="kpi" data-fmt="pct" data-source="strategy_summary" data-field="max_dd" data-where="coin=BTCUSDT&amp;arm=buy%20%26%20hold" class="dash-skeleton">—</b>. Kiểm định thống kê chưa đạt: chưa có edge được chứng minh.</p>
+  <p class="qd-note" id="window">Dữ liệu 2022-02-01 → 2025-12-02. Holdout từ 2025-12-03 chưa mở. Mọi kết quả đã trừ phí 0.06% mỗi lần giao dịch và funding thật.</p>
+
+  <div class="qd-cards" id="cards">
+    <div class="qd-card" id="card-mom"><h3>Momentum + GARCH — Sharpe</h3>
+      <div class="qd-big dash-skeleton" data-draw="kpi" data-fmt="num" data-source="strategy_summary" data-field="sharpe" data-where="coin=BTCUSDT&amp;arm=momentum">—</div>
+      <div class="qd-sub">CAGR <span class="dash-skeleton" data-draw="kpi" data-fmt="pct" data-source="strategy_summary" data-field="cagr" data-where="coin=BTCUSDT&amp;arm=momentum">—</span></div></div>
+    <div class="qd-card" id="card-vt"><h3>Long theo biến động — Sharpe</h3>
+      <div class="qd-big dash-skeleton" data-draw="kpi" data-fmt="num" data-source="strategy_summary" data-field="sharpe" data-where="coin=BTCUSDT&amp;arm=vol-target%20long">—</div>
+      <div class="qd-sub">Sụt giảm tối đa <span class="dash-skeleton" data-draw="kpi" data-fmt="pct" data-source="strategy_summary" data-field="max_dd" data-where="coin=BTCUSDT&amp;arm=vol-target%20long">—</span></div></div>
+    <div class="qd-card" id="card-bh"><h3>Mua và giữ — Sharpe</h3>
+      <div class="qd-big dash-skeleton" data-draw="kpi" data-fmt="num" data-source="strategy_summary" data-field="sharpe" data-where="coin=BTCUSDT&amp;arm=buy%20%26%20hold">—</div>
+      <div class="qd-sub">Sụt giảm tối đa <span class="dash-skeleton" data-draw="kpi" data-fmt="pct" data-source="strategy_summary" data-field="max_dd" data-where="coin=BTCUSDT&amp;arm=buy%20%26%20hold">—</span></div></div>
+    <div class="qd-card" id="card-garch"><h3>GARCH vs trung bình 30 ngày (BTC)</h3>
+      <div class="qd-big dash-skeleton" data-draw="kpi" data-fmt="pct" data-source="vol_scores" data-field="gain_vs_rw30_pct" data-where="coin=BTCUSDT&amp;model=GARCH">—</div>
+      <div class="qd-sub">sai số dự báo (QLIKE) giảm</div></div>
+  </div>
+
+  <section class="qd-panel" id="equity">
+    <h2>1 đô la đầu tư lớn lên thế nào (BTC)</h2>
+    <p>Sau phí và funding. Momentum ít sụt giảm hơn nhưng không lời hơn mua và giữ trong giai đoạn này.</p>
+    <div class="qd-legend"><span><i class="qd-key" data-k="0"></i>Momentum + GARCH</span><span><i class="qd-key" data-k="1"></i>Long theo biến động</span><span><i class="qd-key" data-k="2"></i>Mua và giữ</span></div>
+    <div class="qd-chart" data-draw="equity" data-source="btc_daily"></div>
+  </section>
+
+  <section class="qd-panel" id="vol">
+    <h2>Biến động dự báo (GARCH) và thực tế, năm hóa</h2>
+    <p>Đường GARCH là dự báo cho ngày hôm sau, làm từ dữ liệu đến hôm trước. Chấm mờ là biến động đo từ nến 15 phút của chính ngày đó.</p>
+    <div class="qd-legend"><span><i class="qd-key" data-k="0"></i>Dự báo GARCH</span><span><i class="qd-key" data-k="muted"></i>Thực tế</span></div>
+    <div class="qd-chart" data-draw="vol" data-source="btc_daily"></div>
+  </section>
+
+  <section class="qd-panel" id="weight">
+    <h2>Vị thế mỗi ngày (× vốn)</h2>
+    <p>Dương là long, âm là short. Biến động càng cao, vị thế càng nhỏ; tối đa 2× vốn.</p>
+    <div class="qd-chart" data-draw="weight" data-source="btc_daily"></div>
+  </section>
+
+  <section class="qd-panel" id="models">
+    <h2>Mô hình dự báo biến động, 2022 → 2025-12-02</h2>
+    <p>QLIKE càng thấp càng tốt. Cột cuối: giảm sai số so với trung bình 30 ngày.</p>
+    <div class="qd-wrap"><table class="qd-table" data-source="vol_scores" data-row-key="coin,model">
+      <thead><tr><th data-field="coin">Coin</th><th data-field="model">Mô hình</th><th data-field="qlike">QLIKE</th><th data-field="gain_vs_rw30_pct">Tốt hơn RW30</th></tr></thead>
+      <tbody data-draw="scores"></tbody></table></div>
+  </section>
+
+  <section class="qd-panel" id="strategies">
+    <h2>Chiến lược trên từng coin</h2>
+    <p>Danh mục chia đều ba coin cũng được ghi lại như một lần thử riêng.</p>
+    <div class="qd-wrap"><table class="qd-table" data-source="strategy_summary" data-row-key="coin,arm">
+      <thead><tr><th data-field="coin">Coin</th><th data-field="arm">Cách trade</th><th data-field="sharpe">Sharpe</th><th data-field="cagr">CAGR</th><th data-field="max_dd">Sụt giảm tối đa</th><th data-field="trial">Trial</th></tr></thead>
+      <tbody data-draw="summary"></tbody></table></div>
+  </section>
+
+  <details id="definitions"><summary>Định nghĩa</summary><ul>
+    <li><b>Momentum</b>: trung bình dấu của lợi nhuận 20, 60 và 120 ngày. Dương thì long, âm thì short.</li>
+    <li><b>GARCH(1,1)</b>: dự báo biến động ngày mai từ biến động gần đây; ước lượng lại mỗi tháng, chỉ dùng dữ liệu quá khứ.</li>
+    <li><b>Vị thế</b> = tín hiệu × 40%/năm ÷ biến động dự báo, giới hạn 2× vốn.</li>
+    <li><b>Sharpe</b>: lợi nhuận trung bình chia độ dao động, năm hóa. <b>CAGR</b>: tăng trưởng kép mỗi năm.</li>
+    <li><b>QLIKE</b>: sai số dự báo phương sai, ít nhạy với nhiễu của biến động thực tế.</li>
+  </ul></details>
+</div>
+
+<script>
+(function () {
+  const pct = d3.format('.1%'), num = d3.format('.2f');
+  function rowFor(el) {
+    const g = dash.data(el.dataset.source);
+    if (g.status !== 'ok') return {g, row: null};
+    const want = el.dataset.where.split('&').map((kv) => kv.split('=').map(decodeURIComponent));
+    return {g, row: g.data.find((r) => want.every(([k, v]) => String(r[k]) === v)) || null};
+  }
+  dash.draw('kpi', (el) => {
+    const {g, row} = rowFor(el);
+    if (g.status === 'loading') { el.textContent = '—'; return; }
+    el.classList.remove('dash-skeleton');
+    const v = row ? +row[el.dataset.field] : NaN;
+    el.textContent = Number.isFinite(v) ? (el.dataset.fmt === 'pct' ? pct(v) : num(v)) : '—';
+  });
+})();
+</script>
+
+<script>
+(function () {
+  const parse = d3.utcParse('%Y-%m-%d'), fmtDate = d3.utcFormat('%d/%m/%Y');
+  function frame(el, rows) {
+    el.replaceChildren();
+    const w = Math.max(el.clientWidth, 280), h = 260, m = {t: 10, r: 12, b: 26, l: 48};
+    const svg = d3.select(el).append('svg').attr('width', w).attr('height', h).attr('role', 'img');
+    const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.t)).range([m.l, w - m.r]);
+    const tip = d3.select(el).append('div').attr('class', 'qd-tip').style('display', 'none');
+    return {svg, x, w, h, m, tip};
+  }
+  function axes(f, y, yFmt) {
+    const {svg, x, w, h, m} = f;
+    svg.append('g').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(w / 110))))
+      .call((g) => g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(yFmt).tickSize(-(w - m.l - m.r)))
+      .call((g) => g.select('.domain').remove())
+      .call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+  }
+  function hover(f, rows, lines) {
+    const {svg, x, h, m, tip, w} = f;
+    const rule = svg.append('line').attr('y1', m.t).attr('y2', h - m.b).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+    const bis = d3.bisector((r) => r.t).center;
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', w - m.l - m.r).attr('height', h - m.t - m.b)
+      .style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev);
+        const r = rows[bis(rows, x.invert(px))];
+        rule.attr('x1', x(r.t)).attr('x2', x(r.t)).style('display', null);
+        tip.style('display', null).selectAll('*').remove();
+        tip.append('b').text(fmtDate(r.t));
+        lines.forEach((l) => tip.append('div').text(`${l.label}: ${l.fmt(r[l.key])}`));
+        const tw = tip.node().offsetWidth;
+        tip.style('left', `${Math.min(Math.max(x(r.t) + 10, 0), w - tw)}px`).style('top', `${m.t}px`);
+      })
+      .on('pointerleave', () => { rule.style('display', 'none'); tip.style('display', 'none'); });
+  }
+  function rowsOf(el) {
+    const g = dash.data('btc_daily');
+    if (g.status !== 'ok') { el.replaceChildren(); el.textContent = g.status === 'error' ? 'Không tải được dữ liệu.' : '—'; return null; }
+    return g.data.map((r) => ({...r, t: parse(r.date)}));
+  }
+  dash.draw('equity', (el) => {
+    const rows = rowsOf(el); if (!rows) return;
+    const f = frame(el, rows);
+    const series = [{key: 'eq_momentum', label: 'Momentum'}, {key: 'eq_vt_long', label: 'Long theo biến động'}, {key: 'eq_buy_hold', label: 'Mua và giữ'}];
+    const y = d3.scaleLog().domain(d3.extent(rows.flatMap((r) => series.map((s) => r[s.key])))).nice().range([f.h - f.m.b, f.m.t]);
+    axes(f, y, (v) => `$${d3.format('.2~f')(v)}`);
+    series.forEach((s, i) => f.svg.append('path').datum(rows).attr('fill', 'none').style('stroke', dash.colors[i]).attr('stroke-width', 2)
+      .attr('d', d3.line().x((r) => f.x(r.t)).y((r) => y(r[s.key]))));
+    f.svg.attr('aria-label', 'Giá trị của 1 đô la theo thời gian cho ba cách trade BTC');
+    hover(f, rows, series.map((s) => ({...s, fmt: (v) => `$${d3.format('.2f')(v)}`})));
+  });
+  dash.draw('vol', (el) => {
+    const rows = rowsOf(el); if (!rows) return;
+    const f = frame(el, rows);
+    const y = d3.scaleLinear().domain([0, d3.quantile(rows.map((r) => r.realized_vol).sort(d3.ascending), 0.99)]).nice().range([f.h - f.m.b, f.m.t]);
+    axes(f, y, d3.format('.0%'));
+    f.svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => f.x(r.t)).attr('cy', (r) => y(Math.min(r.realized_vol, y.domain()[1])))
+      .attr('r', 1.5).style('fill', 'var(--cds-chart-muted)');
+    f.svg.append('path').datum(rows).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2)
+      .attr('d', d3.line().x((r) => f.x(r.t)).y((r) => y(r.garch_vol)));
+    f.svg.attr('aria-label', 'Biến động BTC dự báo bằng GARCH so với biến động thực tế');
+    hover(f, rows, [{key: 'garch_vol', label: 'GARCH', fmt: d3.format('.0%')}, {key: 'realized_vol', label: 'Thực tế', fmt: d3.format('.0%')}]);
+  });
+  dash.draw('weight', (el) => {
+    const rows = rowsOf(el); if (!rows) return;
+    const f = frame(el, rows);
+    const ext = d3.max(rows, (r) => Math.abs(r.weight)) || 1;
+    const y = d3.scaleLinear().domain([-ext, ext]).nice().range([f.h - f.m.b, f.m.t]);
+    axes(f, y, (v) => `${d3.format('.1f')(v)}×`);
+    [[(r) => Math.max(r.weight, 0), 0], [(r) => Math.min(r.weight, 0), 1]].forEach(([fn, i]) =>
+      f.svg.append('path').datum(rows).style('fill', dash.colors[i]).style('opacity', 0.75)
+        .attr('d', d3.area().x((r) => f.x(r.t)).y0(y(0)).y1((r) => y(fn(r)))));
+    f.svg.attr('aria-label', 'Vị thế momentum BTC mỗi ngày, long dương và short âm');
+    hover(f, rows, [{key: 'weight', label: 'Vị thế', fmt: (v) => `${d3.format('+.2f')(v)}×`}, {key: 'close', label: 'Giá BTC', fmt: d3.format(',.0f')}]);
+  });
+  document.querySelectorAll('.qd-key').forEach((k) => {
+    k.style.background = k.dataset.k === 'muted' ? 'var(--cds-chart-muted)' : dash.colors[+k.dataset.k];
+  });
+})();
+</script>
+
+<script>
+(function () {
+  const pct = d3.format('.1%'), num = d3.format('.3f');
+  function table(name, source, cells) {
+    dash.draw(name, (tb) => {
+      const g = dash.data(source);
+      tb.replaceChildren();
+      if (g.status !== 'ok') { const td = tb.insertRow().insertCell(); td.colSpan = cells.length; td.textContent = g.status === 'error' ? 'Không tải được dữ liệu.' : '—'; return; }
+      g.data.forEach((r) => { const tr = tb.insertRow(); cells.forEach((c) => { tr.insertCell().textContent = c(r); }); });
+    });
+  }
+  table('scores', 'vol_scores', [(r) => r.coin, (r) => r.model, (r) => num(r.qlike), (r) => r.model === 'RW30' ? 'mốc so sánh' : pct(r.gain_vs_rw30_pct)]);
+  table('summary', 'strategy_summary', [(r) => r.coin, (r) => r.arm, (r) => d3.format('.2f')(r.sharpe), (r) => pct(r.cagr), (r) => pct(r.max_dd), (r) => r.trial]);
+})();
+</script>
