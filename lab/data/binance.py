@@ -76,6 +76,8 @@ def _klines_frame(rows, has_volume):
     """rows: table whose first 6 columns are open_time, open, high, low, close, volume."""
     cols = OHLC + (["volume"] if has_volume else [])
     out = pd.DataFrame(rows.iloc[:, 1:1 + len(cols)].to_numpy(dtype="float64"), columns=cols)
+    if has_volume and rows.shape[1] > 9:  # column 9 = taker buy base volume (order-flow research)
+        out["taker_buy_volume"] = rows.iloc[:, 9].to_numpy(dtype="float64")
     out.index = pd.DatetimeIndex(_to_utc(rows.iloc[:, 0]), name="open_time")
     return out
 
@@ -122,7 +124,7 @@ def fetch_klines_api(symbol, interval, start, end, price_type, raw_dir):
             break
         rows += page
         t = page[-1][0] + 1
-    return _klines_frame(pd.DataFrame([r[:6] for r in rows] or None, columns=range(6)), price_type == "last")
+    return _klines_frame(pd.DataFrame([r[:10] for r in rows] or None, columns=range(10)), price_type == "last")
 
 
 def fetch_funding_api(symbol, start, end, raw_dir):

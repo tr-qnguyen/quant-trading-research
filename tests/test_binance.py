@@ -30,7 +30,8 @@ def test_vision_url():
 @pytest.mark.parametrize("text", [ROW_2021 + "\n", HEADER + "\n" + ROW_2021 + "\n"], ids=["no_header", "header"])
 def test_parse_klines_with_and_without_header(tmp_path, text):
     df = binance.parse_klines(make_zip(tmp_path, text))
-    assert list(df.columns) == ["open", "high", "low", "close", "volume"]
+    assert list(df.columns) == ["open", "high", "low", "close", "volume", "taker_buy_volume"]
+    assert df.iloc[0]["taker_buy_volume"] == 3983.8
     assert df.index.name == "open_time"
     assert df.index[0] == pd.Timestamp("2021-01-01 00:00", tz="UTC")
     assert (df.dtypes == "float64").all()
