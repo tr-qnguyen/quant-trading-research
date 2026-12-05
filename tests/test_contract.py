@@ -5,7 +5,7 @@ import pytest
 from lab.data.store import PROCESSED
 
 FILES = sorted(PROCESSED.glob("*.parquet"))
-INDEX_NAME = {"funding": "funding_time", "QQQ_1d": "close_time"}
+INDEX_NAME = {"funding": "funding_time", "QQQ_1d": "close_time", "NDX_1d": "close_time", "SPX_1d": "close_time"}
 
 
 @pytest.mark.skipif(not FILES, reason="no data yet — run python -m lab.data.download")

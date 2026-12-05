@@ -8,3 +8,7 @@ venv/
 # File tam cua Python/pytest
 __pycache__/
 .pytest_cache/
+
+# Experiments dropped by the owner (2026-12-05): kept locally, not published; their trials stay in research/trials.csv
+research/archive/
+*.exe
