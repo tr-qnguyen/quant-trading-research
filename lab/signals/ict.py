@@ -22,6 +22,8 @@ BASE_CFG = {
     "use_ifvg": False,                  # layer 1
     "premium_discount": False,          # layer 2
     "confirm_m15": False,               # layer 4: wait for an M15 FVG instead of entering on the touch
+    "confirm_reaction": False,          # research article 4: enter after price bounces off the zone
+    "reaction_atr": 1.0,                # bounce from the extreme since the touch, in M15 ATR
     "max_wait": 8,                      # M15 bars allowed between touch and confirmation
     "atr_n": 14,
     "stop_atr_buffer": 0.2,             # rulebook 6
@@ -181,6 +183,14 @@ def ict_setups(bars, cfg):
             if not window.any():
                 continue
             u = s + 1 + int(np.argmax(window))
+        elif cfg["confirm_reaction"]:
+            stop_bar = min(s + 1 + cfg["max_wait"], len(idx))
+            # extreme since the touch, up to and including each candidate bar
+            ext = (np.minimum.accumulate(low[s:stop_bar]) if d == 1 else np.maximum.accumulate(high[s:stop_bar]))[1:]
+            moved = d * (close[s + 1:stop_bar] - ext) >= cfg["reaction_atr"] * a[s + 1:stop_bar]
+            if not moved.any():
+                continue
+            u = s + 1 + int(np.argmax(moved))
         broken = (close[s:u + 1] < z.bottom) if d == 1 else (close[s:u + 1] > z.top)
         if broken.any() or (~allowed[d][s:u + 1]).any():
             continue

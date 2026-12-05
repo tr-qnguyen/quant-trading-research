@@ -267,6 +267,27 @@ def test_wide_stop_is_beyond_zone_and_swing(synthetic):
                         synthetic["15m"].index[[len(synthetic["15m"]) // 2]])
 
 
+def test_reaction_entry_after_bounce(synthetic):
+    base = dict(ict.BASE_CFG, tp_mode="fixed", trend_filter=False, stop_mode="wide")
+    r_cfg = dict(base, confirm_reaction=True)
+    r = ict.ict_setups(synthetic, r_cfg)
+    assert len(r) > 0
+    m = synthetic["15m"]
+    a = ict.atr(m, r_cfg["atr_n"])
+    for x in r.itertuples():
+        assert x.touch_time < x.signal_time <= x.touch_time + 8 * pd.Timedelta("15min")
+        seg = m.loc[x.touch_time:x.signal_time]
+        ext = seg.low.min() if x.side == 1 else seg.high.max()
+        assert x.side * (x.entry_ref - ext) >= a[x.signal_time] - 1e-9
+        # the first bar that bounced enough is the signal bar
+        for t in seg.index[1:-1]:
+            sub = m.loc[x.touch_time:t]
+            e = sub.low.min() if x.side == 1 else sub.high.max()
+            assert x.side * (m.close[t] - e) < a[t]
+    assert_no_lookahead(lambda b: ict.ict_setups(b, r_cfg), synthetic,
+                        synthetic["15m"].index[[len(synthetic["15m"]) // 2]])
+
+
 def test_ict_setups_no_lookahead(synthetic):
     cfg = dict(ict.BASE_CFG, **ict.LAYERS[4], tp_mode="first")
     assert_no_lookahead(lambda b: ict.ict_setups(b, cfg), synthetic,

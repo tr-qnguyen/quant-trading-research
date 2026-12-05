@@ -25,10 +25,11 @@ def main():
     ap.add_argument("--max-open", type=int, choices=[1, 3], required=True)
     ap.add_argument("--no-trend-filter", action="store_true", help="research article 1 variant")
     ap.add_argument("--stop-mode", choices=["swing", "wide"], default="swing", help="research article 2 variant")
+    ap.add_argument("--reaction", action="store_true", help="research article 4 variant")
     args = ap.parse_args()
 
     signal_cfg = dict(ict.BASE_CFG, **ict.LAYERS[args.layer], tp_mode=args.tp, trend_filter=not args.no_trend_filter,
-                      stop_mode=args.stop_mode)
+                      stop_mode=args.stop_mode, confirm_reaction=args.reaction)
     sym = args.symbol
     bt_cfg = dict(engine.BASE_CFG, risk_frac=args.risk, max_open=args.max_open, **EXCHANGE_LIMITS[sym])
     names = [f"{sym}_last_{k}" for k in ict.FREQ] + [f"{sym}_mark_15m", f"{sym}_funding"]
