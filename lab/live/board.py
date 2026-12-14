@@ -430,7 +430,8 @@ def context_cards(ctx, key, c0, vol):
         hrs = (e["utc"] - ctx["now"]) / pd.Timedelta("1h")
         r = ratios.get(e["event"])
         extra = (f" On BTC the first 15 minutes after {e['event']} moved {r['sigma_ratio_15m']:.1f}× a normal 15 minutes and the "
-                 f"next 4 hours {r['sigma_ratio_4h']:.1f}× (2022–2025). The σ on this page does not include that." if r and key == "BTC"
+                 f"next 4 hours {r['sigma_ratio_4h']:.1f}× (2022–2025). In 2023–2025, moves over 1h and 4h windows holding a release "
+                 "were about 1.6× and 1.3× the board σ; widen the stop or cut size (research/article19)." if r and key == "BTC"
                  else " The σ on this page does not include scheduled releases.")
         warn = f"<div class='note warn'>{e['event']} in {hrs:.0f}h ({e['utc']:%H:%M} UTC, {e['utc'].tz_convert(VN):%H:%M} Vietnam).{extra}</div>"
     ev_html = ("<table><thead><tr><th>US release</th><th>Time</th><th class='n'>BTC move vs normal, 15m / 4h</th></tr></thead><tbody>"
