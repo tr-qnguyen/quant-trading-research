@@ -84,6 +84,27 @@ Báo cáo tự in giờ mở cửa đúng của hôm đó, không cần nhớ b�
 | **QQQ, vàng** | Mới niêm yết: QQQ chỉ 6 tuần kiểm định, vàng 5.5 tháng | Vàng dùng được 15m–24h; QQQ chỉ để tham khảo |
 | **Model checks / Model internals** | Kết quả kiểm định chi tiết, đã thu gọn | Không cần mở mỗi ngày |
 
+## 1c. Các con số liên quan nhau thế nào
+
+```
+Nến 15m Binance ──► σ (BTC: HAR+DVOL; QQQ, vàng: EWMA theo mùa) ──► Typical move, Volatility regime, bảng Expected move
+      │
+      └──► EWMA σ + phần dư lịch sử ──► Monte Carlo 5,000 đường ──► Biểu đồ quạt, Example paths, P(stop trước) trong Trade plan
+Lịch tin Mỹ ──► cảnh báo "σ đang nhỏ hơn thực tế" (không đổi con số, chỉ cảnh báo)
+Trade plan ──► phím 7 ghi journal (kèm σ, P(stop trước)) ──► phím 9 chấm điểm bằng nến 1m ──► bảng "Board P(stop first) by bucket"
+```
+
+| Con số | Tính từ | Ảnh hưởng tới | Kiểm định |
+|---|---|---|---|
+| σ (bảng Expected move) | BTC: HAR + DVOL; QQQ, vàng: EWMA theo mùa | Typical move, regime, Win rate needed (qua khoảng cách stop/σ) | Bài 17, 19: BTC 15m–24h tốt; 72h–120h đỏ trong 365 ngày gần nhất |
+| Biểu đồ quạt, Example paths | Monte Carlo trên EWMA σ (**không** dùng HAR) | Chỉ để nhìn | Bài 17, 20: dải quạt hơi rộng hơn bảng σ hiện tại, cố ý giữ |
+| P(stop trước) | Cùng 5,000 đường Monte Carlo | Trade plan, journal | Bài 17: ở 24h+ hơi **cao hơn** thực tế; tự kiểm bằng bảng by bucket |
+| Momentum | Giá đã đi bao nhiêu σ | Không ảnh hưởng gì | Bài 17: không có thông tin dự báo |
+| Cảnh báo tin | Lịch CPI/NFP/FOMC | Không đổi σ | Bài 18, 19: σ quanh tin bị thấp ~1.3–2.6 lần |
+| Cross-asset | Lợi suất ngày BTC, QQQ, vàng | Chỉ bối cảnh | Không kiểm định dự báo |
+
+Hai chỗ **cố ý lệch nhau**: bảng σ (HAR) và quạt (EWMA) có thể khác nhau, đặt stop theo bảng σ. P(stop trước) lấy từ quạt nên khi quạt rộng hơn bảng σ, con số này hơi bi quan.
+
 ## 1b. Paper trade (1–2 tháng đầu)
 
 Mỗi lệnh ~15 giây, kết quả do máy tính từ nến 1 phút Binance — bạn không tự ghi lời/lỗ.
