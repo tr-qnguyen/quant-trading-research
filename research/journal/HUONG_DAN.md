@@ -8,6 +8,10 @@ Mọi thứ mở từ **một file: `Trading.cmd` trên Desktop**.
 | 3 | Chấm điểm nhật ký |
 | 4 | Mở file hướng dẫn + checklist này |
 | 5 | Kiểm tra bộ ghi L2 còn chạy không |
+| 6 | Market State Board BTC / QQQ / vàng (tab trên cùng): biến động, Monte Carlo, sự kiện Mỹ, tương quan, máy tính lệnh |
+| 7 | Paper: dán kế hoạch vừa copy từ Board vào nhật ký paper |
+| 8 | Paper: đóng (hoặc huỷ) một lệnh paper ngay bây giờ |
+| 9 | Paper: tính kết quả các lệnh + chấm điểm |
 | 0 | Thoát |
 
 Mục đích: kiểm chứng **kỹ năng đọc thị trường của bạn** (phần luật lập trình không bắt được) bằng số liệu thật.
@@ -60,6 +64,37 @@ Báo cáo tự in giờ mở cửa đúng của hôm đó, không cần nhớ b�
 - Heatmap/sổ lệnh: báo cáo **không có**. Xem trên công cụ bạn vẫn dùng.
 
 ---
+
+## 1a. Đọc Market State Board (phím 6)
+
+Đọc theo thứ tự từ trên xuống:
+
+| Chỗ | Ý nghĩa | Dùng để làm gì |
+|---|---|---|
+| **Typical move · 4h: ±2.7%** | Giá thường dao động trong khoảng này trong 4 giờ tới. Cứ 3 lần thì khoảng 2 lần giá kết thúc trong dải đó | Stop đặt gần hơn mức này nhiều thì dễ bị quét bởi dao động bình thường |
+| **Volatility regime** | Biến động hiện tại so với 365 ngày qua (Quiet / Normal / Elevated / Extreme) | Elevated hoặc Extreme: giảm khối lượng hoặc nới stop |
+| **Biểu đồ quạt** | Bên trái là giá thật 5 ngày qua; bên phải là 5,000 đường giá mô phỏng cho 5 ngày tới. Dải đậm chứa 50% số đường, dải nhạt nhất chứa 98% | Xem giá có thể đi xa tới đâu. Quạt đối xứng nghĩa là mô hình không đoán hướng |
+| **Bảng Expected move, cột Confidence** | High là con số tin được; Low là con số dễ sai | Tin σ ở 15m–4h. Ở 72h–120h chỉ nên xem tham khảo |
+| **Momentum** | Giá **đã** đi bao xa so với dao động bình thường (UP / FLAT / DOWN), kèm tần suất trong quá khứ | Chỉ là bối cảnh, không phải tín hiệu: không ô nào qua kiểm định |
+| **Trade plan** | Nhập hướng, stop, target. Kết quả quan trọng nhất là **Win rate needed** | Nếu bạn nghĩ setup của mình không thắng nổi tỉ lệ đó thì đừng vào lệnh |
+| **US events, next 7 days** | CPI / NFP / FOMC sắp tới. Trên BTC: 15 phút đầu sau CPI thường mạnh ~4.8 lần, 4 giờ sau ~1.7 lần bình thường | Có tin trong 24h: σ trên trang đang **nhỏ hơn thực tế**, nới stop hoặc giảm khối lượng, hoặc đứng ngoài |
+| **Cross-asset** | Tương quan BTC với QQQ và vàng 30/90 ngày (+1 cùng chiều, 0 không liên quan) | BTC đang chạy theo Nasdaq hay tách riêng; đừng mở cùng chiều nhiều mã tương quan cao như thể là các lệnh độc lập |
+| **QQQ, vàng** | Mới niêm yết: QQQ chỉ 6 tuần kiểm định, vàng 5.5 tháng | Vàng dùng được 15m–24h; QQQ chỉ để tham khảo |
+| **Model checks / Model internals** | Kết quả kiểm định chi tiết, đã thu gọn | Không cần mở mỗi ngày |
+
+## 1b. Paper trade (1–2 tháng đầu)
+
+Mỗi lệnh ~15 giây, kết quả do máy tính từ nến 1 phút Binance — bạn không tự ghi lời/lỗ.
+1. Phím **6** mở Board. Ở mục L4 điền side, entry, stop, target, giờ giữ, **tên setup** (và ghi chú nếu muốn).
+   Board phải báo **OK** (REJECT = sửa kế hoạch trước).
+2. Bấm **Copy plan → paper journal**, rồi phím **7** trong 10 phút. Kế hoạch được ghi kèm giờ server, σ, P(stop trước),
+   trạng thái thị trường. Board cũ hơn 60 phút → mở lại Board (phím 6).
+3. Muốn thoát sớm / huỷ lệnh limit chưa khớp: phím **8**, gõ mã lệnh (vd. P0003).
+4. Cuối ngày: phím **9** → kết quả từng lệnh + `research\journal\paper_score.md`.
+
+Luật khớp (thận trọng): market vào ở giá mở phút kế tiếp + trượt giá; limit chỉ khớp khi giá **xuyên qua** giá limit;
+stop theo mark price + trượt giá; stop và target cùng một phút = tính stop; hết giờ giữ → thoát giá mở phút kế tiếp.
+File `paper_journal.csv` **không sửa tay**.
 
 ## 2. Nhật ký lệnh
 

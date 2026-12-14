@@ -10,10 +10,18 @@ echo  2  Open trade journal (Excel)
 echo  3  Score the journal
 echo  4  Guide + checklist
 echo  5  Check the L2 recorder
+echo  6  Market State Board (BTC, browser)
+echo  7  Paper: paste the copied plan into the journal
+echo  8  Paper: close a trade now
+echo  9  Paper: settle trades + score
 echo  0  Exit
 echo =================================
-choice /c 123450 /n /m "Press a key: "
-if errorlevel 6 exit /b
+choice /c 1234567890 /n /m "Press a key: "
+if errorlevel 10 exit /b
+if errorlevel 9 goto psettle
+if errorlevel 8 goto pclose
+if errorlevel 7 goto padd
+if errorlevel 6 goto board
 if errorlevel 5 goto l2
 if errorlevel 4 goto guide
 if errorlevel 3 goto score
@@ -32,6 +40,23 @@ pause
 goto menu
 :guide
 start "" notepad "research\journal\HUONG_DAN.md"
+goto menu
+:padd
+.venv\Scripts\python.exe -m lab.live.paper add
+pause
+goto menu
+:pclose
+set /p PID="Paper trade id (e.g. P0003): "
+.venv\Scripts\python.exe -m lab.live.paper close %PID%
+pause
+goto menu
+:psettle
+.venv\Scripts\python.exe -m lab.live.paper settle
+pause
+goto menu
+:board
+.venv\Scripts\python.exe -m lab.live.board
+pause
 goto menu
 :l2
 .venv\Scripts\python.exe -m lab.data.l2_recorder --status

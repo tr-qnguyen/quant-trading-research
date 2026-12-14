@@ -1,0 +1,8 @@
+eval volatility done 5 s
+eval monte carlo done 33 s
+eval momentum done 62 s
+eval trials ['T00340', 'T00341', 'T00342']
+monitor volatility done 3 s
+monitor monte carlo done 12 s
+monitor momentum done 20 s
+monitor trials ['T00343', 'T00344', 'T00345']

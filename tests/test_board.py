@@ -1,0 +1,91 @@
+"""Market State Board page (lab/live/board.py)."""
+import re
+import shutil
+import subprocess
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from lab.live import board
+
+LIVE = {"clock_offset_ms": 200, "funding_rate": 0.0001, "funding_interval_h": 8.0, "step": 0.001, "min_qty": 0.001,
+        "min_notional": 50.0}
+
+
+@pytest.fixture(scope="module")
+def bars():
+    idx = pd.date_range("2022-01-01", periods=600 * 96, freq="15min", tz="UTC")
+    r = np.random.default_rng(5).normal(0, 0.002, len(idx))
+    c = 30000 * np.exp(np.cumsum(r))
+    o = np.r_[c[0], c[:-1]]
+    return pd.DataFrame({"open": o, "high": np.maximum(o, c) * 1.001, "low": np.minimum(o, c) * 0.999, "close": c}, index=idx)
+
+
+@pytest.fixture(scope="module")
+def result(bars):
+    now = bars.index[-200] + pd.Timedelta("20min")
+    return now, board.compute(bars, now, LIVE, n_paths=500, check_paths=100)
+
+
+def test_board_uses_only_bars_closed_before_now(bars, result):
+    now, d = result
+    assert d["data_ok"] and d["last_bar"] == bars.index[-200]
+    future = bars.copy()
+    future.loc[future.index > d["last_bar"], ["open", "high", "low", "close"]] *= 3
+    d2 = board.compute(future, now, LIVE, n_paths=500, check_paths=100)
+    assert d2["vol"] == d["vol"] and d2["momentum"] == d["momentum"] and d2["fan"] == d["fan"]
+
+
+def test_fan_quantiles_are_ordered_and_start_at_the_close(result):
+    _, d = result
+    q = np.array(d["fan"]["q"])
+    assert np.allclose(q[0], d["close"]) and (np.diff(q[1:], axis=1) >= 0).all()
+    assert all(0 <= x["up"] <= 1 for t in d["touch"].values() for x in t.values())
+
+
+def test_bad_data_shows_no_number(bars):
+    now = bars.index[-1] + pd.Timedelta("20min")
+    d = board.compute(bars.drop(bars.index[-500]), now, LIVE)
+    page = board.render(d)
+    assert not d["data_ok"] and "NO NUMBERS SHOWN" in page and "missing" in page and "<script>" not in page
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_page_script_is_valid_javascript(result, tmp_path):
+    _, d = result
+    page = board.render(d)
+    assert "Model checks" in page and "LONG</option>" in page and "Expected move by horizon" in page
+    js = tmp_path / "page.js"
+    js.write_text(re.search(r"<script>(.*)</script>", page, re.S).group(1), encoding="utf-8")
+    assert subprocess.run(["node", "--check", str(js)], capture_output=True).returncode == 0
+
+
+def test_upcoming_events_convert_new_york_time_with_daylight_saving():
+    now = pd.Timestamp("2027-01-10", tz="UTC")
+    ev = board.upcoming_events(now, days=7)
+    cpi = [e for e in ev if e["event"] == "CPI"][0]
+    assert cpi["utc"] == pd.Timestamp("2027-01-13 13:30", tz="UTC")             # 08:30 New York in winter (UTC-5)
+    summer = board.upcoming_events(pd.Timestamp("2027-06-08", tz="UTC"), days=3)
+    assert {(e["event"], e["utc"].hour, e["utc"].minute) for e in summer} == {("FOMC", 18, 0), ("CPI", 12, 30)}
+
+
+def test_cross_asset_correlation_and_beta_on_known_data():
+    idx = pd.date_range("2026-01-01", periods=120 * 96, freq="15min", tz="UTC")
+    rng = np.random.default_rng(2)
+    q = rng.normal(0, 0.01, 120)
+    btc = 2 * q + rng.normal(0, 0.001, 120)
+    g = rng.normal(0, 0.01, 120)
+    daily = pd.date_range("2026-01-01", periods=120, freq="D", tz="UTC")
+    to15 = lambda r: pd.Series(np.exp(np.cumsum(r)), index=daily).reindex(idx, method="ffill")
+    out = board.cross_asset({"BTC": to15(btc), "QQQ": to15(q), "GOLD": to15(g)}, idx[-1] + pd.Timedelta("1D"))
+    assert out[90]["beta_btc_on_qqq"] == pytest.approx(2.0, abs=0.05)
+    assert out[90]["corr"]["BTC-QQQ"] > 0.99 and abs(out[90]["corr"]["BTC-GOLD"]) < 0.3
+
+
+def test_short_history_profile_starts_after_min_history():
+    from lab.live import state
+    idx = pd.date_range("2026-01-10", periods=150 * 96, freq="15min", tz="UTC")
+    r = pd.Series(np.random.default_rng(1).normal(0, 0.002, len(idx)), index=idx)
+    assert min(state.monthly_tables(r, min_history="90D")) == pd.Timestamp("2026-05-01", tz="UTC")
+    assert state.monthly_tables(r) == {}                                       # BTC default: a full 365 days
