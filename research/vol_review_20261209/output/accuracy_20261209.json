@@ -1,0 +1,430 @@
+{
+ "assets": {
+  "BTC": {
+   "model": "EWMA94",
+   "series": "BTC",
+   "validation": {
+    "days": 1067,
+    "first": "2023-01-01",
+    "last": "2025-12-02",
+    "|r|/sigma p10 / median / p90": [
+     0.078,
+     0.515,
+     1.77
+    ],
+    "|r|/sigma max": 6.84,
+    "coverage |r| < k sigma": {
+     "1.0": 0.7507,
+     "1.96": 0.9213,
+     "2.576": 0.9606,
+     "3.291": 0.9897
+    },
+    "exceed ratio obs/nominal 2.576 / 3.291": [
+     3.94,
+     10.31
+    ],
+    "Kupiec p 2.576 / 3.291": [
+     2.7513744084494494e-13,
+     1.9398787880361992e-08
+    ],
+    "MZ r2 = a + b h: a, b, R2": [
+     0.0002940969805612292,
+     0.515,
+     0.0166
+    ],
+    "mean r2 / mean h": 1.011,
+    "mean r2 top / bottom forecast quintile": 2.34,
+    "weeks": 152,
+    "weekly vol / forecast p10 / median / p90": [
+     0.518,
+     0.855,
+     1.624
+    ],
+    "weekly vol / forecast share > 2": 0.0461,
+    "corr log weekly RV, log forecast": 0.272,
+    "BTC: corr log daily 15m-RV, log forecast": 0.445,
+    "BTC: mean RV / forecast": 1.045
+   },
+   "test (opened holdout)": {
+    "days": 365,
+    "first": "2025-12-03",
+    "last": "2026-12-02",
+    "|r|/sigma p10 / median / p90": [
+     0.071,
+     0.516,
+     1.637
+    ],
+    "|r|/sigma max": 5.59,
+    "coverage |r| < k sigma": {
+     "1.0": 0.7589,
+     "1.96": 0.9288,
+     "2.576": 0.9644,
+     "3.291": 0.9918
+    },
+    "exceed ratio obs/nominal 2.576 / 3.291": [
+     3.56,
+     8.22
+    ],
+    "Kupiec p 2.576 / 3.291": [
+     0.0001350601503900297,
+     0.0065663784979344084
+    ],
+    "MZ r2 = a + b h: a, b, R2": [
+     0.00024289817650070141,
+     0.521,
+     0.017
+    ],
+    "mean r2 / mean h": 0.974,
+    "mean r2 top / bottom forecast quintile": 2.54,
+    "weeks": 51,
+    "weekly vol / forecast p10 / median / p90": [
+     0.475,
+     0.773,
+     1.639
+    ],
+    "weekly vol / forecast share > 2": 0.0588,
+    "corr log weekly RV, log forecast": 0.146,
+    "BTC: corr log daily 15m-RV, log forecast": 0.48,
+    "BTC: mean RV / forecast": 1.012
+   }
+  },
+  "NQ": {
+   "model": "GJR-N",
+   "series": "NQ",
+   "validation": {
+    "days": 4004,
+    "first": "2010-01-04",
+    "last": "2025-12-02",
+    "|r|/sigma p10 / median / p90": [
+     0.096,
+     0.563,
+     1.573
+    ],
+    "|r|/sigma max": 5.87,
+    "coverage |r| < k sigma": {
+     "1.0": 0.7245,
+     "1.96": 0.9498,
+     "2.576": 0.9833,
+     "3.291": 0.995
+    },
+    "exceed ratio obs/nominal 2.576 / 3.291": [
+     1.67,
+     5.0
+    ],
+    "Kupiec p 2.576 / 3.291": [
+     9.423607604403072e-05,
+     1.248687256118828e-08
+    ],
+    "MZ r2 = a + b h: a, b, R2": [
+     1.2333062992037996e-05,
+     0.859,
+     0.1954
+    ],
+    "mean r2 / mean h": 0.924,
+    "mean r2 top / bottom forecast quintile": 8.35,
+    "weeks": 830,
+    "weekly vol / forecast p10 / median / p90": [
+     0.45,
+     0.835,
+     1.384
+    ],
+    "weekly vol / forecast share > 2": 0.0241,
+    "corr log weekly RV, log forecast": 0.644
+   },
+   "test (opened holdout)": {
+    "days": 251,
+    "first": "2025-12-03",
+    "last": "2026-12-02",
+    "|r|/sigma p10 / median / p90": [
+     0.122,
+     0.645,
+     1.684
+    ],
+    "|r|/sigma max": 5.96,
+    "coverage |r| < k sigma": {
+     "1.0": 0.6972,
+     "1.96": 0.9323,
+     "2.576": 0.9841,
+     "3.291": 0.992
+    },
+    "exceed ratio obs/nominal 2.576 / 3.291": [
+     1.59,
+     7.97
+    ],
+    "Kupiec p 2.576 / 3.291": [
+     0.3842548237900842,
+     0.028196281328440563
+    ],
+    "MZ r2 = a + b h: a, b, R2": [
+     2.869479992335351e-05,
+     0.889,
+     0.1074
+    ],
+    "mean r2 / mean h": 1.025,
+    "mean r2 top / bottom forecast quintile": 3.16,
+    "weeks": 53,
+    "weekly vol / forecast p10 / median / p90": [
+     0.491,
+     0.916,
+     1.482
+    ],
+    "weekly vol / forecast share > 2": 0.0189,
+    "corr log weekly RV, log forecast": 0.599
+   }
+  },
+  "ES": {
+   "model": "GJR-N",
+   "series": "ES",
+   "validation": {
+    "days": 4004,
+    "first": "2010-01-04",
+    "last": "2025-12-02",
+    "|r|/sigma p10 / median / p90": [
+     0.094,
+     0.57,
+     1.552
+    ],
+    "|r|/sigma max": 7.33,
+    "coverage |r| < k sigma": {
+     "1.0": 0.7298,
+     "1.96": 0.952,
+     "2.576": 0.9835,
+     "3.291": 0.9948
+    },
+    "exceed ratio obs/nominal 2.576 / 3.291": [
+     1.65,
+     5.24
+    ],
+    "Kupiec p 2.576 / 3.291": [
+     0.00016256464879213603,
+     2.320718204089248e-09
+    ],
+    "MZ r2 = a + b h: a, b, R2": [
+     1.0026445505276003e-05,
+     0.853,
+     0.2694
+    ],
+    "mean r2 / mean h": 0.93,
+    "mean r2 top / bottom forecast quintile": 10.55,
+    "weeks": 830,
+    "weekly vol / forecast p10 / median / p90": [
+     0.455,
+     0.818,
+     1.398
+    ],
+    "weekly vol / forecast share > 2": 0.0301,
+    "corr log weekly RV, log forecast": 0.664
+   },
+   "test (opened holdout)": {
+    "days": 251,
+    "first": "2025-12-03",
+    "last": "2026-12-02",
+    "|r|/sigma p10 / median / p90": [
+     0.095,
+     0.603,
+     1.54
+    ],
+    "|r|/sigma max": 4.6,
+    "coverage |r| < k sigma": {
+     "1.0": 0.7131,
+     "1.96": 0.9482,
+     "2.576": 0.988,
+     "3.291": 0.988
+    },
+    "exceed ratio obs/nominal 2.576 / 3.291": [
+     1.2,
+     11.95
+    ],
+    "Kupiec p 2.576 / 3.291": [
+     0.7629803606411325,
+     0.0021489665363245342
+    ],
+    "MZ r2 = a + b h: a, b, R2": [
+     -8.025699389816828e-07,
+     0.982,
+     0.1269
+    ],
+    "mean r2 / mean h": 0.973,
+    "mean r2 top / bottom forecast quintile": 3.13,
+    "weeks": 53,
+    "weekly vol / forecast p10 / median / p90": [
+     0.479,
+     0.886,
+     1.337
+    ],
+    "weekly vol / forecast share > 2": 0.0377,
+    "corr log weekly RV, log forecast": 0.547
+   }
+  },
+  "GOLD": {
+   "model": "EWMA94",
+   "series": "GLD (proxy)",
+   "validation": {
+    "days": 3250,
+    "first": "2013-01-02",
+    "last": "2025-12-02",
+    "|r|/sigma p10 / median / p90": [
+     0.108,
+     0.59,
+     1.702
+    ],
+    "|r|/sigma max": 6.43,
+    "coverage |r| < k sigma": {
+     "1.0": 0.7194,
+     "1.96": 0.9345,
+     "2.576": 0.9748,
+     "3.291": 0.9914
+    },
+    "exceed ratio obs/nominal 2.576 / 3.291": [
+     2.52,
+     8.62
+    ],
+    "Kupiec p 2.576 / 3.291": [
+     2.528583091212986e-13,
+     3.087196304983312e-17
+    ],
+    "MZ r2 = a + b h: a, b, R2": [
+     3.410625902335487e-05,
+     0.642,
+     0.0336
+    ],
+    "mean r2 / mean h": 1.007,
+    "mean r2 top / bottom forecast quintile": 3.83,
+    "weeks": 674,
+    "weekly vol / forecast p10 / median / p90": [
+     0.507,
+     0.883,
+     1.54
+    ],
+    "weekly vol / forecast share > 2": 0.0297,
+    "corr log weekly RV, log forecast": 0.442
+   },
+   "test (opened holdout)": {
+    "days": 251,
+    "first": "2025-12-03",
+    "last": "2026-12-02",
+    "|r|/sigma p10 / median / p90": [
+     0.09,
+     0.593,
+     1.704
+    ],
+    "|r|/sigma max": 6.16,
+    "coverage |r| < k sigma": {
+     "1.0": 0.6932,
+     "1.96": 0.9363,
+     "2.576": 0.9681,
+     "3.291": 0.992
+    },
+    "exceed ratio obs/nominal 2.576 / 3.291": [
+     3.19,
+     7.97
+    ],
+    "Kupiec p 2.576 / 3.291": [
+     0.005556650359113867,
+     0.028196281328440563
+    ],
+    "MZ r2 = a + b h: a, b, R2": [
+     0.00017462686656168798,
+     0.521,
+     0.0176
+    ],
+    "mean r2 / mean h": 1.033,
+    "mean r2 top / bottom forecast quintile": 1.91,
+    "weeks": 53,
+    "weekly vol / forecast p10 / median / p90": [
+     0.517,
+     0.888,
+     1.442
+    ],
+    "weekly vol / forecast share > 2": 0.0377,
+    "corr log weekly RV, log forecast": 0.381
+   }
+  }
+ },
+ "XAUUSDT": {
+  "sessions": 226,
+  "first": "2026-01-23",
+  "last": "2026-12-04",
+  "label": "SHORT SAMPLE, descriptive only, inside the opened period",
+  "truth v": {
+   "sessions": 226,
+   "QLIKE EWMA94 / RW30": [
+    1.3326244311220776,
+    1.3942514211978922
+   ],
+   "gain EWMA94 vs RW30": 0.06162699007581469,
+   "DM p (2-sided)": 0.01715527861171192,
+   "mean truth/h EWMA94 / RW30": [
+    1.163154995771669,
+    1.2549693971349676
+   ]
+  },
+  "truth rv": {
+   "sessions": 226,
+   "QLIKE EWMA94 / RW30": [
+    0.29115506382363887,
+    0.35727976755707935
+   ],
+   "gain EWMA94 vs RW30": 0.06612470373344051,
+   "DM p (2-sided)": 0.02205963266426103,
+   "mean truth/h EWMA94 / RW30": [
+    0.9285114688243513,
+    1.0248235838452755
+   ]
+  },
+  "EWMA94": {
+   "exceed 2.576 count / expected": [
+    6,
+    2.26
+   ],
+   "exceed 3.291 count / expected": [
+    3,
+    0.23
+   ],
+   "ratio 2.576 / 3.291": [
+    2.65,
+    13.27
+   ],
+   "coverage |r| < k sigma": {
+    "1.0": 0.7212,
+    "1.96": 0.9425,
+    "2.576": 0.9735,
+    "3.291": 0.9867
+   },
+   "|r|/sigma p10 / median / p90": [
+    0.118,
+    0.636,
+    1.617
+   ],
+   "MZ v = a + b h: b, R2": [
+    0.554,
+    0.0213
+   ]
+  },
+  "RW30": {
+   "exceed 2.576 count / expected": [
+    7,
+    2.26
+   ],
+   "exceed 3.291 count / expected": [
+    3,
+    0.23
+   ],
+   "ratio 2.576 / 3.291": [
+    3.1,
+    13.27
+   ],
+   "coverage |r| < k sigma": {
+    "1.0": 0.6947,
+    "1.96": 0.9425,
+    "2.576": 0.969,
+    "3.291": 0.9867
+   },
+   "|r|/sigma p10 / median / p90": [
+    0.116,
+    0.65,
+    1.689
+   ]
+  }
+ }
+}

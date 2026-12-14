@@ -1,0 +1,46 @@
+{
+ "BTC": {
+  "obs": 2161,
+  "first": "2021-01-02",
+  "last": "2026-12-02",
+  "estimator": "grid+pattern-v2",
+  "lambda_opt": 0.89,
+  "choice": "EWMA94",
+  "reason": "KEEP EWMA94 (NO CLEAR WINNER vs EWMA94): best validation model HAR-RV, difference vs EWMA94 not significant (Holm p 1)",
+  "v1 choice": "EWMA94",
+  "fit failures": 0
+ },
+ "NQ": {
+  "obs": 7021,
+  "first": "1999-01-05",
+  "last": "2026-12-02",
+  "estimator": "grid+pattern-v2",
+  "lambda_opt": 0.95,
+  "choice": "GJR-N",
+  "reason": "SWITCH to GJR-N: beats EWMA94 on validation (Holm p 2.34e-06) and on test",
+  "v1 choice": "GJR-N",
+  "fit failures": 0
+ },
+ "ES": {
+  "obs": 7021,
+  "first": "1999-01-05",
+  "last": "2026-12-02",
+  "estimator": "grid+pattern-v2",
+  "lambda_opt": 0.945,
+  "choice": "GJR-N",
+  "reason": "SWITCH to GJR-N: beats EWMA94 on validation (Holm p 0.000126) and on test",
+  "v1 choice": "GJR-N",
+  "fit failures": 0
+ },
+ "GOLD": {
+  "obs": 5543,
+  "first": "2004-11-19",
+  "last": "2026-12-02",
+  "estimator": "grid+pattern-v2",
+  "lambda_opt": 0.955,
+  "choice": "EWMA94",
+  "reason": "KEEP EWMA94 (NO CLEAR WINNER vs EWMA94): best validation model GARCH-N, difference vs EWMA94 not significant (Holm p 0.163)",
+  "v1 choice": "EWMA94",
+  "fit failures": 0
+ }
+}

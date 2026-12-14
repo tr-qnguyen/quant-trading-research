@@ -59,3 +59,12 @@ def us_session(index):
     close_min = np.where(days.isin(list(NYSE_EARLY_CLOSES)), 13 * 60, 16 * 60)
     ok = (local.day_of_week < 5) & ~days.isin(list(NYSE_HOLIDAYS)) & (minutes >= OPEN_MIN) & (minutes < close_min)
     return pd.Series(np.asarray(ok), index=index, name="us_session")
+
+
+def next_ny_open(times):
+    """First 09:30 New York wall-clock time strictly after each UTC time (any weekday; DST from the time zone)."""
+    out = []
+    for t in pd.DatetimeIndex(times).tz_convert(NY):
+        c = pd.Timestamp(f"{t.date()} 09:30", tz=NY)
+        out.append(c if c > t else pd.Timestamp(f"{(t + pd.Timedelta('1D')).date()} 09:30", tz=NY))
+    return pd.DatetimeIndex(out).tz_convert("UTC")

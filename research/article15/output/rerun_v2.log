@@ -1,0 +1,5 @@
+## BTC v2 -> EWMA94: KEEP EWMA94 (NO CLEAR WINNER vs EWMA94): best validation model HAR-RV, difference vs EWMA94 not significant (Holm p 1) (v1: EWMA94)
+## NQ v2 -> GJR-N: SWITCH to GJR-N: beats EWMA94 on validation (Holm p 2.34e-06) and on test (v1: GJR-N)
+## ES v2 -> GJR-N: SWITCH to GJR-N: beats EWMA94 on validation (Holm p 0.000126) and on test (v1: GJR-N)
+## GOLD v2 -> EWMA94: KEEP EWMA94 (NO CLEAR WINNER vs EWMA94): best validation model GARCH-N, difference vs EWMA94 not significant (Holm p 0.163) (v1: EWMA94)
+logged T00244 -> T00268

@@ -1,0 +1,4 @@
+## BTC  lambda_opt=0.89  -> EWMA94: KEEP EWMA94 (NO CLEAR WINNER vs EWMA94): best validation model HAR-RV, difference vs EWMA94 not significant (Holm p 1)
+## NQ  lambda_opt=0.95  -> GJR-N: SWITCH to GJR-N: beats EWMA94 on validation (Holm p 2.37e-06) and on test
+## ES  lambda_opt=0.945  -> GJR-N: SWITCH to GJR-N: beats EWMA94 on validation (Holm p 0.000113) and on test
+## GOLD  lambda_opt=0.955  -> EWMA94: KEEP EWMA94 (NO CLEAR WINNER vs EWMA94): best validation model GARCH-t, difference vs EWMA94 not significant (Holm p 0.0876)

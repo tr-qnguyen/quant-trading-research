@@ -1,0 +1,7 @@
+{
+ "_about": "Owner decisions on model comparisons after article 15 v2, read by lab/live/presession.model_evidence. Evidence: research/asset_data_model_review.md G.v3; outputs research/article15/output/v3/ (summary.json, egarch_vs_gjr.csv). Keeping a model is not a claim that it is better than the challenger.",
+ "BTC": {"model": "EWMA94", "decided": "2026-12-08", "by": "owner", "challengers": "HAR-RV, GJR-N, EGARCH-N, GJR-t (v3: none significant vs EWMA94, Holm p 1)"},
+ "GOLD": {"model": "EWMA94", "decided": "2026-12-08", "by": "owner", "challengers": "GARCH-N/GJR-N (Holm p 0.24), GJR-t, EGARCH-N (v3, on GLD proxy)"},
+ "NQ": {"model": "GJR-N", "decided": "2026-12-08", "by": "owner", "challengers": "EGARCH-N (v3 rule pick; vs GJR-N QLIKE gain 0.0017, 95% CI -0.010..0.014, p 0.78: not significant; added after earlier results were seen); GJR-t (worse)"},
+ "ES": {"model": "GJR-N", "decided": "2026-12-08", "by": "owner", "challengers": "EGARCH-N (v3 rule pick; vs GJR-N gain 0.0020, 95% CI -0.015..0.019, p 0.81: not significant; removes GJR's binding alpha=0); GJR-t (worse)"}
+}

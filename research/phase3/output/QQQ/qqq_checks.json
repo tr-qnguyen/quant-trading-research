@@ -1,0 +1,236 @@
+{
+ "funding": {
+  "events": 763,
+  "first": "2026-04-03 08:00:00.001000+00:00",
+  "last": "2026-12-08 16:00:00+00:00",
+  "interval_hours_counts": {
+   "0.0": 2,
+   "1.0": 12,
+   "4.0": 3,
+   "8.0": 745
+  },
+  "rate_types": {
+   "Regular": 761,
+   "Special": 2
+  },
+  "special_events": [
+   {
+    "t": "2026-06-22 00:00:00.009+00:00",
+    "rate": "-0.00110904"
+   },
+   {
+    "t": "2026-09-21 00:00:01.002+00:00",
+    "rate": "-0.00103754"
+   }
+  ],
+  "mean_rate_pct": 0.0019866985583224116,
+  "max_abs_rate_pct": 0.506799,
+  "share_zero_rate": 0.6526867627785059,
+  "sum_pct": 1.5158510000000003,
+  "long_1d_funding_pct": {
+   "mean": 0.0061040979865771864,
+   "p05": -0.021885,
+   "p95": 0.08128160000000031,
+   "max": 0.4255680000000001,
+   "events_per_window_mean": 3.056711409395973
+  },
+  "long_2d_funding_pct": {
+   "mean": 0.012257555256064697,
+   "p05": -0.06545000000000001,
+   "p95": 0.13660100000000008,
+   "max": 0.5969310000000002,
+   "events_per_window_mean": 6.113544474393531
+  }
+ },
+ "contract": {
+  "contractType": "TRADIFI_PERPETUAL",
+  "underlyingType": "EQUITY",
+  "maintMarginPercent": "2.5000",
+  "requiredMarginPercent": "5.0000",
+  "liquidationFee": "0.015000",
+  "marketTakeBound": "0.03",
+  "onboardDate": 1775482200000
+ },
+ "liquidation_distance_pct": {
+  "1": [
+   100.0,
+   95.12195121951221
+  ],
+  "2": [
+   48.71794871794871,
+   46.34146341463416
+  ],
+  "3": [
+   31.62393162393161,
+   30.081300813008127
+  ],
+  "5": [
+   17.948717948717942,
+   17.073170731707332
+  ],
+  "10": [
+   7.692307692307687,
+   7.317073170731736
+  ],
+  "20": [
+   2.564102564102566,
+   2.4390243902439046
+  ]
+ },
+ "liquidation_distance_in_sigma_1d": {
+  "1": 55.12449831541002,
+  "2": 26.855524820327954,
+  "3": 17.4325336553006,
+  "5": 9.894140723278717,
+  "10": 4.240346024262307,
+  "20": 1.4134486747541042
+ },
+ "sigma_1d_last60": 0.018140754665525012,
+ "median_abs_move": {
+  "1": 0.006083211666406463,
+  "2": 0.010834575182653072
+ },
+ "book_sample": {
+  "BTCUSDT": {
+   "snapshots": 40,
+   "first": "2026-12-10T05:23:13.732292+00:00",
+   "last": "2026-12-10T05:42:57.010420+00:00",
+   "spread_bp": {
+    "median": 0.020569190656785134,
+    "p90": 0.020594217316794925,
+    "max": 0.06167832900981291
+   },
+   "depth10bp_usd": {
+    "median": 852246.0828499999,
+    "p90": 1232993.81852,
+    "max": 2802022.3862
+   },
+   "buy_200_bp_vs_mid": {
+    "median": 0.010285081905592186,
+    "p90": 0.010298014299858771,
+    "max": 0.03083916450652424
+   },
+   "sell_200_bp_vs_mid": {
+    "median": 0.010284595328147184,
+    "p90": 0.01029710865796396,
+    "max": 0.04363681172181444
+   },
+   "buy_2000_bp_vs_mid": {
+    "median": 0.010285081905037075,
+    "p90": 0.010298014299747749,
+    "max": 0.19989953901289326
+   },
+   "sell_2000_bp_vs_mid": {
+    "median": 0.010284595327592072,
+    "p90": 0.01029710865796396,
+    "max": 0.21441370350316902
+   },
+   "buy_20000_bp_vs_mid": {
+    "median": 0.010285748394123218,
+    "p90": 0.032596115744132376,
+    "max": 0.5342461639301632
+   },
+   "sell_20000_bp_vs_mid": {
+    "median": 0.010285304049562072,
+    "p90": 0.03288758365438421,
+    "max": 0.8353316937570465
+   }
+  },
+  "QQQUSDT": {
+   "snapshots": 40,
+   "first": "2026-12-10T05:23:13.577316+00:00",
+   "last": "2026-12-10T05:42:56.853937+00:00",
+   "spread_bp": {
+    "median": 0.15453800885462604,
+    "p90": 0.15462307533245637,
+    "max": 0.3084991516270525
+   },
+   "depth10bp_usd": {
+    "median": 1177452.0913,
+    "p90": 1274104.1153600002,
+    "max": 1406586.3626
+   },
+   "buy_200_bp_vs_mid": {
+    "median": 0.07726900442706075,
+    "p90": 0.07731153766599164,
+    "max": 0.15424957581444687
+   },
+   "sell_200_bp_vs_mid": {
+    "median": 0.07726960153220386,
+    "p90": 0.07731333088867309,
+    "max": 0.22681723800599407
+   },
+   "buy_2000_bp_vs_mid": {
+    "median": 0.07727258678147386,
+    "p90": 0.15835390331320204,
+    "max": 0.4220304431945543
+   },
+   "sell_2000_bp_vs_mid": {
+    "median": 0.07727557241876681,
+    "p90": 0.12313017967424689,
+    "max": 0.5157000897326736
+   },
+   "buy_20000_bp_vs_mid": {
+    "median": 0.07730245413894998,
+    "p90": 0.4482202336031361,
+    "max": 0.9843671258225051
+   },
+   "sell_20000_bp_vs_mid": {
+    "median": 0.09883627647588877,
+    "p90": 0.42056863396111593,
+    "max": 1.1928625439394658
+   }
+  }
+ },
+ "book_errors": 0,
+ "fee_sensitivity": {
+  "promo_0_0.025": {
+   "maker_pct": 0.0,
+   "taker_pct": 0.025,
+   "source": "undated TradFi promotion quote",
+   "status": "ASSUMED",
+   "round_trip_taker_plus_slippage_pct": 0.05154538008854122,
+   "round_trip_maker_pct": 0.0,
+   "rt_taker_over_sigma_1d": 0.028414132178579594,
+   "rt_taker_over_median_abs_1d": 0.08473382633254752,
+   "rt_taker_over_median_abs_2d": 0.047574897233690384,
+   "breakeven_ic_1d_approx": 0.0356066819280446
+  },
+  "promo_0_0.04": {
+   "maker_pct": 0.0,
+   "taker_pct": 0.04,
+   "source": "TradFi promotion guide dated 2026-11-04",
+   "status": "ASSUMED",
+   "round_trip_taker_plus_slippage_pct": 0.08154538008854122,
+   "round_trip_maker_pct": 0.0,
+   "rt_taker_over_sigma_1d": 0.0449514816732026,
+   "rt_taker_over_median_abs_1d": 0.13404988114890393,
+   "rt_taker_over_median_abs_2d": 0.07526403085845136,
+   "breakeven_ic_1d_approx": 0.056330177535341606
+  },
+  "standard_0.02_0.05": {
+   "maker_pct": 0.02,
+   "taker_pct": 0.05,
+   "source": "standard USD-M tier 0 (project default)",
+   "status": "ASSUMED",
+   "round_trip_taker_plus_slippage_pct": 0.10154538008854122,
+   "round_trip_maker_pct": 0.04,
+   "rt_taker_over_sigma_1d": 0.0559763813362846,
+   "rt_taker_over_median_abs_1d": 0.16692725102647488,
+   "rt_taker_over_median_abs_2d": 0.09372345327495868,
+   "breakeven_ic_1d_approx": 0.07014584127353961
+  },
+  "defillama_tqqq_0.0268_0.0568": {
+   "maker_pct": 0.0268,
+   "taker_pct": 0.0568,
+   "source": "DefiLlama figure for TQQQUSDT, a different contract",
+   "status": "ASSUMED",
+   "round_trip_taker_plus_slippage_pct": 0.11514538008854122,
+   "round_trip_maker_pct": 0.0536,
+   "rt_taker_over_sigma_1d": 0.06347331310718037,
+   "rt_taker_over_median_abs_1d": 0.18928386254322313,
+   "rt_taker_over_median_abs_2d": 0.10627586051818366,
+   "breakeven_ic_1d_approx": 0.07954049261551424
+  }
+ }
+}

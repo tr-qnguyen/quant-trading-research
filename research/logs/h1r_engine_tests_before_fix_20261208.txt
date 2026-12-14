@@ -1,0 +1,9 @@
+E         comparison failed
+FAILED tests/test_backtest.py::test_funding_at_the_entry_bar_open_is_not_paid_by_a_position_not_yet_filled
+FAILED tests/test_backtest.py::test_funding_exec_delay_is_bounded - Failed: D...
+2 failed, 15 passed in 3.57s
+ImportError while importing test module 'C:\Users\THINKPAD\Documents\Quant trading\tests\test_stops.py'.
+E   ImportError: cannot import name 'split_funding' from 'lab.backtest.stops' (C:\Users\THINKPAD\Documents\Quant trading\lab\backtest\stops.py)
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.82s
+NOTE: test_position_closed_at_the_open setup corrected from [1,1,0,0] (exit at open day 3, so day 2 fully held) to [1,0,0,0]; code result 0.002 for the old setup was correct.

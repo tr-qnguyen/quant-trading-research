@@ -1,0 +1,80 @@
+{
+ "artifact": "tail_calibration",
+ "version": 2,
+ "created_utc": "2026-12-08T03:28:06.772879+00:00",
+ "script": "research/article15/tail_risk.py",
+ "assets": {
+  "BTC": {
+   "model": "EWMA94",
+   "estimator": "n/a (EWMA, no fit)",
+   "series": "BTCUSDT-perp-1d-utc",
+   "evaluation": "validation",
+   "period": [
+    "2023-01-01",
+    "2025-12-02"
+   ],
+   "days": 1067,
+   "uses_test_year": false,
+   "forecasts_file": "research\\article15\\output\\v2\\forecasts_BTC.csv",
+   "forecasts_sha256": "da9149da1de4318715e88b37c77b385b031e0261fd6e93b3940f40e487e2bff0",
+   "ratio 1%": 3.94,
+   "ratio 0.1%": 10.31,
+   "Kupiec p 1%": 2.7513744084494494e-13,
+   "Kupiec p 0.1%": 1.9398787880361992e-08
+  },
+  "NQ": {
+   "model": "GJR-N",
+   "estimator": "grid+pattern-v2",
+   "series": "NDX-yahoo-1d",
+   "evaluation": "validation",
+   "period": [
+    "2010-01-04",
+    "2025-12-02"
+   ],
+   "days": 4004,
+   "uses_test_year": false,
+   "forecasts_file": "research\\article15\\output\\v2\\forecasts_NQ.csv",
+   "forecasts_sha256": "6e435b7b62b3ce65d84b2ed50c2b1c6342d407707a286af7b2b1ccbe9c3e6481",
+   "ratio 1%": 1.67,
+   "ratio 0.1%": 5.0,
+   "Kupiec p 1%": 9.423607604403072e-05,
+   "Kupiec p 0.1%": 1.248687256118828e-08
+  },
+  "ES": {
+   "model": "GJR-N",
+   "estimator": "grid+pattern-v2",
+   "series": "SPX-yahoo-1d",
+   "evaluation": "validation",
+   "period": [
+    "2010-01-04",
+    "2025-12-02"
+   ],
+   "days": 4004,
+   "uses_test_year": false,
+   "forecasts_file": "research\\article15\\output\\v2\\forecasts_ES.csv",
+   "forecasts_sha256": "a6b4bc2ab0aac102f57e7cab96854ed3ba7a269e9a82d15117c166430455c94e",
+   "ratio 1%": 1.65,
+   "ratio 0.1%": 5.24,
+   "Kupiec p 1%": 0.00016256464879213603,
+   "Kupiec p 0.1%": 2.320718204089248e-09
+  },
+  "GOLD": {
+   "model": "EWMA94",
+   "estimator": "n/a (EWMA, no fit)",
+   "series": "GLD-yahoo-1d",
+   "evaluation": "validation",
+   "period": [
+    "2013-01-02",
+    "2025-12-02"
+   ],
+   "days": 3250,
+   "uses_test_year": false,
+   "forecasts_file": "research\\article15\\output\\v2\\forecasts_GOLD.csv",
+   "forecasts_sha256": "4080a3f243408523ab293502bb89ee3f182bf3426f2e32adb7c834f69e7cefb4",
+   "ratio 1%": 2.52,
+   "ratio 0.1%": 8.62,
+   "Kupiec p 1%": 2.528583091212986e-13,
+   "Kupiec p 0.1%": 3.087196304983312e-17
+  }
+ }
+}

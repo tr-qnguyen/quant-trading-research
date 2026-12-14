@@ -1,0 +1,9 @@
+BTC 19766 2021-01-02 00:00:00+00:00 2025-12-04 00:00:00+00:00 {}
+NQ_FUT 69281 2000-09-18 21:00:00+00:00 2025-12-03 22:00:00+00:00 {'roll_sessions_excluded': 208, 'reference_mismatch_excluded': 9, 'missing_close_rows_dropped': 43}
+ES_FUT 69302 2000-09-18 21:00:00+00:00 2025-12-03 22:00:00+00:00 {'roll_sessions_excluded': 208, 'reference_mismatch_excluded': 2, 'missing_close_rows_dropped': 43}
+QQQ_PERP 2705 2026-04-08 00:00:00+00:00 2026-12-10 00:00:00+00:00 {'after_holdout_cutoff': True}
+GOLD_PERP 3669 2025-12-12 00:00:00+00:00 2026-12-09 00:00:00+00:00 {'after_holdout_cutoff': True}
+NQ_CASH 74480 1999-01-04 21:00:00+00:00 2025-12-03 21:00:00+00:00 {}
+ES_CASH 74480 1999-01-04 21:00:00+00:00 2025-12-03 21:00:00+00:00 {}
+GOLD_ETF 58222 2004-11-18 21:00:00+00:00 2025-12-03 21:00:00+00:00 {}
+GOLD_FUT 69518 2000-08-30 21:00:00+00:00 2025-12-03 22:00:00+00:00 {'missing_close_rows_dropped': 83}

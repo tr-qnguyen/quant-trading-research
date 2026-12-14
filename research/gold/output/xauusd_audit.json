@@ -1,0 +1,96 @@
+{
+ "manifest": {
+  "ASK": {
+   "files_ok": 27,
+   "months_requested": 34,
+   "status_counts": {
+    "200": 27,
+    "503": 4,
+    "error:[WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond": 2,
+    "error:[WinError 10054] An existing connection was forcibly closed by the remote host": 1
+   },
+   "first_month_ok": "2004-01",
+   "last_month_ok": "2026-10"
+  },
+  "BID": {
+   "files_ok": 30,
+   "months_requested": 37,
+   "status_counts": {
+    "200": 30,
+    "error:[WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond": 3,
+    "error:[WinError 10054] An existing connection was forcibly closed by the remote host": 2,
+    "error:_ssl.c:1015: The handshake operation timed out": 1,
+    "503": 1
+   },
+   "first_month_ok": "2003-01",
+   "last_month_ok": "2026-11"
+  }
+ },
+ "placeholder_bars_dropped": {
+  "bid": 1,
+  "ask": 0
+ },
+ "bid": {
+  "bars": 13626,
+  "first": "2004-01-01 00:00:00+00:00",
+  "last": "2026-11-30 23:00:00+00:00",
+  "symbol": "XAUUSD",
+  "side": "BID",
+  "provider_filled_hours_dropped": 8549,
+  "duplicate_bars_dropped": 0,
+  "files": 30,
+  "high_lt_low": 0,
+  "close_outside_range": 0,
+  "abs_hourly_ret_gt_5pct": 18,
+  "largest_abs_hourly_ret": 0.4340143138327015,
+  "midweek_gaps_gt_2h": 28,
+  "largest_midweek_gap_h": 16777.0,
+  "worst_examples": [
+   "2015-01-01 23:00:00+00:00",
+   "2025-01-01 00:00:00+00:00",
+   "2009-01-01 00:00:00+00:00",
+   "2013-01-01 00:00:00+00:00",
+   "2015-01-01 00:00:00+00:00"
+  ],
+  "week_open_hour_utc_counts": {
+   "0": 22,
+   "22": 64,
+   "23": 53
+  }
+ },
+ "ask": {
+  "bars": 13601,
+  "high_lt_low": 0,
+  "close_outside_range": 0,
+  "abs_hourly_ret_gt_5pct": 15,
+  "largest_abs_hourly_ret": 0.41285259454071
+ },
+ "spread_usd": {
+  "common_hours": 11150,
+  "median": 0.4599999999999227,
+  "p99": 1.88799999999992,
+  "negative": 0,
+  "median_rel_bp": 2.1628550931024364
+ },
+ "daily": {
+  "days": 717,
+  "contiguous_pre_cutoff_run_start": null,
+  "pre_cutoff_days": 0,
+  "pre_cutoff_years": 0.0,
+  "first": "2004-01-02 00:00:00+00:00",
+  "last": "2026-12-01 00:00:00+00:00"
+ },
+ "vs_xauusdt": {
+  "common_days": 209,
+  "first": "2026-01-02 00:00:00+00:00",
+  "daily_ret_corr": 0.9988671798931427,
+  "ret_diff_std": 0.0010001073738662826,
+  "level_premium_median": 0.0008702029313236714
+ },
+ "requirements": {
+  "volatility_N_ge_500_pre_cutoff": false,
+  "gjr_750_pre_cutoff": false,
+  "momentum_ge_5y_pre_cutoff": false,
+  "note": "counted on the unbroken run of downloaded BID months ending at the cutoff month"
+ }
+}

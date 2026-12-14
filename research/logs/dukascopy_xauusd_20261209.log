@@ -1,0 +1,133 @@
+XAUUSD BID 2004-01 200 7191
+XAUUSD ASK 2004-01 200 7241
+XAUUSD BID 2005-01 200 6824
+XAUUSD ASK 2005-01 200 6806
+XAUUSD BID 2006-01 200 7228
+XAUUSD ASK 2006-01 200 7211
+XAUUSD BID 2007-01 200 7308
+XAUUSD ASK 2007-01 200 7286
+XAUUSD BID 2008-01 200 7606
+XAUUSD ASK 2008-01 200 7550
+XAUUSD BID 2009-01 200 7410
+XAUUSD ASK 2009-01 200 7413
+XAUUSD BID 2010-01 200 7177
+XAUUSD ASK 2010-01 200 7179
+XAUUSD BID 2011-01 200 7376
+XAUUSD ASK 2011-01 200 7296
+XAUUSD BID 2012-01 200 7514
+XAUUSD ASK 2012-01 503 0
+XAUUSD BID 2013-01 200 7423
+XAUUSD ASK 2013-01 200 7400
+XAUUSD BID 2014-01 error:[WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond 0
+XAUUSD ASK 2014-01 error:[WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond 0
+XAUUSD BID 2015-01 200 7206
+XAUUSD ASK 2015-01 503 0
+XAUUSD BID 2016-01 error:_ssl.c:1015: The handshake operation timed out 0
+XAUUSD ASK 2016-01 error:[WinError 10054] An existing connection was forcibly closed by the remote host 0
+XAUUSD BID 2017-01 200 7127
+XAUUSD ASK 2017-01 200 7173
+XAUUSD BID 2018-01 200 7180
+XAUUSD ASK 2018-01 200 7225
+XAUUSD BID 2019-01 200 7196
+XAUUSD ASK 2019-01 error:[WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond 0
+XAUUSD BID 2020-01 error:[WinError 10054] An existing connection was forcibly closed by the remote host 0
+XAUUSD ASK 2020-01 200 7331
+XAUUSD BID 2021-01 200 7017
+XAUUSD ASK 2021-01 200 6927
+XAUUSD BID 2022-01 200 7087
+XAUUSD ASK 2022-01 200 7201
+XAUUSD BID 2023-01 200 7183
+XAUUSD ASK 2023-01 200 7237
+XAUUSD BID 2024-01 200 7515
+XAUUSD ASK 2024-01 200 7565
+XAUUSD BID 2025-01 200 7335
+XAUUSD ASK 2025-01 200 7551
+XAUUSD BID 2026-01 200 7726
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+    d.download(symbols=('XAUUSD',), sides=('BID','ASK'), first=f'{y}-01', last=f'{y}-01', raw=raw, delay=1.0)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\THINKPAD\Documents\Quant trading\research\foundation\dukascopy.py", line 95, in download
+    data, status = fetch(f"{FEED}/{rel}"), 200
+                   ~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\THINKPAD\Documents\Quant trading\research\foundation\dukascopy.py", line 67, in http_get
+    with urllib.request.urlopen(req, timeout=60) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\THINKPAD\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 189, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\THINKPAD\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 489, in open
+    response = self._open(req, data)
+  File "C:\Users\THINKPAD\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "C:\Users\THINKPAD\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 466, in _call_chain
+    result = func(*args)
+  File "C:\Users\THINKPAD\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 1366, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        context=self._context)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\THINKPAD\AppData\Local\Programs\Python\Python313\Lib\urllib\request.py", line 1322, in do_open
+    r = h.getresponse()
+  File "C:\Users\THINKPAD\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 1478, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "C:\Users\THINKPAD\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 343, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\THINKPAD\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 304, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\THINKPAD\AppData\Local\Programs\Python\Python313\Lib\socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\THINKPAD\AppData\Local\Programs\Python\Python313\Lib\ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\THINKPAD\AppData\Local\Programs\Python\Python313\Lib\ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+TimeoutError: The read operation timed out
+XAUUSD ASK 2025-12 200 7945
+XAUUSD ASK 2026-01 503 0
+XAUUSD ASK 2026-02 200 7436
+XAUUSD ASK 2026-03 200 8199
+XAUUSD ASK 2026-04 200 7681
+XAUUSD ASK 2026-05 200 7696
+XAUUSD ASK 2026-06 200 7962
+XAUUSD ASK 2026-07 200 8147
+XAUUSD ASK 2026-08 200 7676
+XAUUSD ASK 2026-09 200 7940
+XAUUSD ASK 2026-10 200 7791
+XAUUSD ASK 2026-11 503 0
+XAUUSD BID 2025-12 error:[WinError 10054] An existing connection was forcibly closed by the remote host 0
+XAUUSD BID 2026-02 error:[WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond 0
+XAUUSD BID 2026-03 200 8249
+XAUUSD BID 2026-04 200 7767
+XAUUSD BID 2026-05 200 7766
+XAUUSD BID 2026-06 503 0
+XAUUSD BID 2026-07 200 8232
+XAUUSD BID 2026-08 error:[WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond 0
+XAUUSD BID 2026-09 200 7834
+XAUUSD BID 2026-10 200 7981
+XAUUSD BID 2026-11 200 7478
+XAUUSD BID 2004-02 503 0
+XAUUSD BID 2004-03 200 7363
+XAUUSD BID 2004-04 200 7083
+XAUUSD BID 2004-05 200 7008
+XAUUSD BID 2004-06 200 7058
+XAUUSD BID 2004-07 200 7070
+XAUUSD BID 2004-08 200 7136
+XAUUSD BID 2004-09 200 6909
+XAUUSD BID 2004-10 200 6790
+XAUUSD BID 2004-11 200 6998
+XAUUSD BID 2004-12 200 7203
+XAUUSD BID 2005-02 200 6358
+XAUUSD BID 2005-03 error:[WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond 0
+XAUUSD BID 2005-04 200 6662
+XAUUSD BID 2005-05 200 6959
+XAUUSD BID 2005-06 200 6851
+XAUUSD BID 2005-07 200 6601
+XAUUSD BID 2005-08 error:[WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond 0
+XAUUSD BID 2005-09 200 6917

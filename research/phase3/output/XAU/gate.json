@@ -1,0 +1,84 @@
+{
+ "G1": {
+  "months_required": 263,
+  "months_ok": 263,
+  "status_counts": {
+   "ok": 305
+  },
+  "missing": [],
+  "pass": true
+ },
+ "G2": {
+  "contiguous_start": "2004-01",
+  "pass": true
+ },
+ "G3": {
+  "bid": {
+   "high_lt_low": 0,
+   "close_outside_range": 0
+  },
+  "ask": {
+   "high_lt_low": 0,
+   "close_outside_range": 0
+  },
+  "common_hours": 8686,
+  "negative_spread": 0,
+  "spread_median_bp": 2.8324233468329068,
+  "pass": true
+ },
+ "G4": {
+  "moves": [
+   {
+    "time_utc": "2008-09-18 19:00:00+00:00",
+    "session": "2008-09-18",
+    "ret": -0.05523924426144777,
+    "next_ret": 0.013804924886620995,
+    "gc_ret": 0.053022292610552135,
+    "kind": "unexplained",
+    "last_bar_of_session": false
+   }
+  ],
+  "flagged": 1,
+  "flagged_in_validation": 0,
+  "sessions_blanked": [
+   "2008-09-18",
+   "2008-09-19"
+  ],
+  "pass": true
+ },
+ "G5": {
+  "sessions": 5610,
+  "short_lt18": 99,
+  "short_share": 0.01764705882352941,
+  "midweek_gap_gt2h_sessions": 2,
+  "gap_share": 0.00035650623885918,
+  "last_bar_not_16ny": 99,
+  "worst_short": [
+   "2004-02-17",
+   "2004-06-11",
+   "2013-01-21",
+   "2013-02-18",
+   "2013-05-27",
+   "2013-07-04",
+   "2013-09-02",
+   "2013-10-14",
+   "2013-11-28",
+   "2013-11-29"
+  ],
+  "pass": false
+ },
+ "G6": {
+  "common_sessions": 5467,
+  "corr": 0.9001318693413285,
+  "pass": false
+ },
+ "G7": {
+  "sessions_pre_cutoff": 5685,
+  "valid_returns": 5682,
+  "sessions_before_validation": 2348,
+  "validation_sessions": 3337,
+  "years": 22.6,
+  "pass": true
+ },
+ "all_pass": false
+}

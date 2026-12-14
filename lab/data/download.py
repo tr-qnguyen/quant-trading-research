@@ -24,7 +24,7 @@ CONFIG = {
     "tol_qqq_vs_ndx": 0.01,    # QQQ vs NDX daily return gap > 1% -> suspect bad data
     "tol_qqq_adj": 1e-3,       # Yahoo close_adj vs our own computation
 }
-FREQ = {"15m": "15min", "1h": "1h", "4h": "4h", "1d": "1D"}
+FREQ = {"5m": "5min", "15m": "15min", "1h": "1h", "4h": "4h", "1d": "1D"}
 RAW_VISION = ROOT / "data" / "raw" / "binance_vision"
 RAW_API = ROOT / "data" / "raw" / "binance_api"
 RAW_YAHOO = ROOT / "data" / "raw" / "yahoo"

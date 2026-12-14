@@ -1,0 +1,6 @@
+FAILED tests/test_article16.py::test_decision_fails_closed_on_non_finite_values
+FAILED tests/test_article16.py::test_weights_refuse_a_missing_day - Failed: D...
+FAILED tests/test_stops.py::test_split_funding_delay_is_bounded - Failed: DID...
+FAILED tests/test_h1r_forward.py::test_a_record_after_a_truncated_line_is_not_lost
+FAILED tests/test_h1r_forward.py::test_funding_interval_is_read_from_the_events_not_hard_coded
+5 failed, 25 passed in 2.87s

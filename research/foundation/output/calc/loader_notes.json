@@ -1,0 +1,25 @@
+{
+ "BTC": {},
+ "NQ_FUT": {
+  "roll_sessions_excluded": 208,
+  "reference_mismatch_excluded": 9,
+  "missing_close_rows_dropped": 43
+ },
+ "ES_FUT": {
+  "roll_sessions_excluded": 208,
+  "reference_mismatch_excluded": 2,
+  "missing_close_rows_dropped": 43
+ },
+ "QQQ_PERP": {
+  "after_holdout_cutoff": true
+ },
+ "GOLD_PERP": {
+  "after_holdout_cutoff": true
+ },
+ "NQ_CASH": {},
+ "ES_CASH": {},
+ "GOLD_ETF": {},
+ "GOLD_FUT": {
+  "missing_close_rows_dropped": 83
+ }
+}

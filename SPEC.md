@@ -12,7 +12,7 @@
 - **Dữ liệu Binance:** nến last price (15m, 1h, 4h, 1d), **nến mark price**, lịch sử funding (`fundingRate`, `fundingTime`, `markPrice`), thông tin chu kỳ funding (`fundingInfo` → `fundingIntervalHours`). Sau này: aggTrades.
 - **Nguồn:** data.binance.vision + API công khai Binance. QQQ ETF: **Yahoo chart API** (từ 1999-03-10, ngày QQQ bắt đầu giao dịch), đối chiếu với chỉ số Nasdaq-100 `^NDX`. Stooq đã bị thay (2026-12-03): Stooq chặn tải tự động; Nasdaq.com (403) và FRED (không phản hồi) cũng không dùng được. Đổi nguồn tiếp → hỏi trước.
 - **Phong cách trade:** theo xu hướng khung lớn. D1/H4 xác định trạng thái thị trường (tăng / giảm / nhịp hồi / đi ngang); H1/M15 tìm điểm vào (FVG, sweep...) cùng chiều. Đi ngang → không trade.
-- **KHÔNG làm** (cho đến khi được yêu cầu): HFT, order book/heatmap, options, ML, web dashboard. Không thêm công nghệ/mô hình chỉ để dự án phức tạp hơn.
+- **KHÔNG làm** (cho đến khi được yêu cầu): HFT, options, ML, web dashboard. Order book/heatmap: chủ dự án yêu cầu nghiên cứu từ 2026-12-07 (mục 11), chỉ trên dữ liệu đã xác minh. Không thêm công nghệ/mô hình chỉ để dự án phức tạp hơn.
 
 ## 2. Cấu trúc thư mục
 ```
@@ -127,6 +127,9 @@ Một chiến lược chỉ được coi là **ứng viên có edge** khi qua c�
 - [x] Giờ phiên cho setup ICT = killzone kiểu ICT theo giờ New York (Asia 20:00–00:00, London 02:00–05:00, NY 07:00–10:00), chi tiết ở `research/ICT_RULES.md` (xác nhận 2026-12-04).
 
 ## 10. Trạng thái
+- 2026-12-09 (scope revision 2): active BTCUSDT + QQQUSDT; GOLD (Dukascopy XAUUSD) research-only, recovery PARTIAL; ES paused. Monte Carlo G1/G2 ENGINE_READY — STRATEGY_NOT_VALIDATED (T00323). QQQUSDT L1 READY, L2/L3 BLOCKED (245 days, T00324). See research/foundation/READINESS_MATRIX.md.
+- 2026-12-10 (recovery after shutdown): Dukascopy downloader made crash-safe (lock, fsync, orphan check, inventory; tests); XAUUSD download resumed, still PARTIAL (research/gold/XAUUSD_RECOVERY.md). Dashboard shows BTC/QQQ/GOLD, NQ/ES archived. QQQUSDT fee still UNVERIFIED (no API key), funding Special events checked. XAUUSD trial design DRAFT v2, not run, awaiting data gate + owner approval. No trial logged.
+- 2026-12-10 (phase 3, `research/phase3/SUMMARY.md`): scope BTCUSDT, QQQUSDT, XAUUSD. BTC: momentum NOT VALIDATED (24 tests, Holm 1.0, underpowered), volatility PARTIAL (EWMA94 beats RW30; HAR-RV best but not significant vs EWMA), FHS intervals calibrate 1–2 day tails, momentum × vol does not help, trade MC STRATEGY_NOT_VALIDATED. QQQUSDT EXPLORATORY (245 days; fees unverified; costs, funding, spread and liquidation measured). XAUUSD: download and G1–G7 gate in progress; Family R trial awaits owner sign-off. Trials T00325–T00339; counter-review done, fixes applied.
 - [x] Module 1 — xong 2026-12-03. BTCUSDT last + mark (1h, 4h, 1d) và funding 2021-01 → 2026-12, QQQUSDT 1h + `us_session`, QQQ ETF 1999-03 → 2026-12, `research/data_quality/data_quality.md`, `research/holdout.md` (mốc 2025-12-03), 50 test pass (gồm test data contract trên file Parquet thật).
   - Ghi chú dữ liệu: mark price trên vision thủng 9 ngày → đã bù từ API (ghi trong báo cáo). `mark_price` của funding trống trước 2023-10-31 (API không có) → để NaN.
 - [x] Module 2 — xong 2026-12-03. `lab/validation/stats.py` (+ `tests/test_stats.py`, 62 test pass), `python -m research.explore` → `research/module2_report.md` + `research/fig/`. Thêm thư viện: matplotlib (đã duyệt).
@@ -186,3 +189,110 @@ Một chiến lược chỉ được coi là **ứng viên có edge** khi qua c�
 
 - 2026-12-05, quyết định chủ dự án: bài 7 (Creamer-lite), bài 10 (khớp lệnh bằng order flow) và bài 11 (luật chu kỳ xu hướng) KHÔNG công bố. Code, báo cáo và trade log đã chuyển vào `research/archive/` (không đưa vào git, vẫn giữ trên máy). Các trial T00078–T00081 và T00086–T00097 VẪN nằm trong `research/trials.csv` và vẫn được tính vào tổng 97 lần thử (quy tắc 6).
 - 2026-12-05, dọn dẹp theo yêu cầu chủ dự án: (1) đã XÓA aggTrades thô BTC (~34 GB, `data/raw/binance_vision/futures/um/monthly/aggTrades/`); các đặc trưng đã tính (`data/processed/aggflow/`, `aggimb_400/`) vẫn giữ. Muốn chạy lại bài 6 từ đầu: `python -m lab.data.aggtrades --symbol BTCUSDT` (tải lại miễn phí từ Binance Vision). (2) `research/` sắp xếp lại: mỗi bài một thư mục `research/articleN/{run.py, design.md, report.md}`, chạy bằng `python -m research.articleN.run`; báo cáo chất lượng dữ liệu ở `research/data_quality/`.
+- Bài 12 (2026-12-05): momentum ngày (20/60/120) + rủi ro cố định 2%/lệnh, stop = 3σ GARCH, tối đa 3× (`research/article12/`, `lab/backtest/stops.py`, `lab/data/indices.py` khôi phục từ archive + EUR/USD + lãi suất ECB). NQ/ES dùng ^NDX/^GSPC Yahoo từ 2000-06, chi phí CFD ƯỚC LƯỢNG. Kết quả: NQ (T00098) Sharpe 0.00, p 0.51; ES (T00099) Sharpe 0.07, p 0.35 → không có edge; BTC (T00100, tham chiếu, 2022-02 → 2025-12) Sharpe 0.63, p 0.087. EUR/USD: dữ liệu Yahoo không đạt kiểm tra (open/close/high/low lệch khung thời gian) → EUR và trial danh mục CHỜ chủ dự án chọn nguồn dữ liệu. Tổng 100 trial.
+- Bài 13 (2026-12-07, ĐANG KHAI BÁO, chưa chạy): chiến lược đa thị trường của chủ dự án (momentum 4 khung + cấu trúc + volatility + liquidity + order flow). Phase 0–1: `research/article13/feasibility.md` — heatmap/L2 NQ/ES chỉ có trả phí (Databento), BTC miễn phí chỉ có độ sâu theo dải ±1–5% (`bookDepth` 2023→) → phần heatmap/absorption theo sổ lệnh UNVERIFIED. Chủ dự án chốt: chỉ dữ liệu miễn phí; tham số chốt trước + độ nhạy; NQ/ES (proxy ^NDX/^GSPC D1) chỉ nghiên cứu + paper, tiền thật chỉ BTC (vốn ~$200 không đặt được stop hợp lệ với MNQ/MES). Phase 2: `research/article13/design.md` (mục `[~]` chờ duyệt). Chưa có trial mới; tổng vẫn 100.
+  - Lớp 1 chạy 2026-12-07 (T00101–T00112, engine 0.3.0 = thêm TP tính từ giá khớp; `lab/backtest/futures_d1.py` cho NQ/ES proxy; `momentum.mtf_direction/structure_stops/mtf_setups`; `us_calendar.next_ny_open`; `tests/test_article13.py`, 199 test pass). **Không biến thể nào đạt: Holm p = 1.0 cả 12**, p thô nhỏ nhất 0.22. Primary B+L: BTC +0.11R (59 lệnh, dưới mức tối thiểu 100), NQ +0.04R, ES +0.04R. Quan sát sau (không kiểm định): short âm trên NQ/ES ở cả 4 biến thể. Báo cáo `research/article13/report.md`. Tổng 112 trial. Lớp 2/3/7 (19 test đã khai báo) chờ chủ dự án quyết định chạy hay đóng bài.
+  - 2026-12-07, chủ dự án nghi ngờ kết quả: (1) audit độc lập `research/article13/audit.py` — tín hiệu viết lại bằng vòng lặp khớp 100% (12 tổ hợp), 1 525 lệnh kiểm lại từng nến 0 sai lệch, look-ahead trên dữ liệu thật pass; (2) độ nhạy mục 8 (T00113–T00148, 36 trial): EV −0.15 → +0.15R, p thô nhỏ nhất 0.13 → kết quả không phụ thuộc tham số. Tổng 148 trial. Số lệnh ít (~13/năm BTC) là do thiết kế D1 (1 lệnh mở, giữ đến SL/TP), không phải lỗi; cách vào lệnh trong ngày của chủ dự án (2–3 lệnh/tuần) chưa được đặc tả → bài mới nếu làm.
+- Bài 14 (2026-12-07, CHƯA KHAI BÁO): nghiên cứu mới theo cấu trúc ba tầng (mục 11). Nguồn dữ liệu NQ/ES/BTC: `research/article14/data_sources.md`. Chờ chủ dự án duyệt mục 11 và quyết định dữ liệu trước khi viết `research/article14/design.md`. Chưa có trial mới (tổng 148).
+
+- 2026-12-09, **foundation audit + dọn workspace** (`research/foundation/REPORT.md`, chỉ mục `research/INDEX.md`): phạm vi chỉ BTC, NQ, ES, GOLD (ETH/SOL ra khỏi phạm vi; ICT, order flow bài 5–6, ETH/SOL chuyển vào `research/legacy/`, không xóa gì). Dữ liệu: **0/4 PASS** (BTC, GOLD PARTIAL; NQ, ES BLOCKED vì không có intraday futures miễn phí). Momentum 130/65/14/2: **chỉ mô tả, không dự báo** trên cả 4 tài sản (T00306–T00310). Volatility: NQ/ES GJR-N đạt cho rủi ro D1 trên futures; BTC EWMA PARTIAL (σ thấp); GOLD NOT VALIDATED (T00311–T00314). Backtest cũ chưa được audit lại → coi là chưa kiểm chứng. Bài 16 không đổi, chờ chủ dự án ký.
+- 2026-12-09, **Milestones A/B momentum + volatility** (`research/foundation/MOMENTUM_VOLATILITY_CLOSEOUT.md`, `READINESS_MATRIX.md`): A (calculation layer `research.foundation.calculate`, one schema) DONE for all 8 pairs. B: momentum BTC NOT VALIDATED (underpowered), NQ/ES NOT VALIDATED, GOLD BLOCKED; volatility NQ/ES GJR-N VALIDATED for daily σ (reused segment, 1 % tail under-stated), BTC EWMA NOT VALIDATED (σ too low), GOLD BLOCKED (T00315–T00322). Counter-review fixes: collector closed-bar margin, stale-return rule, bear count on prices. Article 16 unchanged.
+- 2026-12-14, **audit + sửa lỗi** (chủ dự án giao toàn quyền; chi tiết `research/SYSTEM_BUILD_AUDIT_20261214.md`): (1) `stops.py` khớp stop có trượt giá theo SPEC §4 (`STOP_SLIP`, mặc định); bài 12 / T00298 tái lập bằng `NO_SLIP`. (2) floor của `har_forecast` chỉ dùng RV quá khứ (dự báo cũ trùng khớp tuyệt đối trên BTC/ETH/SOL). (3) `lab/live/daily.py` RETIRED (luật bài 12 không có edge). (4) Pre-session không còn hiện bias bài 13 LONG/SHORT. `pytest`: 494 passed. Không trial mới, không commit. Phát hiện: holdout đã mở 2026-12-07 nên BTC chỉ còn dữ liệu forward là sạch; L2 phủ 9.7 % số phút (2026-12-07 → 12-14); đồng hồ máy chậm 16.5 s, Windows Time không chạy.
+
+## 11. Cấu trúc chiến lược ba tầng (chủ dự án chốt 2026-12-07)
+
+Chủ dự án tóm tắt: momentum (+ quan sát bằng mắt) xác định xu hướng; volatility xác định rủi ro của ngày; **phần
+chính là setup vào lệnh bằng heatmap / order flow / liquidity.** Ba tầng được nghiên cứu và báo cáo **riêng**; một
+kết quả âm ở tầng này không được dùng để kết luận về tầng khác.
+
+**Ghi chú về bài 13:** lớp 1 của bài 13 chỉ test **tầng 1 (Directional Bias) với cách vào lệnh đơn giản** (vào ở
+09:30 NY sau đóng nến D1, 1 vị thế mở). Kết quả (không có edge) chỉ nói về bias + cách vào lệnh đơn giản đó, **không**
+nói về tầng 2 (setup của chủ dự án). Kết quả và mã bài 13 giữ nguyên.
+
+### Tầng 1 — Directional Bias (momentum nhiều khung, chỉ nến D1 đã đóng)
+- Vai trò: dài hạn = xu hướng lớn; trung hạn = xu hướng chính; ngắn hạn = pullback; rất ngắn hạn = timing.
+- Output: hướng được phép giao dịch {long, short, không giao dịch/sideways} cho ngày hôm sau. Không tự sinh lệnh.
+- "Quan sát bằng mắt" của chủ dự án **không backtest được**; luật momentum là phần thay thế có thể lập trình.
+
+### Tầng 1b — Volatility (rủi ro của ngày)
+- Output: chế độ Low / Normal / High theo phân vị lịch sử của **chính tài sản**; dùng cho sizing, lọc ngày bất thường,
+  buffer SL. Đánh giá dự báo (QLIKE, DM, calibration) tách riêng với tác dụng trong chiến lược.
+
+### Tầng 2 — Entry Timing (tín hiệu intraday, phần chính)
+- Chỉ tìm lệnh **cùng hướng tầng 1**. Cửa sổ tìm cơ hội: London (xem xét, không vào lệnh) và New York; giờ định
+  nghĩa theo `Europe/London` / `America/New_York`, chuyển sang `Asia/Ho_Chi_Minh` chỉ để hiển thị.
+- Hai setup **nghiên cứu và báo cáo riêng**: **Absorption Rejection** và **Liquidity Breakout**; sau đó mới kết hợp.
+- Heatmap chỉ xác định vùng quan sát và hỗ trợ xác nhận; không tự quyết định Entry/SL/TP khi thiếu xác nhận cấu trúc
+  và hành vi giá. Không giả lập heatmap từ OHLCV.
+
+### Tầng 3 — Position Management
+- SL theo cấu trúc (sau swing / điểm sweep) + buffer theo volatility. TP ở liquidity / vùng limit đối diện có căn cứ,
+  R:R ≥ 1.5 sau chi phí. Giữ đến SL hoặc TP, **được giữ qua đêm / nhiều ngày**; hết cửa sổ không đóng lệnh. Không dời
+  SL về hòa vốn, không chốt một phần (quản lý khác = thử nghiệm riêng).
+- Rủi ro 0.25 / 0.5 / 1 / 1.5 / 2 / 2.5 / 3% mỗi lệnh (2–3% là trần, không phải mặc định); mỗi tài sản tối đa 1–2
+  lệnh/ngày, ưu tiên 1. NQ + ES: tính tương quan, không coi hai lệnh là độc lập.
+- Tin quan trọng (FOMC/lãi suất, thuế quan, CPI/PCE, NFP/thất nghiệp): **chỉ cấm mở lệnh mới**, không đóng lệnh đang mở.
+
+### Quy tắc đã rõ (chủ dự án đã nêu)
+| # | Quy tắc |
+|---|---|
+| C1 | Bốn horizon momentum với vai trò trên; chỉ dùng nến đã đóng; nghiên cứu cả ROC và momentum chuẩn hóa theo vol |
+| C2 | So sánh Cách A (đồng thuận) và Cách B (pullback rồi tiếp diễn); lọc dài hạn: cả bắt buộc và không bắt buộc |
+| C3 | Volatility theo phân vị của từng tài sản, không dùng ngưỡng tuyệt đối chung |
+| C4 | Hai setup Absorption Rejection và Liquidity Breakout, test riêng, rồi mới kết hợp |
+| C5 | Heatmap hỗ trợ, không tự quyết định; không giả lập heatmap từ OHLCV |
+| C6 | London: chỉ xem xét; New York: cửa sổ tìm lệnh; giờ theo múi giờ có DST |
+| C7 | SL = cấu trúc + buffer; TP = liquidity đối diện có căn cứ; R:R ≥ 1.5 sau chi phí; không kéo TP tùy tiện |
+| C8 | Giữ qua đêm đến SL/TP; không dời BE, không chốt một phần theo mặc định |
+| C9 | Rủi ro 0.25–3%/lệnh; tối đa 1–2 lệnh/ngày/tài sản, ưu tiên 1; tính tương quan NQ–ES |
+| C10 | Lọc tin chỉ cấm mở lệnh mới; tin bất ngờ không lọc được và phải ghi rõ |
+| C11 | Không mua dữ liệu / đăng ký dịch vụ trả phí khi chưa được duyệt; holdout theo mục 3 |
+
+### Câu hỏi nghiên cứu (chưa chốt, KHÔNG được tự chọn rồi coi là ý chủ dự án)
+| # | Câu hỏi |
+|---|---|
+| RQ-B1 | Chuẩn hóa momentum bằng gì (σ EWMA, GARCH, ATR) và ngưỡng Strong/Neutral/Weak |
+| RQ-B2 | Định nghĩa sideways: ngưỡng momentum chuẩn hóa, range/swing, ADX, chế độ ATR, tổ hợp |
+| RQ-B3 | Quy đổi đơn vị thời gian BTC (7 ngày/tuần) với phiên futures |
+| RQ-E1 | Khung entry: **M5, M15, H1 — so sánh, không chọn trước** |
+| RQ-E2 | Định nghĩa liquidity: PDH/PDL, PWH/PWL, swing H1/H4, equal highs/lows (dung sai), high/low phiên Á và London; tuổi, khoảng cách, điều kiện vô hiệu |
+| RQ-E3 | Absorption Rejection: giá trị riêng của từng thành phần và trình tự (volume chủ động, tiến triển giá, limit còn tồn tại, replenish, phân kỳ CVD, rejection, micro structure break) |
+| RQ-E4 | Liquidity Breakout: thanh khoản bị **khớp** vs bị **rút**; định nghĩa acceptance, retest, continuation |
+| RQ-E5 | Sweep: có là điều kiện bắt buộc hay một biến thể |
+| RQ-E6 | Volume Profile (POC, VAH/VAL, HVN/LVN): dùng độc lập; và có nên chuyển sang khi volatility thấp không |
+| RQ-E7 | Setup phải nằm trong cửa sổ New York hay cả ngoài cửa sổ; cửa sổ thật so với giờ mở cửa NY theo mùa |
+| RQ-E8 | Cửa sổ tránh tin 15 / 30 / 60 phút |
+| RQ-P1 | Có được mở thêm lệnh khi lệnh trước còn mở (quy tắc danh mục riêng) |
+| RQ-P2 | Giới hạn 1 vs 2 lệnh/ngày/tài sản |
+| RQ-P3 | Cách tính buffer SL (bội số ATR / σ, khung nào) |
+| RQ-P4 | Chọn TP: vùng liquidity/limit nào hợp lệ, xác suất chạm |
+| RQ-P5 | Quy tắc tổng rủi ro khi NQ và ES cùng có lệnh |
+| RQ-P6 | Chọn mức rủi ro theo drawdown, chuỗi thua, risk of ruin (không theo CAGR) |
+| RQ-P7 | Quản lý khác (BE, chốt một phần) — thử nghiệm riêng, không thay phương pháp chính |
+
+### Giả thuyết và cách đánh giá (khung; chi tiết khai báo trong `research/article14/design.md` trước khi chạy)
+- **H-E (chính):** setup tầng 2 có EV NET > 0 khi chỉ vào lệnh cùng hướng tầng 1. Đo cho từng setup × khung entry ×
+  tài sản, báo cáo riêng.
+- **H-B:** tầng 1 làm tăng EV của setup (so setup có lọc bias vs không lọc, cùng thời gian).
+- **H-V:** lọc / sizing theo chế độ volatility làm giảm drawdown hoặc tăng EV.
+- Hai bước để hạn chế số lần thử: (1) **event study** GROSS (lợi nhuận sau sự kiện setup, rẻ, như bài 5–6) cho mọi
+  biến thể đã khai báo; (2) chỉ những biến thể đạt bước 1 mới được backtest đầy đủ bằng engine (chi phí, SL/TP).
+- Tiêu chí "đáng nghiên cứu tiếp": EV NET > 0, Holm p < 0.05 trong họ đã khai báo, dương ở train và validation, còn
+  dương khi phí/trượt giá ×2 và thêm độ trễ, đủ số lệnh, không sụp khi đổi nhẹ tham số. Mọi lần chạy ghi vào
+  `trials.csv` và được tính vào multiple testing.
+- Phần nào thiếu dữ liệu đã xác minh (L2) ghi **UNVERIFIED**, không suy ra kết quả.
+
+### Dữ liệu cần cho từng tầng
+Chi tiết nguồn: `research/article14/data_sources.md`. Tóm tắt: tầng 1 (D1) đã có cho BTC; NQ/ES hiện là chỉ số tiền
+mặt (proxy). Tầng 2 cần intraday OHLCV + trades có phía chủ động + L2: BTC có OHLCV/trades miễn phí, L2 lịch sử phải
+trả phí hoặc tự thu từ nay; NQ/ES tất cả intraday đều cần nguồn ngoài (mục đó liệt kê miễn phí / trả phí).
+- Bài 14 bước 1 (2026-12-07, khai báo `research/article14/design.md`, chạy `research/article14/run.py`, T00149–T00166): event study BTC phần **không cần sổ lệnh** của Liquidity Breakout và Absorption Rejection (sweep, close-through, delta taker, acceptance, micro break) × M5/M15/H1, lọc bias bài 13, cửa sổ 09:00–12:00 NY. **Không biến thể nào đạt (Holm p = 1.0 cả 18).** Không lọc bias (123–1 080 sự kiện/test): trung bình 4h −8 → +9 bps, dưới chi phí 12 bps. Bias không làm thay đổi kết quả có thể phát hiện. Không sang bước 2, holdout chưa mở. Dữ liệu mới: `BTCUSDT_flow_5m` (`research/data_quality/data_quality_BTCUSDT_5m.md`). Tổng 166 trial.
+  - Tự ghi L2 BTC từ 2026-12-07 (`lab/data/l2_recorder.py`, `lab/live/run_l2_recorder.cmd` → `data/raw/binance_l2/`, ~0.7 GB/ngày, chỉ chạy khi máy bật). Phần limit order (RQ-E3/E4) kiểm tra khi đủ dữ liệu (đề xuất ≥ 3 tháng).
+  - Holdout: chủ dự án cho phép dùng (2026-12-07); chỉ dùng một lần cho luật đã chốt, không dùng để thiết kế.
+- 2026-12-07, chủ dự án: **không có thẻ / phương thức thanh toán quốc tế** → Databento (bắt buộc thẻ khi đăng ký) và mọi nguồn trả phí nước ngoài KHÔNG dùng được. NQ/ES intraday (OHLCV, trades, L2) = **UNAVAILABLE**; NQ/ES chỉ còn D1 (^NDX/^GSPC, proxy) cho tầng 1. Tầng 2 chỉ nghiên cứu trên BTC (dữ liệu Binance miễn phí + L2 tự ghi).
+- **2026-12-07: HOLDOUT ĐÃ MỞ** (lần duy nhất, quyết định chủ dự án, cho luật không đạt ngoài mẫu; giao thức `research/holdout_opening.md`, nhật ký `research/holdout.md`). Bài 13 (T00167–T00178) và bài 14 (T00180–T00197; T00179 = lần chạy lỗi) trên 2025-12-03 → 2026-12-02: **không luật nào đạt**, kết quả cùng hướng với trong mẫu (không có edge). Hai p = 0 (ES A 5 lệnh, M15 AR2 3 sự kiện) là bootstrap suy biến, không có giá trị. Khoảng này không còn là holdout. Tổng 197 trial.
+- 2026-12-07: **công cụ live mức 1** (theo yêu cầu chủ dự án): `lab/live/presession.py` (báo cáo trước phiên BTC/NQ/ES: momentum 4 khung, volatility EWMA + phân vị, mức liquidity, giờ phiên VN, máy tính khối lượng; luôn ghi "WAIT", không ra lệnh), `lab/live/journal.py` + `research/journal/` (nhật ký lệnh ghi trước kết quả, chấm điểm R NET; cần ≥ 100 lệnh), `HUONG_DAN.md` (hướng dẫn + checklist), menu `lab/live/trading_menu.cmd` (gọi từ DesktopTrading.cmd). Test `tests/test_presession.py`.
+- 2026-12-08: sửa `lab/live/presession.py` sau audit (`research/metric_model_spec.md`): PWH/PWL lấy tuần trước theo ngày phiên hiện tại (trước đây sai mỗi thứ Hai), Asia/London chỉ lấy phiên đã kết thúc, giờ phiên dùng chung `entry.CFG`, futures D1 tải 6 tháng cho ATR(14). 3 test mới; `pytest -q` 219 passed. Còn mở: roll NQ=F/ES=F, nến cuối tuần của vàng, kiểm tra thiếu nến.
+- 2026-12-08, **bài 15 + review dữ liệu/mô hình** (`research/asset_data_model_review.md`, code `research/article15/`): so sánh 7 mô hình volatility cho BTC/NQ/ES/GOLD (thiết kế khai báo trước). Theo luật đã khai báo: BTC giữ EWMA 0.94 (HAR-RV tốt nhất nhưng không ý nghĩa, Holm p = 1), GOLD giữ EWMA 0.94 (GARCH-t Holm p = 0.088), **NQ/ES chuyển GJR-GARCH(1,1)** (Holm p 2e-6 / 1e-4 trên validation 2010–2025, tốt hơn cả trên năm test — năm này là holdout ĐÃ MỞ). Trial T00198–T00225. Dashboard: `lab/live/checks.py` (V1–V11, fail-closed theo từng khối), NQ/ES giá/ATR/mức theo MỘT hợp đồng micro (MNQ/MES, roll theo volume 15m của phiên đã đóng), vàng σ theo phiên (cuối tuần cộng vào thứ Hai, phương pháp C). `pytest -q` 241 passed. Lịch nghỉ/rút ngắn phiên CME: NOT_VALIDATED (không truy cập được cmegroup.com).
+- 2026-12-08 (tiếp), **hoàn thiện review dữ liệu/mô hình** (`research/asset_data_model_review.md` mục K–R): lịch CME 2026–2027 đọc trực tiếp từ cmegroup.com (`lab/data/cme_calendar.py`, raw `data/raw/cme/`): ngày giao dịch cuối MNQ/MES theo lịch sản phẩm CME (M27 = 17/06/2027, không phải thứ Sáu thứ ba), giờ nghỉ/rút ngắn đưa vào `checks.cme_open`; mục sau 2026-12-22 là PROVISIONAL. ^NDX 2001–2005: Yahoo khớp lịch sử chính thức Nasdaq, FRED sai (ghi High/Low thay Close); sensitivity A/B/C không đổi lựa chọn GJR (trial `a15_ndx_sensitivity`). Dashboard NQ/ES dùng đúng bộ ước lượng GJR của bài 15 (refit tháng, cửa sổ mở rộng từ 1999; khớp nghiên cứu 753/753 ngày). Sửa 2 lỗi dashboard buổi tối (dòng daily live của Yahoo bị coi là nến đã đóng; PDH từ nến thiếu giá). Đuôi 1%/0.1%: mọi mô hình dự báo thấp (cảnh báo hiện trên dashboard). Latency Yahoo: probe mới `research/article15/candle_latency.py`, mẫu còn ngắn → NOT_VALIDATED. Trạng thái tổng: PARTIAL.
+- 2026-12-08 (đóng đợt audit), **độ tin cậy dữ liệu + benchmark volatility v3** (`research/asset_data_model_review.md` mục A.0–A.1, B.1, C.5, G.v3): estimator GARCH grid+pattern-v2 dùng thống nhất; thêm GJR-t và EGARCH-N (trial T00287–T00294). BTC/GOLD giữ EWMA 0.94 (NO CLEAR WINNER; GOLD vẫn NOT_VALIDATED cho XAUUSDT vì chọn trên GLD). NQ/ES: luật khai báo chọn EGARCH-N nhưng so trực tiếp với GJR-N không khác biệt (p 0.78 / 0.81) → chủ dự án quyết định giữ GJR-N, EGARCH-N là challenger (`research/article15/model_decision.json`). Đối chiếu nguồn: Binance REST = kho data.binance.vision (BTC, XAUUSDT), Bybit/OKX lệch trung vị < 1 bp; Yahoo MNQ/MES nến ngày ≠ nến 15m cùng hợp đồng (DISAGREEMENT, không có nguồn CME miễn phí → NOT_VALIDATED). Dashboard thêm kiểm tra PDH/PDL so với 15m và dòng "Model comparison". Latency Yahoo: mới có giờ đêm CME → NOT_VALIDATED. `pytest -q` 298 passed. Trạng thái tổng: PARTIAL.

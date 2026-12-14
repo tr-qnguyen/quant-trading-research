@@ -246,3 +246,21 @@ def test_data_hash_changes_with_content(tmp_path):
     h1 = trials.data_hash([p])
     p.write_bytes(b"abd")
     assert trials.data_hash([p]) != h1
+
+
+def test_funding_at_the_entry_bar_open_is_not_paid_by_a_position_not_yet_filled():
+    # signal at 23:45, entry at the 00:00 open: the order is sent after the 23:45 bar closes, so the funding stamped
+    # 00:00:00.001 is settled before the fill (SPEC section 4: only the position held at fundingTime pays)
+    df = ohlc([[100, 100.2, 99.8, 100]] * (4 * 48))
+    ft = pd.DatetimeIndex(["2024-01-02 00:00:00.001", "2024-01-02 08:00"], tz=UTC)
+    funding = pd.DataFrame({"rate": 0.0001, "mark_price": 100.0}, index=ft)
+    trades, _ = run(df, [setup(df, 95, 1, 90, 200)], dict(CFG, liq_buffer_atr=0.0), funding=funding)
+    tr = trades.iloc[0]
+    assert tr.entry_time == pd.Timestamp("2024-01-02 00:00", tz=UTC)
+    assert tr.funding == pytest.approx(-0.0001 * tr.qty * 100.0)    # only 08:00
+
+
+def test_funding_exec_delay_is_bounded():
+    df = ohlc([[100, 100.2, 99.8, 100]] * 8)
+    with pytest.raises(ValueError):
+        run(df, [setup(df, 0, 1, 90, 200)], dict(CFG, liq_buffer_atr=0.0, exec_delay="15min"))

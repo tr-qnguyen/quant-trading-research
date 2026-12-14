@@ -1,0 +1,383 @@
+{
+ "vision last_1d": {
+  "first": "2020-01-01 00:00:00+00:00",
+  "last": "2021-02-28 00:00:00+00:00",
+  "rows": 425,
+  "issues": {
+   "outlier": 1
+  },
+  "gap examples": [],
+  "outlier examples": [
+   "2020-03-12 00:00:00+00:00"
+  ],
+  "zero volume rows": 0
+ },
+ "vision last_15m": {
+  "first": "2020-01-01 00:00:00+00:00",
+  "last": "2021-02-28 23:45:00+00:00",
+  "rows": 40800,
+  "issues": {
+   "outlier": 186
+  },
+  "gap examples": [],
+  "outlier examples": [
+   "2020-01-03 04:30:00+00:00",
+   "2020-01-19 11:00:00+00:00",
+   "2020-01-28 23:30:00+00:00",
+   "2020-02-13 13:45:00+00:00",
+   "2020-02-15 15:45:00+00:00"
+  ],
+  "zero volume rows": 0
+ },
+ "vision mark_1d": {
+  "first": "2020-01-01 00:00:00+00:00",
+  "last": "2021-02-28 00:00:00+00:00",
+  "rows": 425,
+  "issues": {
+   "outlier": 1
+  },
+  "gap examples": [],
+  "outlier examples": [
+   "2020-03-12 00:00:00+00:00"
+  ],
+  "zero volume rows": null
+ },
+ "vision mark_15m": {
+  "first": "2020-01-01 00:00:00+00:00",
+  "last": "2021-02-28 23:45:00+00:00",
+  "rows": 40799,
+  "issues": {
+   "outlier": 174,
+   "gap": 1
+  },
+  "gap examples": [
+   "2020-01-19 13:15:00+00:00"
+  ],
+  "outlier examples": [
+   "2020-01-03 04:30:00+00:00",
+   "2020-01-19 11:00:00+00:00",
+   "2020-02-15 15:45:00+00:00",
+   "2020-02-19 21:45:00+00:00",
+   "2020-03-12 10:30:00+00:00"
+  ],
+  "zero volume rows": null
+ },
+ "vision funding": {
+  "first": "2020-01-01 00:00:00+00:00",
+  "last": "2021-02-28 16:00:00+00:00",
+  "rows": 1275,
+  "issues": {},
+  "irregular examples": [],
+  "hours of day": [
+   0,
+   8,
+   16
+  ],
+  "ms after the hour: max": 45.0,
+  "events per day": {
+   "3": 425
+  },
+  "days with no event": [],
+  "rate min / max": [
+   -0.003,
+   0.003
+  ]
+ },
+ "api last_1d": {
+  "first": "2019-09-08 00:00:00+00:00",
+  "last": "2021-02-28 00:00:00+00:00",
+  "rows": 540,
+  "issues": {
+   "outlier": 1
+  },
+  "gap examples": [],
+  "outlier examples": [
+   "2020-03-12 00:00:00+00:00"
+  ],
+  "zero volume rows": 0
+ },
+ "api last_15m": {
+  "first": "2019-09-08 17:45:00+00:00",
+  "last": "2021-02-28 23:45:00+00:00",
+  "rows": 51769,
+  "issues": {
+   "outlier": 259
+  },
+  "gap examples": [],
+  "outlier examples": [
+   "2019-09-08 19:00:00+00:00",
+   "2019-09-19 03:00:00+00:00",
+   "2019-09-24 18:45:00+00:00",
+   "2019-09-24 19:30:00+00:00",
+   "2019-09-24 19:45:00+00:00"
+  ],
+  "zero volume rows": 15
+ },
+ "api mark_1d": {
+  "first": "2019-12-23 00:00:00+00:00",
+  "last": "2021-02-28 00:00:00+00:00",
+  "rows": 434,
+  "issues": {
+   "outlier": 1
+  },
+  "gap examples": [],
+  "outlier examples": [
+   "2020-03-12 00:00:00+00:00"
+  ],
+  "zero volume rows": null
+ },
+ "api mark_15m": {
+  "first": "2019-12-23 11:45:00+00:00",
+  "last": "2021-02-28 23:45:00+00:00",
+  "rows": 41616,
+  "issues": {
+   "outlier": 180,
+   "gap": 1
+  },
+  "gap examples": [
+   "2020-01-19 13:15:00+00:00"
+  ],
+  "outlier examples": [
+   "2020-01-03 04:30:00+00:00",
+   "2020-01-19 11:00:00+00:00",
+   "2020-02-15 15:45:00+00:00",
+   "2020-02-19 21:45:00+00:00",
+   "2020-03-12 10:30:00+00:00"
+  ],
+  "zero volume rows": null
+ },
+ "api funding": {
+  "first": "2019-09-10 08:00:00+00:00",
+  "last": "2021-02-28 16:00:00+00:00",
+  "rows": 1613,
+  "issues": {
+   "missing_value": 1613
+  },
+  "irregular examples": [],
+  "hours of day": [
+   0,
+   8,
+   16
+  ],
+  "ms after the hour: max": 45.0,
+  "events per day": {
+   "3": 537,
+   "2": 1
+  },
+  "days with no event": [],
+  "rate min / max": [
+   -0.003,
+   0.003
+  ]
+ },
+ "vision vs api last_1d": {
+  "common rows": 425,
+  "issues": {
+   "only_in_api": 115
+  },
+  "max relative diff": {
+   "open": 0.0,
+   "high": 0.0,
+   "low": 0.0,
+   "close": 0.0,
+   "volume": 0.0,
+   "taker_buy_volume": 0.0
+  },
+  "examples": [
+   "['only_in_api', Timestamp('2019-09-08 00:00:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-09-09 00:00:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-09-10 00:00:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-09-11 00:00:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-09-12 00:00:00+0000', tz='UTC'), '']"
+  ]
+ },
+ "vision vs api last_15m": {
+  "common rows": 40800,
+  "issues": {
+   "only_in_api": 10969
+  },
+  "max relative diff": {
+   "open": 0.0,
+   "high": 0.0,
+   "low": 0.0,
+   "close": 0.0,
+   "volume": 0.0,
+   "taker_buy_volume": 0.0
+  },
+  "examples": [
+   "['only_in_api', Timestamp('2019-09-08 17:45:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-09-08 18:00:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-09-08 18:15:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-09-08 18:30:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-09-08 18:45:00+0000', tz='UTC'), '']"
+  ]
+ },
+ "vision vs api mark_1d": {
+  "common rows": 425,
+  "issues": {
+   "only_in_api": 9
+  },
+  "max relative diff": {
+   "open": 0.0,
+   "high": 0.0,
+   "low": 0.0,
+   "close": 0.0
+  },
+  "examples": [
+   "['only_in_api', Timestamp('2019-12-23 00:00:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-12-24 00:00:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-12-25 00:00:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-12-26 00:00:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-12-27 00:00:00+0000', tz='UTC'), '']"
+  ]
+ },
+ "vision vs api mark_15m": {
+  "common rows": 40799,
+  "issues": {
+   "only_in_api": 817
+  },
+  "max relative diff": {
+   "open": 0.0,
+   "high": 0.0,
+   "low": 0.0,
+   "close": 0.0
+  },
+  "examples": [
+   "['only_in_api', Timestamp('2019-12-23 11:45:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-12-23 12:00:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-12-23 12:15:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-12-23 12:30:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-12-23 12:45:00+0000', tz='UTC'), '']"
+  ]
+ },
+ "vision vs api funding rate": {
+  "common rows": 1275,
+  "issues": {
+   "only_in_api": 338
+  },
+  "max relative diff": {
+   "rate": 0.0
+  },
+  "examples": [
+   "['only_in_api', Timestamp('2019-09-10 08:00:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-09-10 16:00:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-09-11 00:00:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-09-11 08:00:00+0000', tz='UTC'), '']",
+   "['only_in_api', Timestamp('2019-09-11 16:00:00+0000', tz='UTC'), '']"
+  ]
+ },
+ "funding timestamps vision vs api": {
+  "vision only": 0,
+  "api only": 338,
+  "same to the second": 1275
+ },
+ "vision last 1d vs 15m aggregation": {
+  "common rows": 425,
+  "issues": {},
+  "max relative diff": {
+   "open": 0.0,
+   "high": 0.0,
+   "low": 0.0,
+   "close": 0.0,
+   "volume": 6.106787498993601e-16
+  },
+  "examples": [],
+  "days with incomplete 15m": 0
+ },
+ "vision mark 1d vs 15m aggregation": {
+  "common rows": 424,
+  "issues": {
+   "price_mismatch": 27,
+   "only_in_1d": 1
+  },
+  "max relative diff": {
+   "open": 0.05694902423359744,
+   "high": 0.0529417743940959,
+   "low": 0.05232833688083367,
+   "close": 0.00048133632059664685
+  },
+  "examples": [
+   "['only_in_1d', Timestamp('2020-01-19 00:00:00+0000', tz='UTC'), '']",
+   "['price_mismatch', Timestamp('2020-01-03 00:00:00+0000', tz='UTC'), 'open: 7208.82577317 vs 6965.4492142']",
+   "['price_mismatch', Timestamp('2020-02-19 00:00:00+0000', tz='UTC'), 'open: 10164.73956867 vs 10164.82398279']",
+   "['price_mismatch', Timestamp('2020-02-25 00:00:00+0000', tz='UTC'), 'open: 9582.70630398 vs 9657.68511364']",
+   "['price_mismatch', Timestamp('2020-07-17 00:00:00+0000', tz='UTC'), 'open: 9143.41490301 vs 9134.32346425']"
+  ],
+  "days with incomplete 15m": 1
+ },
+ "api last 1d vs 15m aggregation": {
+  "common rows": 539,
+  "issues": {
+   "price_mismatch": 4,
+   "only_in_1d": 1
+  },
+  "max relative diff": {
+   "open": 0.0072183093508909005,
+   "high": 0.0,
+   "low": 0.11387380423229305,
+   "close": 0.01762982545554709,
+   "volume": 0.5878748615691312
+  },
+  "examples": [
+   "['only_in_1d', Timestamp('2019-09-08 00:00:00+0000', tz='UTC'), '']",
+   "['price_mismatch', Timestamp('2019-09-09 00:00:00+0000', tz='UTC'), 'open: 10316.62 vs 10391.63']",
+   "['price_mismatch', Timestamp('2019-09-24 00:00:00+0000', tz='UTC'), 'low: 8645.61 vs 7761.75']",
+   "['price_mismatch', Timestamp('2019-09-24 00:00:00+0000', tz='UTC'), 'close: 8645.61 vs 8495.83']",
+   "['price_mismatch', Timestamp('2019-09-24 00:00:00+0000', tz='UTC'), 'volume: 29758.535 vs 72207.522']"
+  ],
+  "days with incomplete 15m": 1
+ },
+ "api mark 1d vs 15m aggregation": {
+  "common rows": 432,
+  "issues": {
+   "price_mismatch": 27,
+   "only_in_1d": 2
+  },
+  "max relative diff": {
+   "open": 0.05694902423359744,
+   "high": 0.0529417743940959,
+   "low": 0.05232833688083367,
+   "close": 0.00048133632059664685
+  },
+  "examples": [
+   "['only_in_1d', Timestamp('2019-12-23 00:00:00+0000', tz='UTC'), '']",
+   "['only_in_1d', Timestamp('2020-01-19 00:00:00+0000', tz='UTC'), '']",
+   "['price_mismatch', Timestamp('2020-01-03 00:00:00+0000', tz='UTC'), 'open: 7208.82577317 vs 6965.4492142']",
+   "['price_mismatch', Timestamp('2020-02-19 00:00:00+0000', tz='UTC'), 'open: 10164.73956867 vs 10164.82398279']",
+   "['price_mismatch', Timestamp('2020-02-25 00:00:00+0000', tz='UTC'), 'open: 9582.70630398 vs 9657.68511364']"
+  ],
+  "days with incomplete 15m": 2
+ },
+ "vision 2021-01..02 vs existing processed last_1d": {
+  "common rows": 59,
+  "issues": {},
+  "max relative diff": {
+   "open": 0.0,
+   "high": 0.0,
+   "low": 0.0,
+   "close": 0.0,
+   "volume": 0.0
+  },
+  "examples": []
+ },
+ "vision funding 2021-01..02 vs existing processed": {
+  "common rows": 177,
+  "issues": {},
+  "max relative diff": {
+   "rate": 0.0
+  },
+  "examples": []
+ },
+ "contract": {
+  "symbol": "BTCUSDT",
+  "pair": "BTCUSDT",
+  "contractType": "PERPETUAL",
+  "onboardDate": 1567965300000,
+  "deliveryDate": 4133404800000,
+  "quoteAsset": "USDT",
+  "marginAsset": "USDT",
+  "pricePrecision": 2,
+  "quantityPrecision": 3,
+  "onboardDate utc": "2019-09-08 17:55:00+00:00"
+ }
+}

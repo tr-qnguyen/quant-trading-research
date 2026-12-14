@@ -1,0 +1,82 @@
+Holdout cutoff (all series cut there): 2025-12-03 00:00:00+00:00
+
+== 1. Daily properties ==
+NQ_FUT: 2000-09-18 -> 2025-12-02, 25.2 y, n=6126, 243 obs/y; sd 0.0161/obs = 0.25/y; kurtosis 8.0
+  ACF r lag1/2/5: [-0.042 -0.047  0.001]; ACF r^2 lag1/5/10/20/60: [0.219 0.208 0.264 0.15  0.085]
+  sum ACF r^2 lags1-20 4.21, 1-250 19.72 -> variance-estimate N_eff = n/(1+2*sum): 650 (L=20), 152 (L=250)
+  non-overlapping windows per year / total: h130: 1.9/47, h65: 3.7/94, h14: 17.4/437, h2: 121.5/3063
+  bear markets (20% fall from peak, 20% rise from trough; peak..trough): 9: 2000-09-20..2000-12-20 (-44%); 2001-01-23..2001-04-04 (-49%); 2001-06-07..2001-09-27 (-34%); 2001-12-06..2002-08-05 (-53%); 2002-08-22..2002-10-09 (-21%); 2007-10-31..2008-11-20 (-56%); 2020-02-19..2020-03-16 (-27%); 2021-12-27..2022-11-03 (-39%); 2024-12-16..2025-04-08 (-27%)
+  high-vol episodes (21-obs sd > 2x own median, merged if < 63 obs apart): 10: 2000-10-13..2002-12-23; 2008-09-29..2009-04-07; 2010-05-27..2010-06-04; 2011-08-09..2011-09-07; 2015-09-08..2015-09-21; 2018-11-07..2019-01-15; 2020-03-04..2020-05-05; 2020-09-23..2020-10-02; 2022-02-24..2022-12-08; 2025-04-04..2025-05-08
+ES_FUT: 2000-09-18 -> 2025-12-02, 25.2 y, n=6126, 243 obs/y; sd 0.0121/obs = 0.19/y; kurtosis 12.3
+  ACF r lag1/2/5: [-0.079 -0.013 -0.019]; ACF r^2 lag1/5/10/20/60: [0.268 0.277 0.254 0.153 0.019]
+  sum ACF r^2 lags1-20 4.68, 1-250 11.00 -> variance-estimate N_eff = n/(1+2*sum): 591 (L=20), 266 (L=250)
+  non-overlapping windows per year / total: h130: 1.9/47, h65: 3.7/94, h14: 17.4/437, h2: 121.5/3063
+  bear markets (20% fall from peak, 20% rise from trough; peak..trough): 7: 2000-09-19..2002-07-23 (-44%); 2007-10-09..2008-10-27 (-50%); 2008-11-04..2008-11-20 (-25%); 2009-01-06..2009-03-09 (-27%); 2020-02-19..2020-03-19 (-29%); 2022-01-03..2022-10-12 (-28%); 2024-12-06..2025-04-08 (-22%)
+  high-vol episodes (21-obs sd > 2x own median, merged if < 63 obs apart): 12: 2001-03-23..2001-05-02; 2002-07-09..2002-11-12; 2008-03-19..2008-04-09; 2008-09-15..2009-05-18; 2010-05-14..2010-06-25; 2011-08-08..2011-12-20; 2015-08-27..2015-09-22; 2018-02-09..2018-03-06; 2018-12-26..2019-01-16; 2020-03-02..2020-07-10; 2022-05-05..2022-11-17; 2025-04-04..2025-05-08
+NQ_CASH: 1999-01-04 -> 2025-12-02, 26.9 y, n=6770, 252 obs/y; sd 0.0174/obs = 0.28/y; kurtosis 6.6
+  ACF r lag1/2/5: [-0.078 -0.039 -0.016]; ACF r^2 lag1/5/10/20/60: [0.275 0.245 0.249 0.145 0.104]
+  sum ACF r^2 lags1-20 4.29, 1-250 28.17 -> variance-estimate N_eff = n/(1+2*sum): 707 (L=20), 118 (L=250)
+  non-overlapping windows per year / total: h130: 1.9/52, h65: 3.9/104, h14: 18.0/483, h2: 125.8/3385
+  bear markets (20% fall from peak, 20% rise from trough; peak..trough): 13: 2000-03-27..2000-05-23 (-36%); 2000-09-01..2001-01-02 (-48%); 2001-01-23..2001-04-04 (-50%); 2001-05-21..2001-09-21 (-45%); 2001-12-05..2002-08-05 (-50%); 2002-08-22..2002-10-07 (-23%); 2007-10-31..2008-03-10 (-25%); 2008-06-05..2008-11-20 (-50%); 2018-08-29..2018-12-24 (-23%); 2020-02-19..2020-03-20 (-28%); 2021-11-19..2022-06-16 (-33%); 2022-08-15..2022-12-28 (-22%); 2025-02-19..2025-04-08 (-23%)
+  high-vol episodes (21-obs sd > 2x own median, merged if < 63 obs apart): 10: 1999-02-04..1999-06-29; 2000-01-06..2002-12-20; 2003-04-04..2003-04-10; 2008-09-22..2009-04-21; 2011-08-10..2011-09-08; 2018-12-26..2019-01-15; 2020-03-04..2020-05-05; 2022-05-05..2022-07-11; 2022-11-10..2022-12-01; 2025-04-09..2025-05-08
+ES_CASH: 1999-01-04 -> 2025-12-02, 26.9 y, n=6770, 252 obs/y; sd 0.0122/obs = 0.19/y; kurtosis 10.3
+  ACF r lag1/2/5: [-0.096 -0.001 -0.016]; ACF r^2 lag1/5/10/20/60: [0.311 0.31  0.246 0.164 0.032]
+  sum ACF r^2 lags1-20 4.85, 1-250 11.97 -> variance-estimate N_eff = n/(1+2*sum): 633 (L=20), 271 (L=250)
+  non-overlapping windows per year / total: h130: 1.9/52, h65: 3.9/104, h14: 18.0/483, h2: 125.8/3385
+  bear markets (20% fall from peak, 20% rise from trough; peak..trough): 6: 2000-03-24..2001-09-21 (-37%); 2002-01-04..2002-07-23 (-32%); 2007-10-09..2008-11-20 (-52%); 2009-01-06..2009-03-09 (-28%); 2020-02-19..2020-03-23 (-34%); 2022-01-03..2022-10-12 (-25%)
+  high-vol episodes (21-obs sd > 2x own median, merged if < 63 obs apart): 14: 2000-03-16..2000-05-15; 2001-01-03..2001-05-02; 2001-09-24..2001-10-15; 2002-07-10..2002-11-08; 2003-03-24..2003-04-07; 2008-03-19..2008-04-09; 2008-09-16..2009-06-02; 2010-05-20..2010-06-18; 2011-08-08..2011-12-08; 2015-09-01..2015-09-22; 2018-12-26..2019-01-22; 2020-03-02..2020-07-10; 2022-05-05..2022-11-17; 2025-04-04..2025-05-08
+BTC: 2021-01-02 -> 2025-12-03, 4.9 y, n=1796, 365 obs/y; sd 0.0309/obs = 0.59/y; kurtosis 3.7
+  ACF r lag1/2/5: [-0.039  0.022  0.001]; ACF r^2 lag1/5/10/20/60: [0.12  0.09  0.021 0.032 0.024]
+  sum ACF r^2 lags1-20 1.36, 1-250 8.58 -> variance-estimate N_eff = n/(1+2*sum): 482 (L=20), 99 (L=250)
+  non-overlapping windows per year / total: h130: 2.8/13, h65: 5.6/27, h14: 26.1/128, h2: 182.6/898
+  bear markets (20% fall from peak, 20% rise from trough; peak..trough): 15: 2021-01-09..2021-01-28 (-25%); 2021-02-22..2021-03-01 (-21%); 2021-04-14..2021-04-26 (-23%); 2021-05-09..2021-06-09 (-43%); 2021-06-15..2021-07-21 (-26%); 2021-09-07..2021-09-22 (-23%); 2021-11-09..2022-01-23 (-48%); 2022-03-30..2022-06-19 (-60%); 2022-08-14..2022-11-22 (-35%); 2023-07-14..2023-09-12 (-20%); 2024-03-14..2024-05-02 (-20%); 2024-05-21..2024-07-08 (-22%); 2024-07-29..2024-09-07 (-21%); 2025-01-22..2025-04-09 (-28%); 2025-10-07..2025-11-23 (-32%)
+  high-vol episodes (21-obs sd > 2x own median, merged if < 63 obs apart): 3: 2021-01-21..2021-03-01; 2021-05-20..2021-06-30; 2022-06-19..2022-07-03
+NQ_FUT GJR-N last refit persistence a+b+g/2 = 0.9864, half-life 51 obs
+ES_FUT GJR-N last refit persistence a+b+g/2 = 0.9808, half-life 36 obs
+BTC GJR-N last refit persistence a+b+g/2 = 0.9734, half-life 26 obs
+
+== 2. Power: minimum detectable IC / Sharpe (80 % power, two-sided alpha 0.05, Holm first step) ==
+m=1: z_a=1.96; IC needs N_eff = IC 0.02: 19622, IC 0.05: 3140, IC 0.1: 785
+m=12: z_a=2.87; IC needs N_eff = IC 0.02: 34352, IC 0.05: 5496, IC 0.1: 1374
+m=36: z_a=3.20; IC needs N_eff = IC 0.02: 40775, IC 0.05: 6524, IC 0.1: 1631
+NQ/ES (252/y) outcome h=1 (N_eff = N/h): years for IC 0.02/0.05/0.10 at m=1: 77.9, 12.5, 3.1; at m=36: 161.8, 25.9, 6.5
+NQ/ES (252/y) outcome h=5 (N_eff = N/h): years for IC 0.02/0.05/0.10 at m=1: 389.3, 62.3, 15.6; at m=36: 809.0, 129.4, 32.4
+NQ/ES (252/y) outcome h=20 (N_eff = N/h): years for IC 0.02/0.05/0.10 at m=1: 1557.3, 249.2, 62.3; at m=36: 3236.1, 517.8, 129.4
+BTC (365/y) outcome h=1 (N_eff = N/h): years for IC 0.02/0.05/0.10 at m=1: 53.8, 8.6, 2.2; at m=36: 111.7, 17.9, 4.5
+BTC (365/y) outcome h=5 (N_eff = N/h): years for IC 0.02/0.05/0.10 at m=1: 268.8, 43.0, 10.8; at m=36: 558.6, 89.4, 22.3
+BTC (365/y) outcome h=20 (N_eff = N/h): years for IC 0.02/0.05/0.10 at m=1: 1075.2, 172.0, 43.0; at m=36: 2234.3, 357.5, 89.4
+Annual Sharpe SR of a single-asset rule: years = ((z_a+z_b)/SR)^2: SR 0.3: 87 y (m=1) / 181 y (m=36), SR 0.5: 31 y (m=1) / 65 y (m=36), SR 1.0: 8 y (m=1) / 16 y (m=36)
+
+== 3. Hourly (Yahoo 1h, pre-cutoff part only) ==
+NQ=F: 2024-07-18 -> 2025-12-02 (502 d), valid hourly returns 7357 (5353/y), sessions 357
+  ACF r lag1/2: [-0.015  0.039]; ACF r^2 lag1/24: [0.061 0.042]; deseasonalised r^2 lag1/24/120: [0.153 0.091 0.056]
+  seasonality: max/median mean r^2 by NY hour = 5.8; 09:00-16:00 NY bars hold 67% of variance in 32% of bars
+  variance-estimate N_eff (deseasonalised, L=115 h): 265 of 7357; per year 193
+ES=F: 2024-07-18 -> 2025-12-02 (502 d), valid hourly returns 7359 (5354/y), sessions 357
+  ACF r lag1/2: [-0.005  0.025]; ACF r^2 lag1/24: [0.065 0.049]; deseasonalised r^2 lag1/24/120: [0.151 0.115 0.06 ]
+  seasonality: max/median mean r^2 by NY hour = 6.0; 09:00-16:00 NY bars hold 68% of variance in 32% of bars
+  variance-estimate N_eff (deseasonalised, L=115 h): 210 of 7359; per year 153
+BTC: 2021-01-01 -> 2025-12-02 (1796 d), valid hourly returns 43127 (8771/y), sessions 1798
+  ACF r lag1/2: [-0.004 -0.011]; ACF r^2 lag1/24: [0.147 0.078]; deseasonalised r^2 lag1/24/120: [0.142 0.071 0.043]
+  seasonality: max/median mean r^2 by NY hour = 1.9; 09:00-16:00 NY bars hold 38% of variance in 29% of bars
+  variance-estimate N_eff (deseasonalised, L=115 h): 2975 of 43127; per year 605
+
+== 4. Volatility validation sample size (OOS forecasts, foundation volatility outputs) ==
+NQ_FUT GJR-N n=3875: QLIKE diff mean 0.129, NW sd 1.42, SE 0.023; n to detect diff 0.05/0.10 (m=1): 6368/1592
+  z^2 mean 0.969, NW sd 2.02; n for 95% CI +/-0.10 on mean z^2: 1571; +/-0.05: 6285; 2.576-sigma exceedance 1.94%; ACF of exceedance flag lag1 0.007
+ES_FUT GJR-N n=3875: QLIKE diff mean 0.186, NW sd 2.14, SE 0.034; n to detect diff 0.05/0.10 (m=1): 14426/3607
+  z^2 mean 0.988, NW sd 2.37; n for 95% CI +/-0.10 on mean z^2: 2157; +/-0.05: 8626; 2.576-sigma exceedance 1.88%; ACF of exceedance flag lag1 0.009
+BTC EWMA94 n=1432: QLIKE diff mean 0.076, NW sd 0.96, SE 0.025; n to detect diff 0.05/0.10 (m=1): 2877/719
+  z^2 mean 1.156, NW sd 3.07; n for 95% CI +/-0.10 on mean z^2: 3618; +/-0.05: 14473; 2.576-sigma exceedance 3.77%; ACF of exceedance flag lag1 0.057
+Tail: n to tell 2% from nominal 1% (one-sided, 80%): 792; 1.5% from 1%: 2829; 0.2% from 0.1%: 8026
+
+== 5. Event frequency: previous-session high/low swept in a 09:00-16:00 NY hourly bar, close back inside ==
+NQ=F: 356 sessions (1.37 y); days with high sweep 124, low sweep 84, either 188 (53%), both 20; either per year 137
+  assumption mean 0.1 R, sd 1 R: L3 m=1 needs 785 events = 5.7 y (x4 for a variant that keeps 1/4 of events: 23.0 y)
+  assumption mean 0.1 R, sd 1 R: L3 m=18 needs 1469 events = 10.7 y (x4 for a variant that keeps 1/4 of events: 43.0 y)
+ES=F: 356 sessions (1.37 y); days with high sweep 125, low sweep 83, either 191 (54%), both 17; either per year 139
+  assumption mean 0.1 R, sd 1 R: L3 m=1 needs 785 events = 5.6 y (x4 for a variant that keeps 1/4 of events: 22.6 y)
+  assumption mean 0.1 R, sd 1 R: L3 m=18 needs 1469 events = 10.6 y (x4 for a variant that keeps 1/4 of events: 42.3 y)
+BTC: 1797 sessions (4.92 y); days with high sweep 381, low sweep 369, either 704 (39%), both 46; either per year 143
+  assumption mean 0.1 R, sd 1 R: L3 m=1 needs 785 events = 5.5 y (x4 for a variant that keeps 1/4 of events: 21.9 y)
+  assumption mean 0.1 R, sd 1 R: L3 m=18 needs 1469 events = 10.3 y (x4 for a variant that keeps 1/4 of events: 41.0 y)

@@ -1,0 +1,14 @@
+## NQ-A: Yahoo ^NDX
+   returns 7021  lambda 0.95  -> GJR-N: SWITCH to GJR-N: beats EWMA94 on validation (Holm p 2.34e-06) and on test
+   ranking ['GJR-N', 'GARCH-N', 'GARCH-t', 'EWMA94', 'EWMA-opt']
+C:\Users\THINKPAD\Documents\Quant trading\lab\signals\volatility.py:247: RuntimeWarning: invalid value encountered in scalar divide
+  stat = m / np.sqrt(var / n)
+C:\Users\THINKPAD\Documents\Quant trading\lab\signals\volatility.py:247: RuntimeWarning: invalid value encountered in scalar divide
+  stat = m / np.sqrt(var / n)
+## NQ-B: 1999-2005 removed
+   returns 5261  lambda 0.94  -> GJR-N: SWITCH to GJR-N: beats EWMA94 on validation (Holm p 9.44e-05) and on test
+   ranking ['GJR-N', 'GARCH-N', 'GARCH-t', 'EWMA94', 'EWMA-opt']
+## NQ-C: Nasdaq official 1999-2012 (3521 dates, 3 differ > 5 bp), data/raw/nasdaq\NDX_HistoryData_1999-2012_20261208T020410Z.json
+   returns 7021  lambda 0.95  -> GJR-N: SWITCH to GJR-N: beats EWMA94 on validation (Holm p 2.3e-06) and on test
+   ranking ['GJR-N', 'GARCH-N', 'GARCH-t', 'EWMA94', 'EWMA-opt']
+logged T00269 -> T00286

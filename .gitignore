@@ -12,3 +12,6 @@ __pycache__/
 # Experiments dropped by the owner (2026-12-05): kept locally, not published; their trials stay in research/trials.csv
 research/archive/
 *.exe
+
+# Live paper-trading outputs (contain post-cutoff data; local only)
+research/live/

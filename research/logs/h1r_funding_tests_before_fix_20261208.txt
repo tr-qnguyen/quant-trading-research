@@ -1,0 +1,24 @@
+E         comparison failed
+tests\test_daily_funding.py:26: AssertionError
+E         comparison failed
+tests\test_daily_funding.py:31: AssertionError
+E       KeyError: 'exec_delay'
+tests\test_daily_funding.py:40: KeyError
+E         comparison failed
+tests\test_daily_funding.py:46: AssertionError
+E         comparison failed
+tests\test_daily_funding.py:58: AssertionError
+tests\test_daily_funding.py:65: AssertionError
+E       AttributeError: 'DataFrame' object has no attribute 'funding_events'
+.venv\Lib\site-packages\pandas\core\generic.py:6434: AttributeError
+E         comparison failed
+tests\test_daily_funding.py:76: AssertionError
+FAILED tests/test_daily_funding.py::test_funding_at_the_rebalance_timestamp_is_paid_by_the_old_position
+FAILED tests/test_daily_funding.py::test_funding_a_few_ms_after_midnight_is_still_before_execution
+FAILED tests/test_daily_funding.py::test_funding_after_the_rebalance_is_paid_by_the_new_position
+FAILED tests/test_daily_funding.py::test_short_position_receives_and_the_switch_long_to_short_uses_the_right_side
+FAILED tests/test_daily_funding.py::test_position_increase_and_decrease - ass...
+FAILED tests/test_daily_funding.py::test_no_position_before_the_start_day_pays_no_funding
+FAILED tests/test_daily_funding.py::test_missing_funding_is_visible_and_not_filled
+FAILED tests/test_daily_funding.py::test_multiple_events_in_one_day_are_each_charged_at_their_own_position
+8 failed, 3 passed in 1.12s

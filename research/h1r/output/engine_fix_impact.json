@@ -1,0 +1,7 @@
+{
+ "engine trials": 93,
+ "engine trades": 31622,
+ "engine trades affected": 1950,
+ "engine max |mean \u0394R| per trial": 0.0048995660280302935,
+ "engine max |\u0394R| one trade": 0.38056178708819227
+}

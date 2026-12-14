@@ -1,0 +1,76 @@
+..........FFF                                                            [100%]
+================================== FAILURES ===================================
+______ test_previous_week_missing_session_is_not_hidden_by_a_holiday_bar ______
+
+    def test_previous_week_missing_session_is_not_hidden_by_a_holiday_bar():
+        # a bar on the holiday (no NYSE session) must not stand in for the missing Friday session
+        d1 = _futures_daily(["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26"])
+        now = pd.Timestamp("2026-11-30 08:00", tz="America/New_York").tz_convert("UTC")
+        lv, _ = presession.levels(d1, _m15("2026-11-27", 300), now, 1.0, "NQ")
+>       assert _status(lv, "PWH") == "INSUFFICIENT DATA" and np.isnan(_level(lv, "PWH"))
+E       AssertionError: assert ('VALID' == 'INSUFFICIENT DATA'
+E         
+E         - INSUFFICIENT DATA
+E         + VALID)
+
+tests\test_presession.py:137: AssertionError
+_______________________ test_levels_on_us_dst_start_day _______________________
+
+    def test_levels_on_us_dst_start_day():
+        # 2027-03-14: 02:00 New York does not exist; the London session (02:00-05:00 New York) starts at 03:00 EDT
+>       windows = presession._session_windows("london", (2, 5), pd.Timestamp("2027-03-14 12:00", tz="UTC"))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_presession.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+lab\live\presession.py:366: in _session_windows
+    start = (d + pd.Timedelta(hours=start_h)).tz_localize(NY)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pandas/_libs/tslibs/timestamps.pyx:3678: in pandas._libs.tslibs.timestamps.Timestamp.tz_localize
+    ???
+pandas/_libs/tslibs/tzconversion.pyx:248: in pandas._libs.tslibs.tzconversion.tz_localize_to_utc_single
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+>   ???
+E   ValueError: 2027-03-14 02:00:00 is a nonexistent time due to daylight savings time. Try using the 'nonexistent' argument.
+
+pandas/_libs/tslibs/tzconversion.pyx:530: ValueError
+_________________ test_previous_week_futures_across_dst_start _________________
+
+    def test_previous_week_futures_across_dst_start():
+        # week of 2027-03-08 (EST) read on Monday 2027-03-15 (EDT), Monday session open since Sunday 18:00 EDT
+        d1 = _futures_daily([f"2027-03-{d:02d}" for d in range(8, 13)])
+        now = pd.Timestamp("2027-03-15 08:00", tz="America/New_York").tz_convert("UTC")
+>       lv, _ = presession.levels(presession.closed_daily(d1, now, "ES"), _m15("2027-03-11", 400), now, 1.0, "ES")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_presession.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+lab\live\presession.py:433: in levels
+    for start, end in _session_windows(name, hours, data_time):
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lab\live\presession.py:366: in _session_windows
+    start = (d + pd.Timedelta(hours=start_h)).tz_localize(NY)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pandas/_libs/tslibs/timestamps.pyx:3678: in pandas._libs.tslibs.timestamps.Timestamp.tz_localize
+    ???
+pandas/_libs/tslibs/tzconversion.pyx:248: in pandas._libs.tslibs.tzconversion.tz_localize_to_utc_single
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+>   ???
+E   ValueError: 2027-03-14 02:00:00 is a nonexistent time due to daylight savings time. Try using the 'nonexistent' argument.
+
+pandas/_libs/tslibs/tzconversion.pyx:530: ValueError
+============================== warnings summary ===============================
+tests/test_presession.py::test_previous_week_on_monday_is_the_week_just_finished
+  C:\Users\THINKPAD\Documents\Quant trading\lab\signals\entry.py:17: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+    week = d1.index - pd.to_timedelta(d1.index.dayofweek, unit="D")           # ISO week start (Monday, UTC)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_presession.py::test_previous_week_missing_session_is_not_hidden_by_a_holiday_bar
+FAILED tests/test_presession.py::test_levels_on_us_dst_start_day - ValueError...
+FAILED tests/test_presession.py::test_previous_week_futures_across_dst_start
+3 failed, 10 passed, 1 warning in 0.76s

@@ -1,0 +1,369 @@
+{
+ "generated_utc": "2026-12-10T11:15:28.334554+00:00",
+ "assets": {
+  "BTC": {
+   "asset": "BTC",
+   "instrument": "BTCUSDT USD-M perpetual, Binance, last price, UTC day (processed archive data)",
+   "display_data": "BTCUSDT 1d last price via REST, closed bars only (research used the pre-cutoff archive)",
+   "evidence_label": "PARTIAL",
+   "data_freshness": {
+    "last_closed_bar_utc_day": "2026-12-09",
+    "age_hours_since_close": 11.3,
+    "stale": false
+   },
+   "momentum": {
+    "130": {
+     "roc_pct": -19.729329870063726,
+     "z": -0.39028436157335294,
+     "pct_rank": 0.33972602739726027
+    },
+    "65": {
+     "roc_pct": -41.19756594942443,
+     "z": -1.3335819447793331,
+     "pct_rank": 0.0136986301369863
+    },
+    "14": {
+     "roc_pct": -16.59129007329162,
+     "z": -0.981765079864713,
+     "pct_rank": 0.0958904109589041
+    },
+    "2": {
+     "roc_pct": 6.349470930171256,
+     "z": 0.881411776608597,
+     "pct_rank": 0.9835616438356164
+    }
+   },
+   "directional_bias": "NONE: no momentum cell passed its rule (phase 3 trial T00336); values are descriptive",
+   "momentum_state": "DOWN_TREND",
+   "volatility": {
+    "model": "EWMA94",
+    "model_reason": "HAR-RV has the lowest QLIKE but is not significantly better than EWMA94",
+    "sigma_1d_pct": 4.938640928644352,
+    "sigma_2d_pct": 6.984292980979701,
+    "sigma_annual_pct": 94.35260246044949,
+    "historical_rv21_pct": 4.982616841776275,
+    "percentile_vs_730d": 99.31506849315068,
+    "regime": "HIGH",
+    "forecast_uncertainty": {
+     "abs_z_q10_q90_oos": [
+      0.07877250470973594,
+      1.743599997873689
+     ],
+     "meaning": "80 % of realised |daily return| / sigma fell in this range in the out-of-sample window"
+    },
+    "status": "PARTIAL: beats RW30 (Holm) on reused data; Normal tails under-stated"
+   },
+   "probability_band": {
+    "method": "FHS-EWMA simulation (20 000 paths)",
+    "bands": {
+     "1d": {
+      "80%": {
+       "log_return": [
+        -0.058277701262627775,
+        0.057338365802495045
+       ],
+       "price": [
+        47550.33659844019,
+        53378.33408352482
+       ]
+      },
+      "90%": {
+       "log_return": [
+        -0.08708025183531296,
+        0.08615994792621906
+       ],
+       "price": [
+        46200.301185134966,
+        54939.1669137159
+       ]
+      },
+      "98%": {
+       "log_return": [
+        -0.1453075087447061,
+        0.14501300799010733
+       ],
+       "price": [
+        43587.00521119685,
+        58269.54525661376
+       ]
+      },
+      "touch_close_basis": {
+       "2%": {
+        "down": 0.2926,
+        "up": 0.3034
+       },
+       "3%": {
+        "down": 0.2256,
+        "up": 0.221
+       },
+       "5%": {
+        "down": 0.12405,
+        "up": 0.12995
+       },
+       "10%": {
+        "down": 0.02655,
+        "up": 0.03825
+       }
+      }
+     },
+     "2d": {
+      "80%": {
+       "log_return": [
+        -0.08851212336553446,
+        0.08737074618827932
+       ],
+       "price": [
+        46134.195627807516,
+        55005.72744909269
+       ]
+      },
+      "90%": {
+       "log_return": [
+        -0.12255333454051391,
+        0.12014806883880672
+       ],
+       "price": [
+        44590.16123240847,
+        56838.54120138753
+       ]
+      },
+      "98%": {
+       "log_return": [
+        -0.21047827068662275,
+        0.19556753290078707
+       ],
+       "price": [
+        40836.99041025953,
+        61291.06672886115
+       ]
+      },
+      "touch_close_basis": {
+       "2%": {
+        "down": 0.4425,
+        "up": 0.44495
+       },
+       "3%": {
+        "down": 0.36815,
+        "up": 0.3662
+       },
+       "5%": {
+        "down": 0.24245,
+        "up": 0.2527
+       },
+       "10%": {
+        "down": 0.0777,
+        "up": 0.0945
+       }
+      }
+     },
+     "5d": {
+      "80%": {
+       "log_return": [
+        -0.14154641638519264,
+        0.1438774187044599
+       ],
+       "price": [
+        43751.24863720502,
+        58203.41254224859
+       ]
+      },
+      "90%": {
+       "log_return": [
+        -0.1948954631775799,
+        0.19021795864696134
+       ],
+       "price": [
+        41478.32932384215,
+        60964.06106668666
+       ]
+      },
+      "98%": {
+       "log_return": [
+        -0.31554481206351553,
+        0.30559326582228885
+       ],
+       "price": [
+        36764.09747991727,
+        68419.63431888519
+       ]
+      },
+      "touch_close_basis": {
+       "2%": {
+        "down": 0.626,
+        "up": 0.62655
+       },
+       "3%": {
+        "down": 0.5648,
+        "up": 0.5646
+       },
+       "5%": {
+        "down": 0.44355,
+        "up": 0.45415
+       },
+       "10%": {
+        "down": 0.2208,
+        "up": 0.25605
+       }
+      }
+     }
+    },
+    "warning": "probability bands for the close, not price targets; intraday extremes go further"
+   },
+   "validation_status": {
+    "momentum": "NOT VALIDATED, underpowered",
+    "volatility": "PARTIAL",
+    "momentum_x_volatility": "NOT VALIDATED",
+    "montecarlo_paths": "PARTIAL (FHS-EWMA calibrated at 1-2 days)",
+    "montecarlo_trades": "STRATEGY_NOT_VALIDATED"
+   },
+   "trade_signal": "NONE (no validated model)"
+  },
+  "QQQ": {
+   "asset": "QQQ",
+   "instrument": "QQQUSDT USD-M perpetual, Binance (TRADIFI_PERPETUAL, 24/7), last price, UTC day, listed 2026-04-06; NOT the QQQ ETF and NOT NQ futures",
+   "display_data": "QQQUSDT 1d last price via REST, closed bars only (research used the pre-cutoff archive)",
+   "evidence_label": "EXPLORATORY",
+   "data_freshness": {
+    "last_closed_bar_utc_day": "2026-12-09",
+    "age_hours_since_close": 11.3,
+    "stale": false
+   },
+   "momentum": {
+    "130": {
+     "roc_pct": -4.153965082189524,
+     "z": -0.20727760373233803,
+     "pct_rank": null
+    },
+    "65": {
+     "roc_pct": -13.148121224937551,
+     "z": -0.9739546795254279,
+     "pct_rank": 0.021857923497267784
+    },
+    "14": {
+     "roc_pct": 3.4133828528264583,
+     "z": 0.4996812907013536,
+     "pct_rank": 0.7051282051282052
+    },
+    "2": {
+     "roc_pct": 2.1768538242657605,
+     "z": 0.8482238438715334,
+     "pct_rank": 0.9142857142857143
+    }
+   },
+   "directional_bias": "NONE: no momentum cell passed its rule (phase 3 trial T00338); values are descriptive",
+   "momentum_state": "REBOUND_DOWN",
+   "volatility": {
+    "model": "RW30",
+    "model_reason": "no model beats RW30 at h=1 and h=2 after Holm",
+    "sigma_1d_pct": 1.8111427603029635,
+    "sigma_2d_pct": 2.561342655014295,
+    "sigma_annual_pct": 34.60183385085552,
+    "historical_rv21_pct": 1.90490806109009,
+    "percentile_vs_730d": null,
+    "regime": null,
+    "forecast_uncertainty": {
+     "abs_z_q10_q90_oos": [
+      0.09116006342579118,
+      1.7390532409192292
+     ],
+     "meaning": "80 % of realised |daily return| / sigma fell in this range in the out-of-sample window"
+    },
+    "status": "EXPLORATORY: 214 scored days, EWMA not better than RW30"
+   },
+   "probability_band": {
+    "method": "Normal (FHS BLOCKED: < 250 standardized residuals); tails likely under-stated",
+    "bands": {
+     "1d": {
+      "80%": {
+       "log_return": [
+        -0.02321072839891033,
+        0.02321072839891033
+       ],
+       "price": [
+        642.0531828660377,
+        672.5608538725955
+       ]
+      },
+      "90%": {
+       "log_return": [
+        -0.029790647382112293,
+        0.029790647382112293
+       ],
+       "price": [
+        637.8423934587332,
+        677.0008411614579
+       ]
+      },
+      "98%": {
+       "log_return": [
+        -0.042133481100152595,
+        0.042133481100152595
+       ],
+       "price": [
+        630.0179977993052,
+        685.4087318273056
+       ]
+      }
+     },
+     "2d": {
+      "80%": {
+       "log_return": [
+        -0.03282492689429734,
+        0.03282492689429734
+       ],
+       "price": [
+        635.9099346450067,
+        679.0581706213807
+       ]
+      },
+      "90%": {
+       "log_return": [
+        -0.04213033755965775,
+        0.04213033755965775
+       ],
+       "price": [
+        630.0199782895066,
+        685.4065772205881
+       ]
+      },
+      "98%": {
+       "log_return": [
+        -0.05958574040182628,
+        0.05958574040182628
+       ],
+       "price": [
+        619.1181504740426,
+        697.4756539916764
+       ]
+      }
+     }
+    },
+    "warning": "probability bands for the close, not price targets; intraday extremes go further"
+   },
+   "validation_status": {
+    "momentum": "NOT VALIDATED (EXPLORATORY sample)",
+    "volatility": "EXPLORATORY",
+    "momentum_x_volatility": "BLOCKED (< 250 sigma history)",
+    "montecarlo_paths": "BLOCKED (< 250 residuals)",
+    "montecarlo_trades": "STRATEGY_NOT_VALIDATED"
+   },
+   "trade_signal": "NONE (no validated model)"
+  },
+  "XAU": {
+   "asset": "XAU",
+   "instrument": "Dukascopy XAUUSD spot (research history only, no live feed here)",
+   "status": "BLOCKED",
+   "gate": {
+    "G1": true,
+    "G2": true,
+    "G3": true,
+    "G4": true,
+    "G5": false,
+    "G6": false,
+    "G7": true
+   },
+   "results_available": false,
+   "trade_signal": "NONE"
+  }
+ }
+}

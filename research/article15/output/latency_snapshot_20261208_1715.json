@@ -1,0 +1,363 @@
+{
+ "yahoo_cme": {
+  "polls": 4430,
+  "first_poll_utc": "2026-12-08 01:57:59.639110088+00:00",
+  "last_poll_utc": "2026-12-08 17:15:01.601538897+00:00",
+  "first_poll_vn": "2026-12-08 08:57:59.639110088+07:00",
+  "last_poll_vn": "2026-12-09 00:15:01.601538897+07:00",
+  "http_status": {
+   "200": 4430
+  },
+  "errors": 0,
+  "data_age_min": {
+   "%5EGSPC": {
+    "n": 779,
+    "median": 622.3774055838585,
+    "p90": 933.5758801817894,
+    "max": 1011.3761738499005
+   },
+   "%5ENDX": {
+    "n": 779,
+    "median": 585.0417379339536,
+    "p90": 896.2389374136925,
+    "max": 974.0394528667132
+   },
+   "MESH27.CME": {
+    "n": 657,
+    "median": 10.402774115403494,
+    "p90": 12.137119030952453,
+    "max": 17.735011601448058
+   },
+   "MESZ26.CME": {
+    "n": 779,
+    "median": 9.991038517157238,
+    "p90": 10.00949901342392,
+    "max": 10.192789848645528
+   },
+   "MNQH27.CME": {
+    "n": 657,
+    "median": 10.198759150505065,
+    "p90": 11.50454893509547,
+    "max": 14.848468148708344
+   },
+   "MNQZ26.CME": {
+    "n": 779,
+    "median": 9.987670282522837,
+    "p90": 9.996242334842682,
+    "max": 10.030210785071056
+   }
+  },
+  "revisions": {
+   "MNQZ26.CME": {
+    "candles seen twice+": 56,
+    "with >1 version": 10,
+    "returned to an earlier version": 9,
+    "max close diff": 0.75,
+    "max high/low diff": 0.0,
+    "stable (2 identical in a row)": 56
+   },
+   "MESZ26.CME": {
+    "candles seen twice+": 56,
+    "with >1 version": 6,
+    "returned to an earlier version": 6,
+    "max close diff": 0.25,
+    "max high/low diff": 0.0,
+    "stable (2 identical in a row)": 56
+   },
+   "%5ENDX": {
+    "candles seen twice+": 13,
+    "with >1 version": 0,
+    "returned to an earlier version": 0,
+    "max close diff": 0.0,
+    "max high/low diff": 0.0,
+    "stable (2 identical in a row)": 13
+   },
+   "%5EGSPC": {
+    "candles seen twice+": 14,
+    "with >1 version": 0,
+    "returned to an earlier version": 0,
+    "max close diff": 0.0,
+    "max high/low diff": 0.0,
+    "stable (2 identical in a row)": 14
+   },
+   "MNQH27.CME": {
+    "candles seen twice+": 46,
+    "with >1 version": 0,
+    "returned to an earlier version": 0,
+    "max close diff": 0.0,
+    "max high/low diff": 0.0,
+    "stable (2 identical in a row)": 46
+   },
+   "MESH27.CME": {
+    "candles seen twice+": 46,
+    "with >1 version": 0,
+    "returned to an earlier version": 0,
+    "max close diff": 0.0,
+    "max high/low diff": 0.0,
+    "stable (2 identical in a row)": 46
+   }
+  },
+  "delay_field_values": [
+   "None"
+  ],
+  "candles_not_observed": 0,
+  "stopped": [],
+  "delay_unit": "min",
+  "candle_delay": {
+   "%5EGSPC | US cash session": {
+    "candles": 11,
+    "lower median": 0.0,
+    "upper median": 0.02720768451690674,
+    "upper p90": null,
+    "upper p95": null,
+    "upper p99": null,
+    "upper max": 0.028560916582743328,
+    "interval width median": 0.02720768451690674,
+    "share upper > 15 min": 0.0,
+    "share lower > 60 min": 0.0,
+    "first close utc": "2026-12-08 14:45:00+00:00",
+    "last close utc": "2026-12-08 17:15:00+00:00"
+   },
+   "%5ENDX | US cash session": {
+    "candles": 11,
+    "lower median": 0.0,
+    "upper median": 0.02400456666946411,
+    "upper p90": null,
+    "upper p95": null,
+    "upper p99": null,
+    "upper max": 1.024053649107615,
+    "interval width median": 0.02400456666946411,
+    "share upper > 15 min": 0.0,
+    "share lower > 60 min": 0.0,
+    "first close utc": "2026-12-08 14:45:00+00:00",
+    "last close utc": "2026-12-08 17:15:00+00:00"
+   },
+   "MESH27.CME | US cash session": {
+    "candles": 10,
+    "lower median": 9.518438975016277,
+    "upper median": 10.518010707696279,
+    "upper p90": null,
+    "upper p95": null,
+    "upper p99": null,
+    "upper max": 11.019452965259552,
+    "interval width median": 0.9997070848941805,
+    "share upper > 15 min": 0.0,
+    "share lower > 60 min": 0.0,
+    "first close utc": "2026-12-08 14:45:00+00:00",
+    "last close utc": "2026-12-08 17:00:00+00:00"
+   },
+   "MESH27.CME | US pre-open": {
+    "candles": 23,
+    "lower median": 10.017798749605815,
+    "upper median": 11.017622049649557,
+    "upper p90": null,
+    "upper p95": null,
+    "upper p99": null,
+    "upper max": 15.018265501658123,
+    "interval width median": 1.0001711328824356,
+    "share upper > 15 min": 0.043478260869565216,
+    "share lower > 60 min": 0.0,
+    "first close utc": "2026-12-08 09:00:00+00:00",
+    "last close utc": "2026-12-08 14:30:00+00:00"
+   },
+   "MESH27.CME | other CME hours": {
+    "candles": 11,
+    "lower median": 10.020411483446757,
+    "upper median": 11.01924561659495,
+    "upper p90": null,
+    "upper p95": null,
+    "upper p99": null,
+    "upper max": 13.017464482784272,
+    "interval width median": 0.9991362333297715,
+    "share upper > 15 min": 0.0,
+    "share lower > 60 min": 0.0,
+    "first close utc": "2026-12-08 06:15:00+00:00",
+    "last close utc": "2026-12-08 08:45:00+00:00"
+   },
+   "MESZ26.CME | US cash session": {
+    "candles": 10,
+    "lower median": 9.009399875005087,
+    "upper median": 10.009037299950919,
+    "upper p90": null,
+    "upper p95": null,
+    "upper p99": null,
+    "upper max": 10.00941303173701,
+    "interval width median": 0.999483756224314,
+    "share upper > 15 min": 0.0,
+    "share lower > 60 min": 0.0,
+    "first close utc": "2026-12-08 14:45:00+00:00",
+    "last close utc": "2026-12-08 17:00:00+00:00"
+   },
+   "MESZ26.CME | US pre-open": {
+    "candles": 23,
+    "lower median": 9.009087832768758,
+    "upper median": 10.008787167072295,
+    "upper p90": null,
+    "upper p95": null,
+    "upper p99": null,
+    "upper max": 10.011713417371114,
+    "interval width median": 0.9996993343035374,
+    "share upper > 15 min": 0.0,
+    "share lower > 60 min": 0.0,
+    "first close utc": "2026-12-08 09:00:00+00:00",
+    "last close utc": "2026-12-08 14:30:00+00:00"
+   },
+   "MESZ26.CME | other CME hours": {
+    "candles": 19,
+    "lower median": 9.00973629951477,
+    "upper median": 10.00974416732788,
+    "upper p90": null,
+    "upper p95": null,
+    "upper p99": null,
+    "upper max": 10.043148517608643,
+    "interval width median": 1.000259999434153,
+    "share upper > 15 min": 0.0,
+    "share lower > 60 min": 0.0,
+    "first close utc": "2026-12-08 02:00:00+00:00",
+    "last close utc": "2026-12-08 08:45:00+00:00"
+   },
+   "MNQH27.CME | US cash session": {
+    "candles": 10,
+    "lower median": 9.513780442873637,
+    "upper median": 10.513423458735147,
+    "upper p90": null,
+    "upper p95": null,
+    "upper p99": null,
+    "upper max": 11.014690383275349,
+    "interval width median": 0.9997925321261096,
+    "share upper > 15 min": 0.0,
+    "share lower > 60 min": 0.0,
+    "first close utc": "2026-12-08 14:45:00+00:00",
+    "last close utc": "2026-12-08 17:00:00+00:00"
+   },
+   "MNQH27.CME | US pre-open": {
+    "candles": 23,
+    "lower median": 10.013357933362325,
+    "upper median": 11.013293266296387,
+    "upper p90": null,
+    "upper p95": null,
+    "upper p99": null,
+    "upper max": 13.012847431500752,
+    "interval width median": 0.99981218179067,
+    "share upper > 15 min": 0.0,
+    "share lower > 60 min": 0.0,
+    "first close utc": "2026-12-08 09:00:00+00:00",
+    "last close utc": "2026-12-08 14:30:00+00:00"
+   },
+   "MNQH27.CME | other CME hours": {
+    "candles": 11,
+    "lower median": 10.013991351922353,
+    "upper median": 11.013668517271677,
+    "upper p90": null,
+    "upper p95": null,
+    "upper p99": null,
+    "upper max": 12.057089082400005,
+    "interval width median": 0.9995112697283428,
+    "share upper > 15 min": 0.0,
+    "share lower > 60 min": 0.0,
+    "first close utc": "2026-12-08 06:15:00+00:00",
+    "last close utc": "2026-12-08 08:45:00+00:00"
+   },
+   "MNQZ26.CME | US cash session": {
+    "candles": 10,
+    "lower median": 9.004979183276493,
+    "upper median": 10.00447715918223,
+    "upper p90": null,
+    "upper p95": null,
+    "upper p99": null,
+    "upper max": 10.005139382680257,
+    "interval width median": 0.9996263106664021,
+    "share upper > 15 min": 0.0,
+    "share lower > 60 min": 0.0,
+    "first close utc": "2026-12-08 14:45:00+00:00",
+    "last close utc": "2026-12-08 17:00:00+00:00"
+   },
+   "MNQZ26.CME | US pre-open": {
+    "candles": 23,
+    "lower median": 9.00473313331604,
+    "upper median": 10.004550949732463,
+    "upper p90": null,
+    "upper p95": null,
+    "upper p99": null,
+    "upper max": 10.0056746840477,
+    "interval width median": 0.9998566190401714,
+    "share upper > 15 min": 0.0,
+    "share lower > 60 min": 0.0,
+    "first close utc": "2026-12-08 09:00:00+00:00",
+    "last close utc": "2026-12-08 14:30:00+00:00"
+   },
+   "MNQZ26.CME | other CME hours": {
+    "candles": 19,
+    "lower median": 9.00496335029602,
+    "upper median": 10.005612834294636,
+    "upper p90": null,
+    "upper p95": null,
+    "upper p99": null,
+    "upper max": 10.017478132247925,
+    "interval width median": 1.0005750854810085,
+    "share upper > 15 min": 0.0,
+    "share lower > 60 min": 0.0,
+    "first close utc": "2026-12-08 02:00:00+00:00",
+    "last close utc": "2026-12-08 08:45:00+00:00"
+   }
+  },
+  "files": [
+   "candles_20261208_0157.jsonl",
+   "candles_20261208_0619.jsonl"
+  ]
+ },
+ "binance": {
+  "polls": 521,
+  "first_poll_utc": "2026-12-08 08:44:57.565721989+00:00",
+  "last_poll_utc": "2026-12-08 17:15:27.054079056+00:00",
+  "first_poll_vn": "2026-12-08 15:44:57.565721989+07:00",
+  "last_poll_vn": "2026-12-09 00:15:27.054079056+07:00",
+  "http_status": {
+   "200": 521
+  },
+  "errors": 0,
+  "data_age_min": {},
+  "revisions": {
+   "BINANCE:BTCUSDT": {
+    "candles seen twice+": 39,
+    "with >1 version": 0,
+    "returned to an earlier version": 0,
+    "max close diff": 0.0,
+    "max high/low diff": 0.0,
+    "stable (2 identical in a row)": 39
+   }
+  },
+  "delay_field_values": [],
+  "candles_not_observed": 0,
+  "stopped": [],
+  "clock": {
+   "checks": 36,
+   "failed": 0,
+   "offset median s": 3.3121074438095093,
+   "rtt median s": 0.16714990139007568,
+   "rtt max s": 1.000844955444336
+  },
+  "delay_unit": "s",
+  "candle_delay": {
+   "BINANCE:BTCUSDT | Binance weekday": {
+    "candles": 35,
+    "lower median": 2.1735329627990723,
+    "upper median": 3.1725001335144043,
+    "upper p90": null,
+    "upper p95": null,
+    "upper p99": null,
+    "upper max": 8.174458742141724,
+    "interval width median": 1.0028598308563232,
+    "share upper > 15 min": 0.0,
+    "share lower > 60 min": 0.0,
+    "first close utc": "2026-12-08 08:45:00+00:00",
+    "last close utc": "2026-12-08 17:15:00+00:00",
+    "clock uncertainty median s": 0.0831519365310669
+   }
+  },
+  "files": [
+   "binance_candles_20261208_0834.jsonl",
+   "binance_candles_20261208_0856.jsonl"
+  ]
+ }
+}

@@ -1,0 +1,48 @@
+== A. The 31-87 years claim (sample_size.py: n_needed(sr) with sd 1 = ((z_a+z_b)/SR)^2) ==
+z_0.975 = 1.9600, z_0.80 = 0.8416; Holm first step m=36: z = 3.1970
+annual SR 0.3: 87.2 years (m=1), 181.2 years (m=36)
+annual SR 0.5: 31.4 years (m=1), 65.2 years (m=36)
+annual SR 1.0: 7.8 years (m=1), 16.3 years (m=36)
+Meaning: years of i.i.d. returns for a t-test of the MEAN return (Sharpe) of one rule, two-sided 5 %, power 80 %. It is not the sample size for a directional / IC test, and it assumes i.i.d. returns (fat tails and volatility clustering make it larger, not smaller).
+
+== B. Directional IC test: n = ((z_a+z_b)/atanh(IC))^2 + 3 independent obs; overlapping h-day outcomes: N_eff = N / h ==
+IC 0.02: n = 19620 (m=1), 40767 (m=36)
+IC 0.05: n = 3137 (m=1), 6516 (m=36)
+IC 0.1: n = 783 (m=1), 1623 (m=36)
+NQ_FUT (fixed loader): 2000-09-18 -> 2025-12-02, valid returns N = 6117 (243/y), validation (last 40 %) N = 2464
+  h= 1 full      : N_eff =    6117; min detectable IC (80 %) = 0.036 (m=1), 0.052 (m=36)
+  h= 1 validation: N_eff =    2464; min detectable IC (80 %) = 0.056 (m=1), 0.081 (m=36)
+  h= 1 years needed for IC 0.02/0.05/0.10 (m=1): 80.8, 12.9, 3.2; m=36: 168.0, 26.8, 6.7
+  h= 5 full      : N_eff =    1223; min detectable IC (80 %) = 0.080 (m=1), 0.115 (m=36)
+  h= 5 validation: N_eff =     493; min detectable IC (80 %) = 0.126 (m=1), 0.180 (m=36)
+  h= 5 years needed for IC 0.02/0.05/0.10 (m=1): 404.2, 64.6, 16.1; m=36: 839.9, 134.2, 33.4
+  h=20 full      : N_eff =     306; min detectable IC (80 %) = 0.160 (m=1), 0.228 (m=36)
+  h=20 validation: N_eff =     123; min detectable IC (80 %) = 0.250 (m=1), 0.353 (m=36)
+  h=20 years needed for IC 0.02/0.05/0.10 (m=1): 1616.9, 258.5, 64.5; m=36: 3359.6, 537.0, 133.8
+ES_FUT (fixed loader): 2000-09-18 -> 2025-12-02, valid returns N = 6124 (243/y), validation (last 40 %) N = 2464
+  h= 1 full      : N_eff =    6124; min detectable IC (80 %) = 0.036 (m=1), 0.052 (m=36)
+  h= 1 validation: N_eff =    2464; min detectable IC (80 %) = 0.056 (m=1), 0.081 (m=36)
+  h= 1 years needed for IC 0.02/0.05/0.10 (m=1): 80.8, 12.9, 3.2; m=36: 167.8, 26.8, 6.7
+  h= 5 full      : N_eff =    1225; min detectable IC (80 %) = 0.080 (m=1), 0.115 (m=36)
+  h= 5 validation: N_eff =     493; min detectable IC (80 %) = 0.126 (m=1), 0.180 (m=36)
+  h= 5 years needed for IC 0.02/0.05/0.10 (m=1): 403.8, 64.6, 16.1; m=36: 838.9, 134.1, 33.4
+  h=20 full      : N_eff =     306; min detectable IC (80 %) = 0.160 (m=1), 0.228 (m=36)
+  h=20 validation: N_eff =     123; min detectable IC (80 %) = 0.250 (m=1), 0.353 (m=36)
+  h=20 years needed for IC 0.02/0.05/0.10 (m=1): 1615.0, 258.2, 64.4; m=36: 3355.7, 536.4, 133.6
+
+== C. ACF of squared returns: what lag 20 measures ==
+NQ_FUT: ACF r^2 lag 1 0.219, 5 0.212, 20 0.140, 60 0.074, 120 0.070, 250 0.021, lag 1260 (~5 y) -0.023
+  half-life: first lag with ACF <= ACF(1)/2 = 30 obs; geometric fit rho_k = rho_1 phi^(k-1) through lags 1 and 20: phi = 0.9765, half-life = 29.1 obs
+ES_FUT: ACF r^2 lag 1 0.268, 5 0.277, 20 0.153, 60 0.020, 120 0.023, 250 -0.003, lag 1260 (~5 y) -0.023
+  half-life: first lag with ACF <= ACF(1)/2 = 14 obs; geometric fit rho_k = rho_1 phi^(k-1) through lags 1 and 20: phi = 0.9709, half-life = 23.5 obs
+BTC: ACF r^2 lag 1 0.120, 5 0.090, 20 0.032, 60 0.024, 120 0.017, 250 0.032, lag 1260 (~5 y) -0.039
+  half-life: first lag with ACF <= ACF(1)/2 = 2 obs; geometric fit rho_k = rho_1 phi^(k-1) through lags 1 and 20: phi = 0.9331, half-life = 10.0 obs
+Reading: lag 20 = about one trading month. A positive ACF of r^2 there is volatility clustering on a 1-2 month scale. It says nothing about a ~5-year bear-market cycle.
+
+== D. Bear-market count (separate empirical count, sample_size.bear_markets) ==
+Rule: on close prices (futures: continuous front month, roll jumps of ~0.5-1 % included), a bear starts at the last peak once the index is >= 20 % below it; it ends at the trough once the index has risen >= 20 % from that trough; then a new peak is tracked (Lunde-Timmermann style symmetric 20 % filters). An episode still open at the end is counted.
+NQ_FUT: 12 bear episodes in 25.2 y (2.1 y per episode); distinct start years 10: [2000, 2001, 2002, 2007, 2008, 2018, 2020, 2021, 2022, 2025]
+ES_FUT: 9 bear episodes in 25.2 y (2.8 y per episode); distinct start years 9: [2000, 2002, 2007, 2008, 2009, 2011, 2018, 2020, 2022]
+NQ_CASH: 13 bear episodes in 26.9 y (2.1 y per episode); distinct start years 10: [2000, 2001, 2002, 2007, 2008, 2018, 2020, 2021, 2022, 2025]
+ES_CASH: 6 bear episodes in 26.9 y (4.5 y per episode); distinct start years 6: [2000, 2002, 2007, 2009, 2020, 2022]
+Episodes cluster (2000-2002, 2008-2009); counting them is not an ACF property and gives a small, non-independent sample of regimes.

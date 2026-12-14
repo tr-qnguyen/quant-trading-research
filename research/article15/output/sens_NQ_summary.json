@@ -1,0 +1,86 @@
+{
+ "A": {
+  "note": "Yahoo ^NDX",
+  "returns": 7021,
+  "first": "1999-01-05",
+  "last": "2026-12-02",
+  "train": [
+   "1999-02-01",
+   "2009-12-31"
+  ],
+  "validation": [
+   "2010-01-01",
+   "2025-12-02"
+  ],
+  "test (opened holdout)": [
+   "2025-12-03",
+   "2026-12-02"
+  ],
+  "lambda_opt": 0.95,
+  "choice": "GJR-N",
+  "reason": "SWITCH to GJR-N: beats EWMA94 on validation (Holm p 2.37e-06) and on test",
+  "ranking": [
+   "GJR-N",
+   "GARCH-t",
+   "GARCH-N",
+   "EWMA94",
+   "EWMA-opt"
+  ]
+ },
+ "B": {
+  "note": "1999-2005 removed",
+  "returns": 5261,
+  "first": "2006-01-04",
+  "last": "2026-12-02",
+  "train": [
+   "2006-01-01",
+   "2009-12-31"
+  ],
+  "validation": [
+   "2010-01-01",
+   "2025-12-02"
+  ],
+  "test (opened holdout)": [
+   "2025-12-03",
+   "2026-12-02"
+  ],
+  "lambda_opt": 0.94,
+  "choice": "GJR-N",
+  "reason": "SWITCH to GJR-N: beats EWMA94 on validation (Holm p 0.000109) and on test",
+  "ranking": [
+   "GJR-N",
+   "GARCH-N",
+   "GARCH-t",
+   "EWMA94",
+   "EWMA-opt"
+  ]
+ },
+ "C": {
+  "note": "Nasdaq official 1999-2012 (3521 dates, 3 differ > 5 bp), data/raw/nasdaq\\NDX_HistoryData_1999-2012_20261208T020410Z.json",
+  "returns": 7021,
+  "first": "1999-01-05",
+  "last": "2026-12-02",
+  "train": [
+   "1999-02-01",
+   "2009-12-31"
+  ],
+  "validation": [
+   "2010-01-01",
+   "2025-12-02"
+  ],
+  "test (opened holdout)": [
+   "2025-12-03",
+   "2026-12-02"
+  ],
+  "lambda_opt": 0.95,
+  "choice": "GJR-N",
+  "reason": "SWITCH to GJR-N: beats EWMA94 on validation (Holm p 2.37e-06) and on test",
+  "ranking": [
+   "GJR-N",
+   "GARCH-t",
+   "GARCH-N",
+   "EWMA94",
+   "EWMA-opt"
+  ]
+ }
+}

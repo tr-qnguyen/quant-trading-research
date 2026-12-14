@@ -1,0 +1,66 @@
+{
+ "BTC": {
+  "obs": 2161,
+  "eval days": 1067,
+  "choice": "EWMA94",
+  "reason": "KEEP EWMA94 (NO CLEAR WINNER vs EWMA94): best validation model HAR-RV, difference vs EWMA94 not significant (Holm p 1)",
+  "v2 choice": "EWMA94",
+  "dashboard": "unchanged",
+  "refits": {
+   "GJR-t": 59,
+   "EGARCH-N": 59
+  },
+  "boundary refits": {
+   "GJR-t": 51,
+   "EGARCH-N": 0
+  }
+ },
+ "NQ": {
+  "obs": 7021,
+  "eval days": 4004,
+  "choice": "EGARCH-N",
+  "reason": "SWITCH to EGARCH-N: beats EWMA94 on validation (Holm p 2.24e-08) and on test",
+  "v2 choice": "GJR-N",
+  "dashboard": "PENDING OWNER APPROVAL (selection-bias rule G.v3)",
+  "refits": {
+   "GJR-t": 300,
+   "EGARCH-N": 300
+  },
+  "boundary refits": {
+   "GJR-t": 116,
+   "EGARCH-N": 0
+  }
+ },
+ "ES": {
+  "obs": 7021,
+  "eval days": 4004,
+  "choice": "EGARCH-N",
+  "reason": "SWITCH to EGARCH-N: beats EWMA94 on validation (Holm p 0.000189) and on test",
+  "v2 choice": "GJR-N",
+  "dashboard": "PENDING OWNER APPROVAL (selection-bias rule G.v3)",
+  "refits": {
+   "GJR-t": 300,
+   "EGARCH-N": 300
+  },
+  "boundary refits": {
+   "GJR-t": 300,
+   "EGARCH-N": 0
+  }
+ },
+ "GOLD": {
+  "obs": 5543,
+  "eval days": 3250,
+  "choice": "EWMA94",
+  "reason": "KEEP EWMA94 (NO CLEAR WINNER vs EWMA94): best validation model GARCH-N, difference vs EWMA94 not significant (Holm p 0.244)",
+  "v2 choice": "EWMA94",
+  "dashboard": "unchanged",
+  "refits": {
+   "GJR-t": 229,
+   "EGARCH-N": 229
+  },
+  "boundary refits": {
+   "GJR-t": 0,
+   "EGARCH-N": 16
+  }
+ }
+}

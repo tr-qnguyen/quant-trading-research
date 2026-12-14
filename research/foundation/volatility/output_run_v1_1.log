@@ -1,0 +1,21 @@
+BTC diagnostics done
+NQ_FUT diagnostics done
+ES_FUT diagnostics done
+NQ_CASH diagnostics done
+ES_CASH diagnostics done
+GOLD_FUT diagnostics done
+GOLD_ETF diagnostics done
+NQ_DEPLOYED diagnostics done
+ES_DEPLOYED diagnostics done
+GOLD_PERP diagnostics done
+BTC T00315
+NQ T00316
+ES T00317
+GOLD T00318
+BTC NOT VALIDATED (PARTIAL, failed C1, C2, S, T)
+NQ_FUT VALIDATED (reused validation segment; no clean OOS exists)
+ES_FUT VALIDATED (reused validation segment; no clean OOS exists)
+NQ_DEPLOYED VALIDATED (reused validation segment; no clean OOS exists)
+ES_DEPLOYED VALIDATED (reused validation segment; no clean OOS exists)
+GOLD_PERP BLOCKED (n < 500 by construction; all data after the holdout cutoff)
+vol exit 0

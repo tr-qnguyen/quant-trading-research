@@ -1,0 +1,50 @@
+{
+ "ES": {
+  "fits audited": 112,
+  "alpha = 0 (grid)": 108,
+  "max LL NM - grid": 1.985652236136957,
+  "max LL spread across starts": 4.177452593548878,
+  "max |sigma NM/grid - 1|": 0.03692065488456864,
+  "alpha = 0 fits: LR relaxed median / max": [
+   8.504056197029513,
+   15.645723070589156
+  ],
+  "alpha = 0 fits: relaxed alpha range": [
+   -0.045171930048454184,
+   -0.00133206666433291
+  ],
+  "max |sigma relaxed/grid - 1|": 0.11403748623638066
+ },
+ "NQ-A": {
+  "fits audited": 31,
+  "alpha = 0 (grid)": 8,
+  "max LL NM - grid": 6.32574138302698,
+  "max LL spread across starts": 0.0024672915178598487,
+  "max |sigma NM/grid - 1|": 0.16198919618867547,
+  "alpha = 0 fits: LR relaxed median / max": [
+   0.1701035406936171,
+   0.4835416026890016
+  ],
+  "alpha = 0 fits: relaxed alpha range": [
+   -0.012818727243439772,
+   -0.004062543225988516
+  ],
+  "max |sigma relaxed/grid - 1|": 0.16199734020744216
+ },
+ "NQ-B": {
+  "fits audited": 66,
+  "alpha = 0 (grid)": 61,
+  "max LL NM - grid": 0.2977849979306484,
+  "max LL spread across starts": 0.13567893575600465,
+  "max |sigma NM/grid - 1|": 0.027506761299040283,
+  "alpha = 0 fits: LR relaxed median / max": [
+   3.3035066228076175,
+   5.776986573531758
+  ],
+  "alpha = 0 fits: relaxed alpha range": [
+   -0.021879189819656458,
+   0.002875911855034121
+  ],
+  "max |sigma relaxed/grid - 1|": 0.04332605551459423
+ }
+}

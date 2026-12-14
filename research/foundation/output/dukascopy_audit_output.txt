@@ -1,0 +1,87 @@
+
+== USATECHIDXUSD BID: months ['2016-06', '2026-11', '2025-09', '2025-10', '2025-11']; raw records 3624, kept 2282, attrs {'symbol': 'USATECHIDXUSD', 'side': 'BID', 'provider_filled_hours_dropped': 1342, 'duplicate_bars_dropped': 0, 'files': 5}; first 2016-06-01 00:00:00+00:00 last 2026-11-30 23:00:00+00:00; invalid OHLC 0; zero-volume kept 2; longest run of equal consecutive closes 0 bars
+active bars by NY hour (rows) x weekday Mon=0 (cols):
+open_time  0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  18  19  20  21  22  23
+open_time                                                                                            
+0          18  18  22  22  22  22  22  22  22  22  22  22  22  21  21  21  21  18  17  17  17  17  17
+1          17  17  21  21  21  21  21  21  21  21  21  21  21  21  21  21  21  17  17  18  17  17  17
+2          17  17  22  22  22  22  22  22  22  22  22  22  22  22  22  22  22  17  17  17  17  17  17
+3          17  17  22  22  22  22  22  22  22  22  22  22  22  20  20  20  19  17  17  17  17  16  16
+4          16  16  21  20  20  20  20  20  21  21  21  21  21  21  19  19  19   0   0   0   0   0   0
+5           0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1   0   0   0
+6           0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0  18  17  18  18  18  18
+
+== USATECHIDXUSD ASK: months ['2025-09']; raw records 720, kept 502, attrs {'symbol': 'USATECHIDXUSD', 'side': 'ASK', 'provider_filled_hours_dropped': 218, 'duplicate_bars_dropped': 0, 'files': 1}; first 2025-09-01 00:00:00+00:00 last 2025-09-30 23:00:00+00:00; invalid OHLC 0; zero-volume kept 0; longest run of equal consecutive closes 0 bars
+active bars by NY hour (rows) x weekday Mon=0 (cols):
+open_time  0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  18  19  20  21  22  23
+open_time                                                                                            
+0           5   5   5   5   5   5   5   5   5   5   5   5   5   4   4   4   4   5   5   5   5   5   5
+1           5   5   5   5   5   5   5   5   5   5   5   5   5   5   5   5   5   5   5   4   4   4   4
+2           4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4
+3           4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4
+4           4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   0   0   0   0   0   0
+6           0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   4   4   5   5   5   5
+spread (ASK-BID close) by year x session, bp quantiles 5/50/95, n; negative spreads 0
+                 count    5%   50%   95%   max
+open_time cash                                
+2025      False  351.0  0.38  0.49  0.71  1.45
+          True   151.0  0.37  0.48  0.56  4.76
+median spread pt by NY hour: {0: 1.2, 1: 1.2, 2: 1.14, 3: 1.19, 4: 1.17, 5: 1.16, 6: 1.14, 7: 1.13, 8: 1.16, 9: 1.17, 10: 1.15, 11: 1.13, 12: 1.18, 13: 1.17, 14: 1.15, 15: 1.17, 16: 1.14, 18: 1.19, 19: 1.19, 20: 1.19, 21: 1.2, 22: 1.16, 23: 1.2}
+
+vs ^NDX 16:00 NY close (pre-cutoff): days 84; CFD BID - cash bp by year:
+            count  mean  50%  min  max
+close_time                            
+2016         22.0  -1.0 -1.3 -5.9  4.9
+2025         62.0  -0.5 -0.3 -7.1  7.0
+daily log-return corr by year: {2016: 0.9996, 2025: 0.9996} sd of return diff bp: 3.5
+
+vs NQ=F Yahoo 1h: overlap bars 1865
+  post-cutoff NYcash(09-15 open) n=  133 hourly ret corr=0.9918 sd(diff)=8.5bp
+  post-cutoff overnight          n=  290 hourly ret corr=0.9852 sd(diff)=6.3bp
+  pre-cutoff  NYcash(09-15 open) n=  434 hourly ret corr=0.9535 sd(diff)=10.7bp
+  pre-cutoff  overnight          n=  920 hourly ret corr=0.8314 sd(diff)=9.2bp
+  basis fut/CFD-1 median by month (post-cutoff): {'2026-11': 32.3}
+  basis fut/CFD-1 median by month (pre-cutoff): {'2025-09': 20.5, '2025-10': 69.4, '2025-11': 38.2}
+  basis median by days to front expiry: {Interval(-1, 3, closed='right'): 102.6, Interval(3, 10, closed='right'): 11.7, Interval(10, 30, closed='right'): 26.1, Interval(30, 60, closed='right'): 45.8, Interval(60, 100, closed='right'): 83.6}
+
+== USA500IDXUSD BID: months ['2016-06', '2026-11']; raw records 1440, kept 808, attrs {'symbol': 'USA500IDXUSD', 'side': 'BID', 'provider_filled_hours_dropped': 632, 'duplicate_bars_dropped': 0, 'files': 2}; first 2016-06-01 00:00:00+00:00 last 2026-11-30 23:00:00+00:00; invalid OHLC 0; zero-volume kept 2; longest run of equal consecutive closes 0 bars
+active bars by NY hour (rows) x weekday Mon=0 (cols):
+open_time  0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  18  19  20  21  22  23
+open_time                                                                                            
+0           5   5   9   9   9   9   9   9   9   9   9   9   9   9   9   9   9   5   4   4   4   4   4
+1           4   4   8   8   8   8   8   8   8   8   8   8   8   8   8   8   8   4   4   5   4   4   4
+2           4   4   9   9   9   9   9   9   9   9   9   9   9   9   9   9   9   4   4   4   4   4   4
+3           4   4   9   9   9   9   9   9   9   9   9   9   9   8   8   8   7   4   4   4   4   4   4
+4           4   4   8   8   8   8   8   8   8   8   8   8   8   8   7   7   7   0   0   0   0   0   0
+5           0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1   0   0   0
+6           0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   5   5   5   5   5   5
+
+== USA500IDXUSD ASK: months ['2026-11']; raw records 720, kept 478, attrs {'symbol': 'USA500IDXUSD', 'side': 'ASK', 'provider_filled_hours_dropped': 242, 'duplicate_bars_dropped': 0, 'files': 1}; first 2026-11-01 00:00:00+00:00 last 2026-11-30 23:00:00+00:00; invalid OHLC 0; zero-volume kept 1; longest run of equal consecutive closes 0 bars
+active bars by NY hour (rows) x weekday Mon=0 (cols):
+open_time  0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  18  19  20  21  22  23
+open_time                                                                                            
+0           5   5   5   5   5   5   5   5   5   5   5   5   5   5   5   5   5   5   4   4   4   4   4
+1           4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4
+2           4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4   4
+3           4   4   4   4   4   4   4   4   4   4   4   4   4   3   3   3   3   4   4   4   4   4   4
+4           4   4   4   4   4   4   4   4   4   4   4   4   4   4   3   3   3   0   0   0   0   0   0
+5           0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1   0   0   0
+6           0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   5   5   5   5   5   5
+spread (ASK-BID close) by year x session, bp quantiles 5/50/95, n; negative spreads 0
+                 count    5%   50%   95%   max
+open_time cash                                
+2026      False  336.0  0.66  0.69  0.73  1.98
+          True   142.0  0.66  0.69  0.74  1.33
+median spread pt by NY hour: {0: 0.52, 1: 0.51, 2: 0.51, 3: 0.52, 4: 0.51, 5: 0.52, 6: 0.51, 7: 0.51, 8: 0.51, 9: 0.52, 10: 0.51, 11: 0.52, 12: 0.51, 13: 0.51, 14: 0.51, 15: 0.51, 16: 0.51, 18: 0.51, 19: 0.51, 20: 0.51, 21: 0.52, 22: 0.51, 23: 0.52}
+
+vs ^SPX 16:00 NY close (pre-cutoff): days 22; CFD BID - cash bp by year:
+            count  mean  50%  min  max
+close_time                            
+2016         22.0  -0.7 -0.9 -4.0  2.9
+daily log-return corr by year: {2016: 0.9998} sd of return diff bp: 2.5
+
+vs ES=F Yahoo 1h: overlap bars 445
+  post-cutoff NYcash(09-15 open) n=  133 hourly ret corr=0.9857 sd(diff)=7.5bp
+  post-cutoff overnight          n=  290 hourly ret corr=0.9816 sd(diff)=3.9bp
+  basis fut/CFD-1 median by month (post-cutoff): {'2026-11': 28.2}
+  basis median by days to front expiry: {Interval(10, 30, closed='right'): 22.3, Interval(30, 60, closed='right'): 30.5}

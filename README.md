@@ -1,5 +1,9 @@
 # Quant trading research — BTC perpetual futures
 
+> **Current scope (2026-12-09):** BTC, NQ, ES and GOLD only. ETH/SOL and the ICT articles are legacy (`research/legacy/`, see
+> `research/INDEX.md`). Current state of the research foundation: `research/foundation/REPORT.md`. The findings table below is
+> historical; old backtests have not yet been re-audited.
+
 A research and backtesting framework for Binance USDⓈ-M perpetual futures (BTC first, ETH and SOL as out-of-sample
 checks), built to answer one question honestly: **does a strategy have a real edge after costs, or does it only
 look good in a backtest?**

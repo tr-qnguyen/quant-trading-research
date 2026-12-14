@@ -17,8 +17,10 @@ Execution model:
   Liquidation vs stop is not ambiguous: the liquidation price lies beyond the stop, so a continuous mark path
   meets the stop first. Liquidation is taken only when the bar's mark opens beyond it (gap) or the stop did not
   trigger (stop_trigger = last while the mark spikes).
-- Funding: at every real funding_time with entry_time <= funding_time < close of the exit bar,
-  cash -= side × rate × qty × mark price. Missing funding mark price -> open of the mark M15 bar containing it.
+- Funding: at every real funding_time with entry_time + exec_delay <= funding_time < close of the exit bar,
+  cash -= side × rate × qty × mark price. exec_delay (default 1 min): the entry order is sent only after the signal
+  bar has closed, so a funding stamped at the entry bar's open (00/08/16 UTC + a few ms) is settled before the fill.
+  An exit inside the exit bar (or at its gapped open) is treated as after that bar's funding (stated convention). Missing funding mark price -> open of the mark M15 bar containing it.
 - A bar with no mark data triggers stops and liquidation on last price; counted in `mark_missing_bars`.
 """
 import numpy as np
@@ -27,7 +29,7 @@ import pandas as pd
 from lab.signals.structure import atr
 
 BAR = pd.Timedelta("15min")
-ENGINE_VERSION = "0.2.0"  # 0.2.0: liquidation only on a mark gap or untriggered stop
+ENGINE_VERSION = "0.3.0"  # 0.2.0: liquidation only on a mark gap or untriggered stop; 0.3.0: tp = NaN -> tp from fill
 BASE_CFG = {
     "initial_equity": 1000.0,
     "risk_frac": 0.02,           # rulebook 8: 2% and 3%
@@ -43,6 +45,7 @@ BASE_CFG = {
     "slip_stop_atr": 0.1,
     "atr_n": 14,
     "stop_trigger": "mark",      # mark | last
+    "tp_rr": 2.0,                # used only when a setup has tp = NaN (article 13)
 }
 TRADE_COLUMNS = ["signal_time", "side", "entry_time", "entry_ref", "entry_fill", "stop", "tp", "qty", "risk_amount",
                  "margin", "leverage", "liq_price", "exit_time", "exit_reason", "exit_ref", "exit_fill", "fees",
@@ -97,6 +100,9 @@ def run_backtest(setups, last, mark, funding, cfg):
     a = atr(last, cfg["atr_n"]).to_numpy()
     f_time, f_rate, f_mark = _funding_rates(funding, mark)
     idx_ns = idx.as_unit("ns").asi8
+    delay = pd.Timedelta(cfg.get("exec_delay", "1min"))
+    if not pd.Timedelta(0) <= delay < BAR:
+        raise ValueError(f"exec_delay {delay} must be in [0, {BAR})")
 
     trades, skipped = [], []
     open_until, open_margin = [], []          # exit bar and margin of trades already taken
@@ -122,6 +128,10 @@ def run_backtest(setups, last, mark, funding, cfg):
         equity = cfg["initial_equity"] + sum(p for e, p in closed if e < k)
         entry_ref = o[k]
         fill = entry_ref * (1 + d * cfg["slip_entry"])
+        if np.isnan(tp):
+            # tp from the fill: net R:R = (reward - cost) / (risk + cost) = tp_rr, cost = estimated round trip
+            cost = (2 * cfg["fee_taker"] + cfg["slip_entry"] + cfg["slip_stop_frac"]) * fill
+            tp = fill + d * (cfg["tp_rr"] * (abs(fill - stop) + cost) + cost)
         if d * (fill - stop) <= 0 or d * (tp - fill) <= 0:
             skip("stop_or_tp_beyond_fill")
             continue
@@ -158,7 +168,7 @@ def run_backtest(setups, last, mark, funding, cfg):
             exit_ref = o[j] if d * (o[j] - tp) >= 0 else tp
             reason, exit_fill, fee_rate = "tp", exit_ref, cfg["fee_maker"]
 
-        held = (f_time >= idx_ns[k]) & (f_time < idx_ns[j] + BAR.value)
+        held = (f_time >= idx_ns[k] + delay.value) & (f_time < idx_ns[j] + BAR.value)
         funding_pnl = -d * float(np.sum(f_rate[held] * qty * f_mark[held]))
         fees = fee_in + fee_rate * qty * exit_fill
         gross = d * qty * (exit_ref - entry_ref)

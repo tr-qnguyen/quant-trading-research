@@ -11,4 +11,11 @@ holdout_start: 2025-12-03T00:00:00Z
   QQQ ETF, không xây hay trade chiến lược trên nó, nên không khóa.
 
 ## Nhật ký mở holdout
-(chưa mở)
+- **2026-12-07 — ĐÃ MỞ (lần duy nhất)**, theo quyết định chủ dự án ("nghe phản khoa học nhưng dùng holdout đi"), cho các
+  luật KHÔNG đạt ngoài mẫu. Giao thức khai báo trước: `research/holdout_opening.md`. Trial: T00167–T00178 (bài 13,
+  BTC/NQ/ES), T00179 (lần chạy bài 14 lỗi, không in kết quả), T00180–T00197 (bài 14, BTC). Báo cáo:
+  `research/article13/holdout_report.md`, `research/article14/holdout_report.md`.
+- Kết quả: **không luật nào đạt** (đều < 100 lệnh/sự kiện theo tiêu chí gốc; Holm p = 1.0 trừ hai test có 3–5 lệnh
+  nơi bootstrap suy biến cho p = 0, không có giá trị).
+- **Từ nay khoảng 2025-12-03 → 2026-12-02 không còn là holdout** cho ý tưởng dựa trên giá/volume của BTC, NQ, ES.
+  Ý tưởng mới cần holdout mới (ví dụ dữ liệu sau 2026-12-07, kể cả L2 tự ghi).

@@ -1,0 +1,189 @@
+holdout cutoff 2025-12-03 00:00:00+00:00
+
+BTC: BTCUSDT USD-M perpetual (Binance), processed archive data
+  BTCUSDT_last_1d: 2021-01-01 00:00:00+00:00 -> 2026-12-03 00:00:00+00:00, rows 2163 (pre-cutoff 1797, on/after cutoff 366)
+  BTCUSDT_last_1d: rows=2163, duplicates=0, unsorted=False, nan_rows=0, non_positive=0, high_below_open_close=0, low_above_open_close=0
+  BTCUSDT_last_1d missing on the 24/7 grid: 0 []
+  BTCUSDT_last_1h: 2021-01-01 00:00:00+00:00 -> 2026-12-03 23:00:00+00:00, rows 51912 (pre-cutoff 43128, on/after cutoff 8784)
+  BTCUSDT_last_1h: rows=51912, duplicates=0, unsorted=False, nan_rows=0, non_positive=0, high_below_open_close=0, low_above_open_close=0
+  BTCUSDT_last_1h missing on the 24/7 grid: 0 []
+  BTCUSDT_last_15m: 2021-01-01 00:00:00+00:00 -> 2026-12-03 23:45:00+00:00, rows 207648 (pre-cutoff 172512, on/after cutoff 35136)
+  BTCUSDT_last_15m: rows=207648, duplicates=0, unsorted=False, nan_rows=0, non_positive=0, high_below_open_close=0, low_above_open_close=0
+  BTCUSDT_last_15m missing on the 24/7 grid: 0 []
+  BTCUSDT_flow_5m: 2021-01-01 00:00:00+00:00 -> 2026-12-02 23:55:00+00:00, rows 622656 (pre-cutoff 517536, on/after cutoff 105120)
+  BTCUSDT_flow_5m: rows=622656, duplicates=0, unsorted=False, nan_rows=0, non_positive=0, high_below_open_close=0, low_above_open_close=0
+  BTCUSDT_flow_5m missing on the 24/7 grid: 0 []
+  BTCUSDT_mark_15m: 2021-01-01 00:00:00+00:00 -> 2026-12-03 23:45:00+00:00, rows 207647 (pre-cutoff 172511, on/after cutoff 35136)
+  BTCUSDT_mark_15m: rows=207647, duplicates=0, unsorted=False, nan_rows=0, non_positive=0, high_below_open_close=0, low_above_open_close=0
+  BTCUSDT_mark_15m missing on the 24/7 grid: 1 ['2023-11-10 03:45:00+00:00']
+  BTCUSDT_mark_1d: 2021-01-01 00:00:00+00:00 -> 2026-12-03 00:00:00+00:00, rows 2163 (pre-cutoff 1797, on/after cutoff 366)
+  BTCUSDT_mark_1d: rows=2163, duplicates=0, unsorted=False, nan_rows=0, non_positive=0, high_below_open_close=0, low_above_open_close=0
+  BTCUSDT_mark_1d missing on the 24/7 grid: 0 []
+  BTCUSDT_funding: 2021-01-01 00:00:00.002000+00:00 -> 2026-12-03 16:00:00+00:00, rows 6489 (pre-cutoff 5391, on/after cutoff 1098)
+  funding spacing counts: {Timedelta('0 days 08:00:00'): np.int64(6488)}; NaN rate 0; interval_hours NaN 9 (2026-12-01 00:00:00+00:00 -> 2026-12-03 16:00:00+00:00), else [np.float64(8.0)]
+  1d vs 15m aggregate (full days 2163): mismatches {'open': 0, 'high': 0, 'low': 0, 'close': 0}
+  15m vs 5m aggregate (207552 bars): mismatches {'open': 5, 'high': 2, 'low': 2, 'close': 1}
+    open/close mismatch bars: [('2023-11-10 16:30:00+00:00', np.float64(37447.6), np.float64(37118.4), np.float64(37388.0), np.float64(37118.4)), ('2024-10-28 16:30:00+00:00', np.float64(68834.2), np.float64(68834.1), np.float64(68891.3), np.float64(68891.3)), ('2024-10-28 21:00:00+00:00', np.float64(69650.0), np.float64(69566.1), np.float64(69650.0), np.float64(69650.0)), ('2025-01-29 01:30:00+00:00', np.float64(101627.4), np.float64(101770.1), np.float64(101675.0), np.float64(101675.0)), ('2025-08-29 06:30:00+00:00', np.float64(110966.3), np.float64(110966.4), np.float64(111246.6), np.float64(111246.6))]
+  mark 1d vs mark 15m aggregate (2162 full days): {'open': ['2021-02-22', '2021-02-24', '2022-07-12', '2022-07-13', '2023-07-31'], 'high': ['2021-02-22', '2021-02-24', '2022-07-12', '2023-07-31'], 'low': ['2021-02-24'], 'close': []}
+  mark/last 15m close basis bp: median 0.02, p0.1 -11.2, p99.9 9.7, max |.| 157.3 at 2023-08-17 21:30:00+00:00
+  BTC 1d close |r| > 8 sigma (trailing 250): 0
+  BTCUSDT vs Coinbase daily return corr 0.9978 on 2162 days; |diff| > 1%: 2
+    2026-11-13: BTCUSDT r -0.0450 close 68279.8, Coinbase r -0.1072 close 64113.26
+    2026-11-14: BTCUSDT r -0.0627 close 64130.5, Coinbase r +0.0001 close 64117.21
+  REST 1d (dashboard run 20261208_1800) vs archive close: 1095 common days, differences 0
+  L2 depth files (data/raw/binance_l2/BTCUSDT): {'2026-12-07': 6, '2026-12-08': 6, '2026-12-09': 3} hour-files
+
+NQ=F: Yahoo continuous futures vs ^NDX cash index
+  NQ=F 1d raw: 2000-09-18 04:00:00+00:00 -> 2026-12-08 05:00:00+00:00, rows 6664 (pre-cutoff 6409, on/after cutoff 255)
+  NQ=F 1d: rows=6664, duplicates=0, unsorted=False, nan_rows=43, nan_rows_examples=['2000-11-23 05:00:00+00:00', '2000-12-25 05:00:00+00:00', '2001-01-01 05:00:00+00:00'], non_positive=0, high_below_open_close=16, high_below_open_close_examples=['2002-02-08 05:00:00+00:00', '2002-07-05 04:00:00+00:00', '2003-05-01 04:00:00+00:00'], low_above_open_close=8, low_above_open_close_examples=['2000-11-15 05:00:00+00:00', '2001-03-16 05:00:00+00:00', '2001-09-21 04:00:00+00:00']
+  NQ=F 1d stamp (NY clock) counts: {'00:00': np.int64(6620), '09:30': np.int64(40), '07:20': np.int64(4)}
+  NQ=F 1d zero/NaN volume rows: 54; NaN-close dates first 5: ['2000-11-23', '2000-12-25', '2001-01-01', '2001-01-15', '2001-02-19']
+  file fetched (mtime) 2026-12-08 17:54:32.398033857+00:00; last bar stamp 2026-12-08 05:00:00+00:00 = session 2026-12-08 (running bar if the session had not ended at fetch time)
+  calendar vs ^NDX (2000-09-18 -> 2026-12-04): cash sessions missing in futures 2 ['2016-10-10', '2016-11-11']; futures dates not cash sessions 28
+  loader futures_daily(NQ=F, cut=False): rows 6621, attrs {'roll_sessions_excluded': 204, 'missing_close_rows_dropped': 43}, last close_time 2026-12-08 22:00:00+00:00 (> fetch time: True)
+  basis change bp on flagged roll sessions: n 204, median |.| 58.8, max |.| 620.2; other sessions: n 6386, median |.| 9.1, p99 |.| 127.1, count > 100 bp 122
+  largest unflagged basis jumps: [('2000-12-11', 589), ('2000-11-30', 377), ('2000-12-08', -361), ('2000-11-29', -346), ('2002-06-18', 281), ('2002-06-19', -269), ('2008-11-17', 263), ('2001-04-16', -227)]
+  third-Friday expiries that are not a session in the data (roll then NOT flagged at all): ['2008-03-21', '2026-06-19']
+    2008-03-21: basis change bp on [('2008-03-20', -184), ('2008-03-24', 194), ('2008-03-25', -19)] (unflagged)
+    2026-06-19: basis change bp on [('2026-06-18', -53), ('2026-06-22', 148), ('2026-06-23', 8)] (unflagged)
+  NQ=F 1d close (loader) |r| > 8 sigma (trailing 250): 0
+  ^NDX 1d close |r| > 8 sigma (trailing 250): 2
+    2020-03-16 00:00:00  r=-0.1300  z=-8.2 | NQ=F same date r=-0.1148
+    2025-04-09 00:00:00  r=+0.1135  z=+8.3 | NQ=F same date r=+0.1121
+  NQ=F 1h: rows=17372, duplicates=0, unsorted=False, nan_rows=3655, nan_rows_examples=['2024-07-18 21:00:00+00:00', '2024-07-19 21:00:00+00:00', '2024-07-19 22:00:00+00:00'], non_positive=0, high_below_open_close=0, low_above_open_close=0
+  NQ=F 1h non-NaN: 2024-07-18 04:00:00+00:00 -> 2026-12-08 17:00:00+00:00, rows 13717 (pre-cutoff 7903, on/after cutoff 5814)
+  NQ=F 1h missing vs schedule: 572 of 14289 expected (4.00%); first ['2024-09-02 04:00:00+00:00', '2024-09-02 05:00:00+00:00', '2024-09-02 06:00:00+00:00']
+    on trade dates that are not NYSE sessions (holidays/weekend edges): 337; other: 235 in 33 runs (start UTC, bars): [('2024-09-02 22:00:00+00:00', 6), ('2024-09-20 14:00:00+00:00', 6), ('2024-11-28 23:00:00+00:00', 19), ('2024-11-29 19:00:00+00:00', 3), ('2024-12-20 15:00:00+00:00', 6), ('2024-12-24 05:00:00+00:00', 13), ('2024-12-24 19:00:00+00:00', 3), ('2024-12-25 23:00:00+00:00', 6), ('2025-01-01 23:00:00+00:00', 6), ('2025-01-20 23:00:00+00:00', 6), ('2025-02-17 23:00:00+00:00', 6), ('2025-03-21 14:00:00+00:00', 6), ('2025-06-20 14:00:00+00:00', 6), ('2025-07-03 04:00:00+00:00', 13), ('2025-07-03 18:00:00+00:00', 3), ('2025-07-13 22:00:00+00:00', 6), ('2025-07-27 22:00:00+00:00', 2), ('2025-09-01 22:00:00+00:00', 6), ('2025-09-21 22:00:00+00:00', 6), ('2025-10-05 22:00:00+00:00', 6), ('2025-11-27 23:00:00+00:00', 19), ('2025-11-28 19:00:00+00:00', 3), ('2025-12-24 05:00:00+00:00', 13), ('2025-12-24 19:00:00+00:00', 3), ('2025-12-25 23:00:00+00:00', 6), ('2026-01-01 23:00:00+00:00', 6), ('2026-01-19 23:00:00+00:00', 6), ('2026-02-16 23:00:00+00:00', 6), ('2026-04-20 07:00:00+00:00', 2), ('2026-05-03 22:00:00+00:00', 6), ('2026-05-25 22:00:00+00:00', 6), ('2026-09-07 22:00:00+00:00', 6), ('2026-11-26 23:00:00+00:00', 19)]
+  NQ=F 15min: rows=5638, duplicates=0, unsorted=False, nan_rows=1134, nan_rows_examples=['2026-09-29 21:00:00+00:00', '2026-09-29 21:15:00+00:00', '2026-09-29 21:30:00+00:00'], non_positive=0, high_below_open_close=0, low_above_open_close=0
+  NQ=F 15min non-NaN: 2026-09-29 04:00:00+00:00 -> 2026-12-08 17:30:00+00:00, rows 4504 (pre-cutoff 0, on/after cutoff 4504)
+  NQ=F 15min missing vs schedule: 119 of 4623 expected (2.57%); first ['2026-11-05 17:15:00+00:00', '2026-11-05 17:30:00+00:00', '2026-11-05 17:45:00+00:00']
+    on trade dates that are not NYSE sessions (holidays/weekend edges): 52; other: 67 in 2 runs (start UTC, bars): [('2026-11-05 17:15:00+00:00', 5), ('2026-11-26 23:00:00+00:00', 62)]
+  NQ=F 5min: rows=17020, duplicates=0, unsorted=False, nan_rows=3486, nan_rows_examples=['2026-09-29 21:00:00+00:00', '2026-09-29 21:05:00+00:00', '2026-09-29 21:10:00+00:00'], non_positive=0, high_below_open_close=0, low_above_open_close=0
+  NQ=F 5min non-NaN: 2026-09-29 04:05:00+00:00 -> 2026-12-09 02:45:00+00:00, rows 13534 (pre-cutoff 0, on/after cutoff 13534)
+  NQ=F 5min missing vs schedule: 425 of 13959 expected (3.04%); first ['2026-09-30 04:00:00+00:00', '2026-10-01 04:00:00+00:00', '2026-10-02 04:00:00+00:00']
+    on trade dates that are not NYSE sessions (holidays/weekend edges): 156; other: 269 in 55 runs (start UTC, bars): [('2026-09-30 04:00:00+00:00', 1), ('2026-10-01 04:00:00+00:00', 1), ('2026-10-02 04:00:00+00:00', 1), ('2026-10-04 22:00:00+00:00', 2), ('2026-10-06 04:00:00+00:00', 1), ('2026-10-07 04:00:00+00:00', 1), ('2026-10-08 04:00:00+00:00', 1), ('2026-10-09 04:00:00+00:00', 1), ('2026-10-11 22:00:00+00:00', 2), ('2026-10-13 04:00:00+00:00', 1), ('2026-10-14 04:00:00+00:00', 1), ('2026-10-15 04:00:00+00:00', 1), ('2026-10-15 06:15:00+00:00', 1), ('2026-10-16 04:00:00+00:00', 1), ('2026-10-18 22:00:00+00:00', 2), ('2026-10-20 04:00:00+00:00', 1), ('2026-10-21 04:00:00+00:00', 1), ('2026-10-22 04:00:00+00:00', 1), ('2026-10-23 04:00:00+00:00', 1), ('2026-10-25 22:00:00+00:00', 2), ('2026-10-27 04:00:00+00:00', 1), ('2026-10-28 04:00:00+00:00', 1), ('2026-10-29 04:00:00+00:00', 1), ('2026-10-30 04:00:00+00:00', 1), ('2026-10-30 18:55:00+00:00', 1), ('2026-11-01 23:00:00+00:00', 2), ('2026-11-03 05:00:00+00:00', 1), ('2026-11-04 05:00:00+00:00', 1), ('2026-11-05 05:00:00+00:00', 1), ('2026-11-05 17:05:00+00:00', 19), ('2026-11-06 05:00:00+00:00', 1), ('2026-11-08 23:00:00+00:00', 2), ('2026-11-09 10:40:00+00:00', 1), ('2026-11-10 05:00:00+00:00', 1), ('2026-11-11 05:00:00+00:00', 1), ('2026-11-12 05:00:00+00:00', 1), ('2026-11-13 05:00:00+00:00', 1), ('2026-11-15 23:00:00+00:00', 2), ('2026-11-17 05:00:00+00:00', 1), ('2026-11-18 05:00:00+00:00', 1)]
+  15m (fetched 2026-12-08 17:54:54.137410402+00:00) vs 5m aggregate (fetched 2026-12-09 02:55:49.967431068+00:00): 4444 common complete bars, mismatches {'open': 0, 'high': 0, 'low': 0, 'close': 0}
+  NQ=F vs MNQ=F 5m close: 13532 common bars, equal 2651, max |diff| 9.75 at 2026-11-10 13:25:00+00:00
+
+ES=F: Yahoo continuous futures vs ^GSPC cash index
+  ES=F 1d raw: 2000-09-18 04:00:00+00:00 -> 2026-12-08 05:00:00+00:00, rows 6664 (pre-cutoff 6409, on/after cutoff 255)
+  ES=F 1d: rows=6664, duplicates=0, unsorted=False, nan_rows=43, nan_rows_examples=['2000-11-23 05:00:00+00:00', '2000-12-25 05:00:00+00:00', '2001-01-01 05:00:00+00:00'], non_positive=0, high_below_open_close=8, high_below_open_close_examples=['2002-01-31 05:00:00+00:00', '2005-06-17 04:00:00+00:00', '2006-03-17 05:00:00+00:00'], low_above_open_close=2, low_above_open_close_examples=['2004-03-19 05:00:00+00:00', '2004-12-17 05:00:00+00:00']
+  ES=F 1d stamp (NY clock) counts: {'00:00': np.int64(6620), '09:30': np.int64(40), '07:20': np.int64(4)}
+  ES=F 1d zero/NaN volume rows: 54; NaN-close dates first 5: ['2000-11-23', '2000-12-25', '2001-01-01', '2001-01-15', '2001-02-19']
+  file fetched (mtime) 2026-12-08 17:54:34.956049442+00:00; last bar stamp 2026-12-08 05:00:00+00:00 = session 2026-12-08 (running bar if the session had not ended at fetch time)
+  calendar vs ^GSPC (2000-09-18 -> 2026-12-04): cash sessions missing in futures 2 ['2016-10-10', '2016-11-11']; futures dates not cash sessions 28
+  loader futures_daily(ES=F, cut=False): rows 6621, attrs {'roll_sessions_excluded': 204, 'missing_close_rows_dropped': 43}, last close_time 2026-12-08 22:00:00+00:00 (> fetch time: True)
+  basis change bp on flagged roll sessions: n 204, median |.| 50.4, max |.| 637.1; other sessions: n 6386, median |.| 6.9, p99 |.| 78.5, count > 100 bp 32
+  largest unflagged basis jumps: [('2020-03-17', -260), ('2008-10-13', 225), ('2008-03-24', 216), ('2008-03-20', -205), ('2008-10-24', -202), ('2020-03-18', 200), ('2020-03-16', 181), ('2009-03-03', -165)]
+  third-Friday expiries that are not a session in the data (roll then NOT flagged at all): ['2008-03-21', '2026-06-19']
+    2008-03-21: basis change bp on [('2008-03-20', -205), ('2008-03-24', 216), ('2008-03-25', -23)] (unflagged)
+    2026-06-19: basis change bp on [('2026-06-18', 5), ('2026-06-22', 81), ('2026-06-23', 6)] (unflagged)
+  ES=F 1d close (loader) |r| > 8 sigma (trailing 250): 4
+    2011-08-08 00:00:00  r=-0.0750  z=-8.1 | ^GSPC same date r=-0.0690
+    2018-02-05 00:00:00  r=-0.0556  z=-12.5 | ^GSPC same date r=-0.0418
+    2020-03-12 00:00:00  r=-0.1042  z=-8.9 | ^GSPC same date r=-0.0999
+    2025-04-09 00:00:00  r=+0.0896  z=+8.5 | ^GSPC same date r=+0.0909
+  ^GSPC 1d close |r| > 8 sigma (trailing 250): 5
+    2018-02-05 00:00:00  r=-0.0418  z=-9.1 | ES=F same date r=-0.0556
+    2020-03-09 00:00:00  r=-0.0790  z=-8.1 | ES=F same date r=-0.0758
+    2020-03-12 00:00:00  r=-0.0999  z=-8.4 | ES=F same date r=-0.1042
+    2020-03-16 00:00:00  r=-0.1277  z=-8.8 | ES=F same date r=-0.1096
+    2025-04-09 00:00:00  r=+0.0909  z=+8.9 | ES=F same date r=+0.0896
+  ES=F 1h: rows=17372, duplicates=0, unsorted=False, nan_rows=3653, nan_rows_examples=['2024-07-18 21:00:00+00:00', '2024-07-19 21:00:00+00:00', '2024-07-19 22:00:00+00:00'], non_positive=0, high_below_open_close=0, low_above_open_close=0
+  ES=F 1h non-NaN: 2024-07-18 04:00:00+00:00 -> 2026-12-08 17:00:00+00:00, rows 13719 (pre-cutoff 7904, on/after cutoff 5815)
+  ES=F 1h missing vs schedule: 572 of 14291 expected (4.00%); first ['2024-09-02 04:00:00+00:00', '2024-09-02 05:00:00+00:00', '2024-09-02 06:00:00+00:00']
+    on trade dates that are not NYSE sessions (holidays/weekend edges): 337; other: 235 in 33 runs (start UTC, bars): [('2024-09-02 22:00:00+00:00', 6), ('2024-09-20 14:00:00+00:00', 6), ('2024-11-28 23:00:00+00:00', 19), ('2024-11-29 19:00:00+00:00', 3), ('2024-12-20 15:00:00+00:00', 6), ('2024-12-24 05:00:00+00:00', 13), ('2024-12-24 19:00:00+00:00', 3), ('2024-12-25 23:00:00+00:00', 6), ('2025-01-01 23:00:00+00:00', 6), ('2025-01-20 23:00:00+00:00', 6), ('2025-02-17 23:00:00+00:00', 6), ('2025-03-21 14:00:00+00:00', 6), ('2025-06-20 14:00:00+00:00', 6), ('2025-07-03 04:00:00+00:00', 13), ('2025-07-03 18:00:00+00:00', 3), ('2025-07-13 22:00:00+00:00', 6), ('2025-07-27 22:00:00+00:00', 2), ('2025-09-01 22:00:00+00:00', 6), ('2025-09-21 22:00:00+00:00', 6), ('2025-10-05 22:00:00+00:00', 6), ('2025-11-27 23:00:00+00:00', 19), ('2025-11-28 19:00:00+00:00', 3), ('2025-12-24 05:00:00+00:00', 13), ('2025-12-24 19:00:00+00:00', 3), ('2025-12-25 23:00:00+00:00', 6), ('2026-01-01 23:00:00+00:00', 6), ('2026-01-19 23:00:00+00:00', 6), ('2026-02-16 23:00:00+00:00', 6), ('2026-04-20 07:00:00+00:00', 2), ('2026-05-03 22:00:00+00:00', 6), ('2026-05-25 22:00:00+00:00', 6), ('2026-09-07 22:00:00+00:00', 6), ('2026-11-26 23:00:00+00:00', 19)]
+  ES=F 15min: rows=5639, duplicates=0, unsorted=False, nan_rows=1131, nan_rows_examples=['2026-09-29 21:00:00+00:00', '2026-09-29 21:15:00+00:00', '2026-09-29 21:30:00+00:00'], non_positive=0, high_below_open_close=0, low_above_open_close=0
+  ES=F 15min non-NaN: 2026-09-29 04:00:00+00:00 -> 2026-12-08 17:45:00+00:00, rows 4508 (pre-cutoff 0, on/after cutoff 4508)
+  ES=F 15min missing vs schedule: 119 of 4627 expected (2.57%); first ['2026-11-05 17:15:00+00:00', '2026-11-05 17:30:00+00:00', '2026-11-05 17:45:00+00:00']
+    on trade dates that are not NYSE sessions (holidays/weekend edges): 52; other: 67 in 2 runs (start UTC, bars): [('2026-11-05 17:15:00+00:00', 5), ('2026-11-26 23:00:00+00:00', 62)]
+  ES=F 5min: rows=17020, duplicates=0, unsorted=False, nan_rows=3483, nan_rows_examples=['2026-09-29 21:00:00+00:00', '2026-09-29 21:05:00+00:00', '2026-09-29 21:10:00+00:00'], non_positive=0, high_below_open_close=0, low_above_open_close=0
+  ES=F 5min non-NaN: 2026-09-29 04:05:00+00:00 -> 2026-12-09 02:45:00+00:00, rows 13537 (pre-cutoff 0, on/after cutoff 13537)
+  ES=F 5min missing vs schedule: 425 of 13962 expected (3.04%); first ['2026-09-30 04:00:00+00:00', '2026-10-01 04:00:00+00:00', '2026-10-02 04:00:00+00:00']
+    on trade dates that are not NYSE sessions (holidays/weekend edges): 156; other: 269 in 55 runs (start UTC, bars): [('2026-09-30 04:00:00+00:00', 1), ('2026-10-01 04:00:00+00:00', 1), ('2026-10-02 04:00:00+00:00', 1), ('2026-10-04 22:00:00+00:00', 2), ('2026-10-06 04:00:00+00:00', 1), ('2026-10-07 04:00:00+00:00', 1), ('2026-10-08 04:00:00+00:00', 1), ('2026-10-09 04:00:00+00:00', 1), ('2026-10-11 22:00:00+00:00', 2), ('2026-10-13 04:00:00+00:00', 1), ('2026-10-14 04:00:00+00:00', 1), ('2026-10-15 04:00:00+00:00', 1), ('2026-10-15 06:15:00+00:00', 1), ('2026-10-16 04:00:00+00:00', 1), ('2026-10-18 22:00:00+00:00', 2), ('2026-10-20 04:00:00+00:00', 1), ('2026-10-21 04:00:00+00:00', 1), ('2026-10-22 04:00:00+00:00', 1), ('2026-10-23 04:00:00+00:00', 1), ('2026-10-25 22:00:00+00:00', 2), ('2026-10-27 04:00:00+00:00', 1), ('2026-10-28 04:00:00+00:00', 1), ('2026-10-29 04:00:00+00:00', 1), ('2026-10-30 04:00:00+00:00', 1), ('2026-10-30 18:55:00+00:00', 1), ('2026-11-01 23:00:00+00:00', 2), ('2026-11-03 05:00:00+00:00', 1), ('2026-11-04 05:00:00+00:00', 1), ('2026-11-05 05:00:00+00:00', 1), ('2026-11-05 17:05:00+00:00', 19), ('2026-11-06 05:00:00+00:00', 1), ('2026-11-08 23:00:00+00:00', 2), ('2026-11-09 10:40:00+00:00', 1), ('2026-11-10 05:00:00+00:00', 1), ('2026-11-11 05:00:00+00:00', 1), ('2026-11-12 05:00:00+00:00', 1), ('2026-11-13 05:00:00+00:00', 1), ('2026-11-15 23:00:00+00:00', 2), ('2026-11-17 05:00:00+00:00', 1), ('2026-11-18 05:00:00+00:00', 1)]
+  15m (fetched 2026-12-08 17:55:01.170260191+00:00) vs 5m aggregate (fetched 2026-12-09 02:55:52.857433796+00:00): 4445 common complete bars, mismatches {'open': 0, 'high': 0, 'low': 0, 'close': 0}
+  ES=F vs MES=F 5m close: 13532 common bars, equal 8115, max |diff| 13.0 at 2026-10-23 20:55:00+00:00
+
+GOLD: XAUUSDT perp (Binance), GC=F (Yahoo), GLD (Yahoo), PAXG (Kraken, cross-check)
+  XAUUSDT archive 1d: 2025-12-11 00:00:00+00:00 -> 2026-11-30 00:00:00+00:00, rows 355 (pre-cutoff 0, on/after cutoff 355)
+  XAUUSDT 1d: rows=355, duplicates=0, unsorted=False, nan_rows=0, non_positive=0, high_below_open_close=0, low_above_open_close=0
+  XAUUSDT 1d missing on the 24/7 grid: 0 []
+  XAUUSDT 1d zero-volume flat bars: 0
+  XAUUSDT archive 1h: 2025-12-11 08:00:00+00:00 -> 2026-11-30 23:00:00+00:00, rows 8512 (pre-cutoff 0, on/after cutoff 8512)
+  XAUUSDT 1h: rows=8512, duplicates=0, unsorted=False, nan_rows=0, non_positive=0, high_below_open_close=0, low_above_open_close=0
+  XAUUSDT 1h missing on the 24/7 grid: 0 []
+  XAUUSDT 1h zero-volume flat bars: 0
+  XAUUSDT archive 15m: 2025-12-11 08:00:00+00:00 -> 2026-11-30 23:45:00+00:00, rows 34048 (pre-cutoff 0, on/after cutoff 34048)
+  XAUUSDT 15m: rows=34048, duplicates=0, unsorted=False, nan_rows=0, non_positive=0, high_below_open_close=0, low_above_open_close=0
+  XAUUSDT 15m missing on the 24/7 grid: 0 []
+  XAUUSDT 15m zero-volume flat bars: 25
+  XAUUSDT archive 5m: 2025-12-11 08:05:00+00:00 -> 2026-11-30 23:55:00+00:00, rows 102143 (pre-cutoff 0, on/after cutoff 102143)
+  XAUUSDT 5m: rows=102143, duplicates=0, unsorted=False, nan_rows=0, non_positive=0, high_below_open_close=0, low_above_open_close=0
+  XAUUSDT 5m missing on the 24/7 grid: 0 []
+  XAUUSDT 5m zero-volume flat bars: 368
+  XAUUSDT mark 15m archive: 2025-12-11 06:00:00+00:00 -> 2026-11-30 23:45:00+00:00, rows 33960 (pre-cutoff 0, on/after cutoff 33960)
+  XAUUSDT mark 15m: rows=33960, duplicates=0, unsorted=False, nan_rows=0, non_positive=0, high_below_open_close=0, low_above_open_close=0
+  XAUUSDT mark 15m missing: 96
+  XAUUSDT 1d vs 15m aggregate (354 full days): mismatches {'open': 0, 'high': 0, 'low': 0, 'close': 0}
+  XAUUSDT archive 1d vs REST 1d (agent1 file): 355 common days, close differences 0, high/low differences 0
+  first day volume 1235 vs median 229717
+  loader xauusdt_perp(): rows 362, 2025-12-12 00:00:00+00:00 -> 2026-12-08 00:00:00+00:00
+  XAUUSDT 1d close (archive) |r| > 8 sigma (trailing 250): 0
+  XAUUSDT vs Kraken PAXG daily: n 353, return corr 0.9913, |diff| > 1%: 4 ['2026-01-24', '2026-01-31', '2026-02-28', '2026-03-02'], level basis bp median 19.5 (p5 -39.1, p95 46.5); outlier test covers only 104 days
+  XAUUSDT funding: 2174 events 2025-12-11 08:00:00.001000+00:00 -> 2026-12-08 16:00:00+00:00, spacing {Timedelta('0 days 04:00:00'): np.int64(2172), Timedelta('0 days 08:00:00'): np.int64(1)}, gaps > 5 h end at ['2026-06-24 08:00:00.001000+00:00']
+  GC=F 1d raw: 2000-08-30 04:00:00+00:00 -> 2026-12-08 05:00:00+00:00, rows 6677 (pre-cutoff 6422, on/after cutoff 255)
+  GC=F 1d: rows=6677, duplicates=0, unsorted=False, nan_rows=83, nan_rows_examples=['2000-09-04 04:00:00+00:00', '2000-11-23 05:00:00+00:00', '2000-11-24 05:00:00+00:00'], non_positive=0, high_below_open_close=236, high_below_open_close_examples=['2003-04-29 04:00:00+00:00', '2003-04-30 04:00:00+00:00', '2003-05-01 04:00:00+00:00'], low_above_open_close=227, low_above_open_close_examples=['2001-02-13 05:00:00+00:00', '2003-05-02 04:00:00+00:00', '2003-05-07 04:00:00+00:00']
+  GC=F stamp (NY) counts: {'00:00': np.int64(6633), '09:30': np.int64(40), '07:20': np.int64(4)}
+  GLD close_adj (loader): 2004-11-18 21:00:00+00:00 -> 2026-12-08 21:00:00+00:00, rows 5548 (pre-cutoff 5293, on/after cutoff 255)
+  GLD 1d: rows=5548, duplicates=0, unsorted=False, nan_rows=0, non_positive=0, high_below_open_close=0, low_above_open_close=0
+  loader futures_daily(GC=F): rows 6594, attrs {'missing_close_rows_dropped': 83}, roll handling: none
+  GC=F minus GLD daily return bp: n 5536, median |.| 21.0, p99 |.| 188, count > 200 bp 43, since cutoff 7
+    largest: [('2008-09-18', 846), ('2008-09-19', -743), ('2009-03-18', -640), ('2009-03-19', 620), ('2008-11-13', -482), ('2013-09-19', 480), ('2008-10-10', 453), ('2013-09-18', -439)]
+  GLD 1d close_adj |r| > 8 sigma (trailing 250): 2
+    2013-04-15 00:00:00  r=-0.0919  z=-10.6 | GC=F same date r=-0.0982
+    2026-01-30 00:00:00  r=-0.1084  z=-8.3 | GC=F same date r=-0.1141
+  GC=F 1d close (loader) |r| > 8 sigma (trailing 250): 3
+    2001-09-14 00:00:00  r=+0.0662  z=+8.1 | GLD: no value
+    2013-04-15 00:00:00  r=-0.0982  z=-10.3 | GLD same date r=-0.0919
+    2026-01-30 00:00:00  r=-0.1141  z=-8.3 | GLD same date r=-0.1084
+  GC=F 1h: rows=17372, duplicates=0, unsorted=False, nan_rows=3624, nan_rows_examples=['2024-07-18 21:00:00+00:00', '2024-07-19 21:00:00+00:00', '2024-07-19 22:00:00+00:00'], non_positive=0, high_below_open_close=0, low_above_open_close=0
+  GC=F 1h non-NaN: 2024-07-18 04:00:00+00:00 -> 2026-12-08 17:00:00+00:00, rows 13748 (pre-cutoff 7936, on/after cutoff 5812)
+  GC=F 1h missing vs schedule: 542 of 14290 expected (3.79%); first ['2024-09-02 04:00:00+00:00', '2024-09-02 05:00:00+00:00', '2024-09-02 06:00:00+00:00']
+    on trade dates that are not NYSE sessions (holidays/weekend edges): 332; other: 210 in 29 runs (start UTC, bars): [('2024-09-02 22:00:00+00:00', 6), ('2024-11-28 23:00:00+00:00', 19), ('2024-11-29 19:00:00+00:00', 3), ('2024-12-24 05:00:00+00:00', 13), ('2024-12-24 19:00:00+00:00', 3), ('2024-12-25 23:00:00+00:00', 6), ('2025-01-01 23:00:00+00:00', 6), ('2025-01-20 23:00:00+00:00', 6), ('2025-02-17 23:00:00+00:00', 6), ('2025-07-03 04:00:00+00:00', 13), ('2025-07-03 18:00:00+00:00', 3), ('2025-07-13 22:00:00+00:00', 6), ('2025-07-27 22:00:00+00:00', 2), ('2025-09-01 22:00:00+00:00', 6), ('2025-09-21 22:00:00+00:00', 6), ('2025-10-05 22:00:00+00:00', 6), ('2025-11-02 23:00:00+00:00', 1), ('2025-11-27 23:00:00+00:00', 19), ('2025-11-28 19:00:00+00:00', 3), ('2025-12-24 05:00:00+00:00', 13), ('2025-12-24 19:00:00+00:00', 3), ('2025-12-25 23:00:00+00:00', 6), ('2026-01-01 23:00:00+00:00', 6), ('2026-01-19 23:00:00+00:00', 6), ('2026-02-16 23:00:00+00:00', 6), ('2026-04-20 03:00:00+00:00', 6), ('2026-05-25 22:00:00+00:00', 6), ('2026-09-07 22:00:00+00:00', 6), ('2026-11-26 23:00:00+00:00', 19)]
+  GC=F 15min: rows=5639, duplicates=0, unsorted=False, nan_rows=1133, nan_rows_examples=['2026-09-29 21:00:00+00:00', '2026-09-29 21:15:00+00:00', '2026-09-29 21:30:00+00:00'], non_positive=0, high_below_open_close=0, low_above_open_close=0
+  GC=F 15min non-NaN: 2026-09-29 04:00:00+00:00 -> 2026-12-08 17:45:00+00:00, rows 4506 (pre-cutoff 0, on/after cutoff 4506)
+  GC=F 15min missing vs schedule: 119 of 4625 expected (2.57%); first ['2026-11-05 17:15:00+00:00', '2026-11-05 17:30:00+00:00', '2026-11-05 17:45:00+00:00']
+    on trade dates that are not NYSE sessions (holidays/weekend edges): 52; other: 67 in 2 runs (start UTC, bars): [('2026-11-05 17:15:00+00:00', 5), ('2026-11-26 23:00:00+00:00', 62)]
+  GC=F 5min: rows=17021, duplicates=0, unsorted=False, nan_rows=3449, nan_rows_examples=['2026-09-29 21:00:00+00:00', '2026-09-29 21:05:00+00:00', '2026-09-29 21:10:00+00:00'], non_positive=0, high_below_open_close=0, low_above_open_close=0
+  GC=F 5min non-NaN: 2026-09-29 04:00:00+00:00 -> 2026-12-09 02:45:00+00:00, rows 13572 (pre-cutoff 0, on/after cutoff 13572)
+  GC=F 5min missing vs schedule: 389 of 13961 expected (2.79%); first ['2026-10-04 22:00:00+00:00', '2026-10-04 22:05:00+00:00', '2026-10-11 22:00:00+00:00']
+    on trade dates that are not NYSE sessions (holidays/weekend edges): 156; other: 233 in 17 runs (start UTC, bars): [('2026-10-04 22:00:00+00:00', 2), ('2026-10-11 22:00:00+00:00', 2), ('2026-10-15 06:15:00+00:00', 1), ('2026-10-16 14:10:00+00:00', 2), ('2026-10-18 22:00:00+00:00', 2), ('2026-10-25 22:00:00+00:00', 2), ('2026-11-01 23:00:00+00:00', 2), ('2026-11-05 17:05:00+00:00', 19), ('2026-11-08 23:00:00+00:00', 2), ('2026-11-09 14:20:00+00:00', 1), ('2026-11-15 23:00:00+00:00', 2), ('2026-11-22 23:00:00+00:00', 2), ('2026-11-24 12:45:00+00:00', 2), ('2026-11-26 23:00:00+00:00', 186), ('2026-11-27 18:05:00+00:00', 2), ('2026-11-29 23:00:00+00:00', 2), ('2026-12-06 23:00:00+00:00', 2)]
+  GCZ25.CMX ('Gold Dec 25', expired) served: granularity 1wk, 363 rows 2019-12-30 05:00:00+00:00 -> 2026-12-07 05:00:00+00:00
+
+Yahoo revisions between fetches (close, common dates)
+  NDX_chart_2026-12-03.json vs NDX_since1999_1d.json: 7021 dates, changed 0, max rel 0.00e+00
+  GLD_chart_2026-12-07.json vs GLD_since1999_1d.json: 5546 dates, changed 0, max rel 0.00e+00
+
+Shared loader research/foundation/series.py
+  BTC: cut=True rows 1797 last 2025-12-03 00:00:00+00:00; cut=False rows 2163 last 2026-12-04 00:00:00+00:00; ret NaN 1
+  NQ_FUT: cut=True rows 6366 last 2025-12-02 22:00:00+00:00; cut=False rows 6621 last 2026-12-08 22:00:00+00:00; ret NaN 244
+  NQ_CASH: cut=True rows 6771 last 2025-12-02 21:00:00+00:00; cut=False rows 7024 last 2026-12-04 21:00:00+00:00; ret NaN 1
+  ES_FUT: cut=True rows 6366 last 2025-12-02 22:00:00+00:00; cut=False rows 6621 last 2026-12-08 22:00:00+00:00; ret NaN 244
+  ES_CASH: cut=True rows 6771 last 2025-12-02 21:00:00+00:00; cut=False rows 7024 last 2026-12-04 21:00:00+00:00; ret NaN 1
+  GOLD_PERP: cut=True rows 362 last 2026-12-08 00:00:00+00:00; cut=False rows 362 last 2026-12-08 00:00:00+00:00; ret NaN 1
+  GOLD_FUT: cut=True rows 6339 last 2025-12-02 22:00:00+00:00; cut=False rows 6594 last 2026-12-08 22:00:00+00:00; ret NaN 71
+  GOLD_ETF: cut=True rows 5293 last 2025-12-02 21:00:00+00:00; cut=False rows 5548 last 2026-12-08 21:00:00+00:00; ret NaN 1
+  third-Friday rule 2026 expiries: ['2026-03-20', '2026-06-19', '2026-09-18', '2026-12-18'] (CME June 2026 last trade = 2026-06-18, Juneteenth holiday on 2026-06-19)
+  NQ=F flagged roll sessions in 2026: ['2026-03-20', '2026-03-23', '2026-09-18', '2026-09-21']
+  NQ=F loader ret on 2026-06-17/18/22: [('2026-06-17', np.float64(-0.0103)), ('2026-06-18', np.float64(0.01921)), ('2026-06-22', np.float64(0.01281))]
+
+Single-contract daily vs 15m (dashboard raw run 20261208_1800)
+  MNQZ26.CME: last 30 complete sessions; daily != 15m: {'high': 1, 'low': 3, 'close': 24}; median |close diff| 23.5; examples [('2026-10-26', np.float64(29466.75), np.float64(29437.25)), ('2026-10-27', np.float64(29804.0), np.float64(29812.0)), ('2026-10-28', np.float64(29755.0), np.float64(29979.5))]
+  MNQZ26.CME: daily volume values repeated on different dates: 2 rows [('2026-12-04', 4133191.0), ('2026-12-07', 4133191.0)]
+  MESZ26.CME: last 30 complete sessions; daily != 15m: {'high': 1, 'low': 2, 'close': 24}; median |close diff| 5.875; examples [('2026-10-26', np.float64(7714.25), np.float64(7714.5)), ('2026-10-27', np.float64(7756.25), np.float64(7758.25)), ('2026-10-28', np.float64(7760.75), np.float64(7783.25))]
+  MESZ26.CME: daily volume values repeated on different dates: 6 rows [('2026-07-30', 3194.0), ('2026-09-02', 3194.0), ('2026-12-04', 1768163.0), ('2026-12-07', 1768163.0)]
+
+Cash index vs FRED (second source)
+  NDX_1d vs FRED_NASDAQ100_2026-12-07.csv: 7023 common dates 1999-01-04 -> 2026-12-04, |rel diff| > 1e-4: 511 (since 2010: 2), max 2.44e-02 on 2001-09-26
+  SPX_1d vs FRED_SP500_2026-12-07.csv: 2513 common dates 2016-12-05 -> 2026-12-03, |rel diff| > 1e-4: 2 (since 2010: 2), max 1.19e-03 on 2021-08-11
+  NDX_1d vs Nasdaq official HistoryData: 3521 common dates 1999-01-04 -> 2012-12-31, |rel diff| > 1e-4: 10, max 2.50e-03; official dates missing in Yahoo 1

@@ -1,0 +1,46 @@
+## BTC (1067 days)
+        ratio 1%  Kupiec p 1%  ratio 0.1%  q99 |z|  scale needed 1%  q99.9 |z|  scale needed 0.1%  max |z|
+EWMA94     3.936        0.000      10.309    3.360            1.305      5.723              1.739    6.844
+GJR-N      1.593        0.073       5.623    2.720            1.056      3.640              1.106    4.499
+HAR-RV     1.593        0.073       2.812    2.709            1.052      3.698              1.124    4.083
+        start         end  realised sigma (daily)  EWMA94 truth/forecast  EWMA94 exceed 1%  GJR-N truth/forecast  GJR-N exceed 1%  GJR-N QLIKE gain vs EWMA94  HAR-RV truth/forecast  HAR-RV exceed 1%  HAR-RV QLIKE gain vs EWMA94
+0  2024-07-27  2024-08-15                   0.040                  2.192                 3                 1.664                1                       0.330                  1.467                 1                        0.384
+1  2024-03-04  2024-03-23                   0.040                  1.341                 1                 1.362                1                      -0.012                  1.252                 1                        0.024
+2  2025-02-24  2025-03-15                   0.040                  2.020                 3                 1.409                2                       0.335                  1.314                 1                        0.365
+3  2023-03-09  2023-03-28                   0.037                  1.263                 3                 1.094                1                       0.112                  1.046                 0                        0.139
+4  2024-04-01  2024-04-20                   0.035                  1.080                 0                 1.111                0                       0.014                  1.170                 0                        0.009
+{"EWMA94": {"days": 26, "median |z|": 3.120508404359528, "share beyond 2.576": 0.9615384615384616}, "GJR-N": {"days": 26, "median |z|": 2.395133347726566, "share beyond 2.576": 0.46153846153846156}, "HAR-RV": {"days": 26, "median |z|": 2.3489654076487296, "share beyond 2.576": 0.4230769230769231}}
+## NQ (4004 days)
+        ratio 1%  Kupiec p 1%  ratio 0.1%  q99 |z|  scale needed 1%  q99.9 |z|  scale needed 0.1%  max |z|
+EWMA94     2.348          0.0       8.242    3.181            1.235      5.514              1.676    6.042
+GJR-N      1.673          0.0       4.995    2.847            1.105      4.748              1.443    5.870
+        start         end  realised sigma (daily)  EWMA94 truth/forecast  EWMA94 exceed 1%  GJR-N truth/forecast  GJR-N exceed 1%  GJR-N QLIKE gain vs EWMA94
+0  2020-03-02  2020-03-27                   0.059                  3.014                 4                 1.839                0                       0.723
+1  2025-03-28  2025-04-25                   0.037                  2.834                 3                 1.866                2                       0.788
+2  2011-08-02  2011-08-29                   0.031                  2.832                 2                 2.107                2                       0.488
+3  2022-04-21  2022-05-18                   0.030                  1.806                 0                 1.431                0                       0.076
+4  2020-03-30  2020-04-27                   0.027                  0.392                 0                 0.496                0                       0.176
+{"EWMA94": {"days": 75, "median |z|": 3.1917692829241324, "share beyond 2.576": 0.8266666666666667}, "GJR-N": {"days": 75, "median |z|": 2.8061370337568268, "share beyond 2.576": 0.6}}
+## ES (4004 days)
+        ratio 1%  Kupiec p 1%  ratio 0.1%  q99 |z|  scale needed 1%  q99.9 |z|  scale needed 0.1%  max |z|
+EWMA94     2.448          0.0       9.990    3.287            1.276      5.565              1.691    8.417
+GJR-N      1.648          0.0       5.245    2.939            1.141      5.084              1.545    7.326
+        start         end  realised sigma (daily)  EWMA94 truth/forecast  EWMA94 exceed 1%  GJR-N truth/forecast  GJR-N exceed 1%  GJR-N QLIKE gain vs EWMA94
+0  2020-03-02  2020-03-27                   0.061                  3.348                 4                 1.800                1                       0.972
+1  2011-08-02  2011-08-29                   0.031                  3.384                 3                 2.083                2                       0.914
+2  2025-03-28  2025-04-25                   0.031                  3.179                 3                 2.035                2                       0.933
+3  2020-03-30  2020-04-27                   0.027                  0.359                 0                 0.536                0                       0.282
+4  2022-04-21  2022-05-18                   0.022                  2.096                 0                 1.574                0                       0.115
+{"EWMA94": {"days": 91, "median |z|": 3.1852540268526517, "share beyond 2.576": 0.8461538461538461}, "GJR-N": {"days": 91, "median |z|": 2.7296023340169793, "share beyond 2.576": 0.5164835164835165}}
+## GOLD (3250 days)
+         ratio 1%  Kupiec p 1%  ratio 0.1%  q99 |z|  scale needed 1%  q99.9 |z|  scale needed 0.1%  max |z|
+EWMA94      2.523        0.000       8.615    3.158            1.226      5.559              1.689    6.430
+GARCH-t     1.569        0.003       7.385    2.819            1.094      4.686              1.424    6.765
+GJR-N       1.600        0.002       7.077    2.823            1.096      4.674              1.420    6.599
+        start         end  realised sigma (daily)  EWMA94 truth/forecast  EWMA94 exceed 1%  GARCH-t truth/forecast  GARCH-t exceed 1%  GARCH-t QLIKE gain vs EWMA94  GJR-N truth/forecast  GJR-N exceed 1%  GJR-N QLIKE gain vs EWMA94
+0  2013-04-02  2013-04-29                   0.026                  4.909                 2                   4.724                  2                         0.179                 4.572                2                       0.300
+1  2020-02-28  2020-03-26                   0.024                  3.343                 3                   3.759                  5                        -0.217                 3.470                5                      -0.029
+2  2025-10-03  2025-10-30                   0.022                  2.747                 2                   2.974                  2                        -0.142                 2.766                2                      -0.006
+3  2013-06-13  2013-07-11                   0.021                  1.663                 1                   1.698                  1                         0.025                 1.793                1                      -0.071
+4  2025-04-09  2025-05-07                   0.020                  2.008                 1                   2.297                  1                        -0.118                 2.105                1                      -0.025
+{"EWMA94": {"days": 49, "median |z|": 3.374417041407785, "share beyond 2.576": 0.9387755102040817}, "GARCH-t": {"days": 49, "median |z|": 3.2282998517681682, "share beyond 2.576": 0.8163265306122449}, "GJR-N": {"days": 49, "median |z|": 3.0807935139828704, "share beyond 2.576": 0.8163265306122449}}

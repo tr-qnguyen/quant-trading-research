@@ -1,0 +1,122 @@
+{
+ "files": [
+  "data\\raw\\live\\latency\\20261207_1727.jsonl"
+ ],
+ "window_utc": [
+  "2026-12-07 17:27:52.119000+00:00",
+  "2026-12-07 23:29:25.742000+00:00"
+ ],
+ "yahoo": {
+  "^GSPC": {
+   "polls": 48,
+   "polls_market_open": 42,
+   "delay_min_median": -0.0,
+   "delay_min_p90": 0.01,
+   "delay_min_max": 0.04,
+   "delay_field_seen": [
+    "nan"
+   ]
+  },
+  "^NDX": {
+   "polls": 48,
+   "polls_market_open": 42,
+   "delay_min_median": 0.02,
+   "delay_min_p90": 0.04,
+   "delay_min_max": 0.06,
+   "delay_field_seen": [
+    "nan"
+   ]
+  },
+  "ES=F": {
+   "polls": 49,
+   "polls_market_open": 49,
+   "delay_min_median": 10.0,
+   "delay_min_p90": 10.02,
+   "delay_min_max": 10.05,
+   "delay_field_seen": [
+    "nan"
+   ]
+  },
+  "GLD": {
+   "polls": 48,
+   "polls_market_open": 42,
+   "delay_min_median": 0.04,
+   "delay_min_p90": 0.14,
+   "delay_min_max": 0.32,
+   "delay_field_seen": [
+    "nan"
+   ]
+  },
+  "MESH27.CME": {
+   "polls": 48,
+   "polls_market_open": 48,
+   "delay_min_median": 10.3,
+   "delay_min_p90": 10.92,
+   "delay_min_max": 11.41,
+   "delay_field_seen": [
+    "nan"
+   ]
+  },
+  "MESZ26.CME": {
+   "polls": 48,
+   "polls_market_open": 48,
+   "delay_min_median": 10.0,
+   "delay_min_p90": 10.02,
+   "delay_min_max": 11.55,
+   "delay_field_seen": [
+    "nan"
+   ]
+  },
+  "MNQH27.CME": {
+   "polls": 48,
+   "polls_market_open": 48,
+   "delay_min_median": 10.16,
+   "delay_min_p90": 10.67,
+   "delay_min_max": 11.08,
+   "delay_field_seen": [
+    "nan"
+   ]
+  },
+  "MNQZ26.CME": {
+   "polls": 49,
+   "polls_market_open": 49,
+   "delay_min_median": 10.0,
+   "delay_min_p90": 10.01,
+   "delay_min_max": 10.02,
+   "delay_field_seen": [
+    "nan"
+   ]
+  },
+  "NQ=F": {
+   "polls": 49,
+   "polls_market_open": 49,
+   "delay_min_median": 10.0,
+   "delay_min_p90": 10.02,
+   "delay_min_max": 10.03,
+   "delay_field_seen": [
+    "nan"
+   ]
+  }
+ },
+ "binance": {
+  "BTCUSDT": {
+   "polls": 48,
+   "server_minus_local_s_median": 1.55,
+   "server_minus_local_s_range": [
+    1.39,
+    1.65
+   ],
+   "share_last_kline_still_trading": 0.9791666666666666
+  },
+  "XAUUSDT": {
+   "polls": 48,
+   "server_minus_local_s_median": 1.52,
+   "server_minus_local_s_range": [
+    1.4,
+    1.66
+   ],
+   "share_last_kline_still_trading": 1.0
+  }
+ },
+ "verdict": "MEASURED in one window only (NOT_VALIDATED across days, sessions, holidays)"
+}
