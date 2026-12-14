@@ -96,3 +96,4 @@ nav a { color: var(--ink2); text-decoration: none; padding: 8px 14px; font-size:
 nav a:hover { color: var(--ink); }
 nav a.on { color: var(--ink); border-bottom-color: var(--blue); font-weight: 600; }
 .conf.too { color: var(--ink3); }
+.sw.ex { height: 1px; vertical-align: 3px; background: var(--ink); opacity: .55; }

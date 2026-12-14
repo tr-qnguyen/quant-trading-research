@@ -1,0 +1,14 @@
+inputs ready 1 s
+C:\Users\THINKPAD\Documents\Quant trading\research\article19\run.py:199: RuntimeWarning: divide by zero encountered in log
+  y = np.where(RV > 0, np.log(RV / sp), np.nan)
+15m forecasts 1 s
+C:\Users\THINKPAD\Documents\Quant trading\research\article19\run.py:199: RuntimeWarning: divide by zero encountered in log
+  y = np.where(RV > 0, np.log(RV / sp), np.nan)
+1h forecasts 1 s
+4h forecasts 2 s
+24h forecasts 3 s
+72h forecasts 5 s
+120h forecasts 8 s
+variance comparisons done 16 s
+monte carlo touch done 46 s
+trials ['T00351', 'T00352', 'T00353', 'T00354']

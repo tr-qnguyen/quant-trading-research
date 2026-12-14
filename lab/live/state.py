@@ -203,6 +203,40 @@ def calibration(origins, ratio, horizon, window="365D", min_days=180):
     return pd.merge_asof(left, right, on="t", direction="backward").c.to_numpy()
 
 
+# ---------------------------------------------------------------- HAR forecasts (article 19)
+HAR_BARS = (96, 672, 2880)                  # 1, 7, 30 days of 15m bars
+MIN_TRAIN = pd.Timedelta("180D")
+
+
+def har_inputs(x, origins):
+    """log of the mean de-seasonalised variance over the last 96 / 672 / 2880 bars before each origin (bars < t)."""
+    cols = []
+    for n in HAR_BARS:
+        m = x.rolling(n, min_periods=n).mean().shift(freq=BAR)      # at origin t: bars up to the one closing at t
+        cols.append(np.log(m.reindex(origins).to_numpy()))
+    return np.column_stack(cols)
+
+
+def har_forecast(X, y, origins, horizon, min_train=MIN_TRAIN):
+    """Monthly refitted OLS of y on [1, X]; the fit for month m uses only rows whose window ended by m (origin + horizon
+    <= m) and starts once those rows span min_train. Returns exp(fit) x mean(exp(residual)) (Duan smearing), NaN when
+    no fit exists."""
+    A = np.column_stack([np.ones(len(X)), X])
+    ok = np.isfinite(A).all(1) & np.isfinite(y)
+    avail = origins + horizon
+    out = np.full(len(X), np.nan)
+    months = origins.normalize() - pd.to_timedelta(origins.day - 1, unit="D")
+    for m in months.unique():
+        train = ok & np.asarray(avail <= m)
+        if not train.any() or m - origins[train][0] < min_train:
+            continue
+        beta, *_ = np.linalg.lstsq(A[train], y[train], rcond=None)
+        smear = np.exp(y[train] - A[train] @ beta).mean()
+        k = np.asarray(months == m) & np.isfinite(A).all(1)
+        out[k] = np.exp(A[k] @ beta) * smear
+    return out
+
+
 # ---------------------------------------------------------------- L2 filtered historical simulation
 def residuals(r, v, p):
     """e_k = r_k / sqrt(v_k p_k): the standardized 15m returns (NaN where the model is not defined)."""

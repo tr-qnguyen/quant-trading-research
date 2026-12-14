@@ -77,6 +77,8 @@ Báo cáo tự in giờ mở cửa đúng của hôm đó, không cần nhớ b�
 | **Bảng Expected move, cột Confidence** | High là con số tin được; Low là con số dễ sai | Tin σ ở 15m–4h. Ở 72h–120h chỉ nên xem tham khảo |
 | **Momentum** | Giá **đã** đi bao xa so với dao động bình thường (UP / FLAT / DOWN), kèm tần suất trong quá khứ | Chỉ là bối cảnh, không phải tín hiệu: không ô nào qua kiểm định |
 | **Trade plan** | Nhập hướng, stop, target. Kết quả quan trọng nhất là **Win rate needed** | Nếu bạn nghĩ setup của mình không thắng nổi tỉ lệ đó thì đừng vào lệnh |
+| **σ của BTC** | Từ 15/12/2026 tính bằng HAR + DVOL (biến động 1/7/30 ngày + chỉ số biến động ngụ ý Deribit), đã thắng model cũ ở mọi horizon (bài 19) | Nếu trang ghi "DVOL unavailable" thì đang dùng model cũ |
+| **Example paths** (5 đường mảnh trên biểu đồ) | 5 trong 5,000 đường mô phỏng, mỗi đường bám mức 10/25/50/75/90% | Cho thấy giá thường đi zig-zag, có hồi; **không** phải dự báo, không có đường nào "chắc chắn nhất" |
 | **US events, next 7 days** | CPI / NFP / FOMC sắp tới. Trên BTC: 15 phút đầu sau CPI thường mạnh ~4.8 lần, 4 giờ sau ~1.7 lần bình thường | Có tin trong 24h: σ trên trang đang **nhỏ hơn thực tế**, nới stop hoặc giảm khối lượng, hoặc đứng ngoài |
 | **Cross-asset** | Tương quan BTC với QQQ và vàng 30/90 ngày (+1 cùng chiều, 0 không liên quan) | BTC đang chạy theo Nasdaq hay tách riêng; đừng mở cùng chiều nhiều mã tương quan cao như thể là các lệnh độc lập |
 | **QQQ, vàng** | Mới niêm yết: QQQ chỉ 6 tuần kiểm định, vàng 5.5 tháng | Vàng dùng được 15m–24h; QQQ chỉ để tham khảo |
@@ -95,6 +97,8 @@ Mỗi lệnh ~15 giây, kết quả do máy tính từ nến 1 phút Binance —
 Luật khớp (thận trọng): market vào ở giá mở phút kế tiếp + trượt giá; limit chỉ khớp khi giá **xuyên qua** giá limit;
 stop theo mark price + trượt giá; stop và target cùng một phút = tính stop; hết giờ giữ → thoát giá mở phút kế tiếp.
 File `paper_journal.csv` **không sửa tay**.
+
+**Giới hạn tài khoản** (tự kiểm khi ghi lệnh, phím 7): lỗ −3R trong ngày UTC, hoặc đã 3 lệnh trong ngày, hoặc −6R trong tuần → màn hình in `ACCOUNT LIMIT REACHED` và lệnh bị gắn cờ `limit_breach`. Dừng giao dịch tới hết kỳ. `paper_score.md` đếm số lệnh vi phạm và có bảng **Board P(stop first) by bucket**: nếu Board nói 60% mà thực tế stop trước 80%, đừng tin con số đó cho setup của bạn.
 
 ## 2. Nhật ký lệnh
 

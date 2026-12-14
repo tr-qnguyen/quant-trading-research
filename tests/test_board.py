@@ -89,3 +89,28 @@ def test_short_history_profile_starts_after_min_history():
     r = pd.Series(np.random.default_rng(1).normal(0, 0.002, len(idx)), index=idx)
     assert min(state.monthly_tables(r, min_history="90D")) == pd.Timestamp("2026-05-01", tz="UTC")
     assert state.monthly_tables(r) == {}                                       # BTC default: a full 365 days
+
+
+def test_btc_sigma_uses_har_dvol_when_fresh_and_falls_back_when_stale():
+    idx = pd.date_range("2022-01-01", periods=800 * 96, freq="15min", tz="UTC")
+    rng = np.random.default_rng(6)
+    c = 30000 * np.exp(np.cumsum(rng.normal(0, 0.002, len(idx))))
+    o = np.r_[c[0], c[:-1]]
+    bars = pd.DataFrame({"open": o, "high": np.maximum(o, c) * 1.001, "low": np.minimum(o, c) * 0.999, "close": c}, index=idx)
+    now = idx[-1] + pd.Timedelta("20min")
+    h = pd.date_range(idx[0], now - pd.Timedelta("1h"), freq="h", tz="UTC")
+    dvol = pd.DataFrame({"close": 50 + rng.normal(0, 2, len(h))}, index=h)
+    d = board.compute(bars, now, LIVE, n_paths=200, check_paths=20, dvol=dvol)
+    assert d["data_ok"] and d["sigma_model"] == "HAR + DVOL"
+    assert all(np.isfinite(x["sigma"]) and x["sigma"] > 0 for x in d["vol"].values())
+    assert d["vol"]["24h"]["sigma"] == pytest.approx(0.002 * np.sqrt(96), rel=0.25)
+    old = board.compute(bars, now, LIVE, n_paths=200, check_paths=20, dvol=dvol[dvol.index < now - pd.Timedelta("1D")])
+    assert old["sigma_model"] == "seasonal EWMA" and old["notes"] and old["vol"]["24h"]["sigma"] != d["vol"]["24h"]["sigma"]
+
+
+def test_example_paths_start_at_the_close_and_follow_their_quantile_order(result):
+    _, d = result
+    paths = d["fan"]["paths"]
+    assert len(paths) == 5 and all(len(p) == board.FAN_HOURS + 1 and p[0] == d["close"] for p in paths)
+    ends = [np.mean(p[-24:]) for p in paths]
+    assert ends == sorted(ends)

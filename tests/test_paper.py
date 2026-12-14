@@ -78,3 +78,25 @@ def test_score_reports_ci_and_board_calibration():
         rows.append({**PLAN, "id": f"P{i}", "status": "CLOSED", "exit_reason": reason, "net_r": r, "mae_r": -0.5, "mfe_r": 0.8})
     text = paper.score(pd.DataFrame(rows))
     assert "win rate 50%" in text and "stop first in fact 67%" in text and "too wide" in text
+
+
+def test_account_limits_flag_the_fourth_trade_of_a_day_and_a_minus_6r_week():
+    base = {**PLAN, "status": "CLOSED"}
+    day = pd.DataFrame([{**base, "id": f"P{i}", "plan_utc": str(T0 + pd.Timedelta(minutes=i)), "net_r": -0.5} for i in range(3)])
+    assert paper.limit_breaches(day, T0 + pd.Timedelta("1h")) == ["3 trades today (limit 3)"]
+    assert paper.limit_breaches(day, T0 + pd.Timedelta("1D")) == []                      # new UTC day, same week, -1.5R
+    week = pd.DataFrame([{**base, "id": f"P{i}", "plan_utc": str(T0 + pd.Timedelta(days=i)), "net_r": -2.0} for i in range(1, 4)])
+    assert paper.limit_breaches(week, T0 + pd.Timedelta(days=4)) == ["-6.0 R this week (limit -6 R)"]   # T0 is a Monday
+    assert paper.limit_breaches(week, T0 + pd.Timedelta(days=7)) == []                                # next ISO week
+    assert paper.limit_breaches(week.iloc[:0], T0) == []
+    plan = {k: v for k, v in PLAN.items() if k in paper.PLAN and k != "id"}
+    j = paper.add_plan(day, plan, T0 + pd.Timedelta("1min"))
+    assert j.iloc[-1]["limit_breach"] == "3 trades today (limit 3)"
+
+
+def test_calibration_table_buckets_board_probability():
+    rows = [{**PLAN, "id": f"P{i}", "status": "CLOSED", "exit_reason": reason, "p_stop_first": p, "net_r": 0.0}
+            for i, (reason, p) in enumerate([("stop", 0.6), ("stop", 0.65), ("target", 0.6), ("target", 0.2)])]
+    t = paper.calibration_table(pd.DataFrame(rows))
+    assert any(l.startswith("| 0%–30% | 1 | 20% | 0%") for l in t)
+    assert any(l.startswith("| 55%–70% | 3 | 62% | 67%") for l in t)

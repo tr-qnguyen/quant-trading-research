@@ -58,6 +58,9 @@ function fanChart(box) {
       el("polygon", { points: up.concat(dn).join(" "), fill: col, "fill-opacity": op, "clip-path": `url(#${clip})` }, svg);
   }
   el("line", { x1: X(now), x2: W - R, y1: yc, y2: yc, stroke: "#9aa0a8", "stroke-width": 1, "stroke-dasharray": "2 3" }, svg);
+  for (const path of B.fan.paths || [])
+    el("polyline", { points: ft.map((tt, i) => `${X(tt).toFixed(1)},${Y(path[i]).toFixed(1)}`).join(" "), fill: "none",
+      stroke: "#e9eaec", "stroke-opacity": .55, "stroke-width": 1, "stroke-linejoin": "round" }, svg);
   el("polyline", { points: ft.map((t, i) => `${X(t).toFixed(1)},${Y(q[i][4]).toFixed(1)}`).join(" "), fill: "none",
     stroke: "#e9eaec", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
   el("polyline", { points: hist.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ") + ` ${X(now)},${Y(B.close)}`,

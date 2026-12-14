@@ -35,10 +35,12 @@ PLAN = ["id", "plan_utc", "board_utc", "side", "setup", "entry_type", "entry", "
         "risk_usd", "rr_net", "breakeven_wr", "p_stop_first", "stop_sigma", "atr15", "funding_rate", "taker", "maker",
         "slip_entry", "slip_stop_frac", "slip_stop_atr", "state_4h", "state_24h", "state_72h", "state_14d", "state_65d", "note"]
 OUTCOME = ["close_request_utc", "status", "fill_utc", "fill_price", "exit_utc", "exit_price", "exit_reason", "fees_usd",
-           "funding_usd", "net_pnl_usd", "net_r", "mae_r", "mfe_r", "settled_utc"]
+           "funding_usd", "net_pnl_usd", "net_r", "mae_r", "mfe_r", "settled_utc", "limit_breach"]
 COLUMNS = PLAN + OUTCOME
 MAX_PLAN_AGE = pd.Timedelta("10min")       # a plan must be logged while it is being made
 MAX_BOARD_AGE = pd.Timedelta("60min")      # sigma and P(stop first) refer to the board's price and time
+# Account limits (owner, 2026-12-14): stop for the UTC day at -3R or 3 trades, for the ISO week at -6R.
+LIMITS = {"day_r": -3.0, "week_r": -6.0, "day_trades": 3}
 
 
 def server_now():
@@ -48,12 +50,46 @@ def server_now():
 def read(path=JOURNAL):
     if not path.exists():
         return pd.DataFrame(columns=COLUMNS)
-    return pd.read_csv(path, dtype={"id": str, "note": str, "setup": str}, keep_default_na=True)
+    j = pd.read_csv(path, dtype={"id": str, "note": str, "setup": str, "limit_breach": str}, keep_default_na=True)
+    return j.reindex(columns=list(dict.fromkeys([*j.columns, *COLUMNS])))
 
 
 def write(j, path=JOURNAL):
     path.parent.mkdir(parents=True, exist_ok=True)
     j[COLUMNS].to_csv(path, index=False)
+
+
+def limit_breaches(j, now):
+    """Account limits already reached at `now` (plans of the same UTC day / ISO week; R of closed trades only)."""
+    t = pd.to_datetime(j.plan_utc, utc=True)
+    taken = j.status != "NOT_FILLED"
+    day = taken & (t.dt.floor("D") == now.floor("D"))
+    week = taken & (t.dt.isocalendar().week == now.isocalendar()[1]) & (t.dt.year == now.year)
+    r = pd.to_numeric(j.net_r, errors="coerce").fillna(0.0)
+    out = []
+    if day.sum() >= LIMITS["day_trades"]:
+        out.append(f"{int(day.sum())} trades today (limit {LIMITS['day_trades']})")
+    if r[day].sum() <= LIMITS["day_r"]:
+        out.append(f"{r[day].sum():+.1f} R today (limit {LIMITS['day_r']:+.0f} R)")
+    if r[week].sum() <= LIMITS["week_r"]:
+        out.append(f"{r[week].sum():+.1f} R this week (limit {LIMITS['week_r']:+.0f} R)")
+    return out
+
+
+def calibration_table(c, edges=(0.0, 0.3, 0.45, 0.55, 0.7, 1.0)):
+    """Board P(stop first) vs what happened, by probability bucket, for trades that hit stop or target."""
+    d = c[c.exit_reason.isin(["stop", "target"])]
+    if not len(d):
+        return []
+    b = pd.cut(d.p_stop_first.astype(float), edges, include_lowest=True,
+               labels=[f"{a:.0%}–{z:.0%}" for a, z in zip(edges[:-1], edges[1:])])
+    rows = []
+    for k, g in d.groupby(b, observed=True):
+        hit = int((g.exit_reason == "stop").sum())
+        lo, hi = state.wilson(hit, len(g))
+        rows.append(f"| {k} | {len(g)} | {g.p_stop_first.astype(float).mean():.0%} | "
+                    f"{hit / len(g):.0%} ({lo:.0%}–{hi:.0%}) |")
+    return ["| board P(stop first) | trades | board mean | stop first in fact (95% CI) |", "|---|---|---|---|"] + rows
 
 
 def add_plan(j, plan, now):
@@ -68,7 +104,9 @@ def add_plan(j, plan, now):
         raise ValueError(f"board is {(t - b)} old: refresh the board (menu 6) and copy the plan again")
     if plan["side"] not in ("LONG", "SHORT") or not plan["setup"] or not float(plan["qty"]) > 0:
         raise ValueError("plan needs a side, a setup name and a size > 0 (status OK on the board)")
-    row = {**{c: plan[c] for c in PLAN if c != "id"}, "id": f"P{len(j) + 1:04d}", "status": "OPEN"}
+    breach = limit_breaches(j, now)
+    row = {**{c: plan[c] for c in PLAN if c != "id"}, "id": f"P{len(j) + 1:04d}", "status": "OPEN",
+           "limit_breach": "; ".join(breach)}
     return pd.concat([j, pd.DataFrame([row])], ignore_index=True)
 
 
@@ -159,6 +197,8 @@ def score(j):
               f"- MAE mean {c.mae_r.astype(float).mean():+.2f} R · MFE mean {c.mfe_r.astype(float).mean():+.2f} R",
               f"- board P(stop first) mean {c.p_stop_first.astype(float).mean():.0%} vs stop first in fact "
               f"{stop_first[target_or_stop].mean():.0%} (trades that hit stop or target: {int(target_or_stop.sum())})",
+              f"- trades logged after an account limit was reached: {int(c.get('limit_breach', pd.Series(dtype=str)).fillna('').astype(bool).sum())}",
+              "", "## Board P(stop first) by bucket", "", *calibration_table(c),
               "", "## By setup (descriptive)", ""]
     for k, g in c.groupby("setup"):
         lines.append(f"- {k}: {len(g)} trades, win {(g.net_r > 0).mean():.0%}, mean {g.net_r.mean():+.2f} R")
@@ -203,6 +243,8 @@ def main(argv):
     if cmd == "add":
         j = add_plan(j, json.loads(_clipboard()), now)
         p = j.iloc[-1]
+        if p.limit_breach:
+            print("ACCOUNT LIMIT REACHED: " + p.limit_breach + " -- the plan is logged and flagged; stop trading for the period.")
         print(f"Logged {p.id}: {p.side} {p.setup} entry {p.entry} stop {p.stop} target {p.target} qty {p.qty} "
               f"risk {float(p.risk_usd):.2f} USDT, hold {p.hold_hours} h")
     elif cmd == "close":

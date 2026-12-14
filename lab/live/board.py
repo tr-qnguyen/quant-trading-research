@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from lab.data import binance
+from lab.data import binance, deribit
 from lab.data.store import load
 from lab.live import state
 from lab.signals.structure import atr
@@ -27,11 +27,12 @@ OUT = ROOT / "research" / "live" / "board"
 RAW = ROOT / "data" / "raw" / "live" / "board"
 A17 = ROOT / "research" / "article17" / "output"
 A18 = ROOT / "research" / "article18" / "output"
+A19 = ROOT / "research" / "article19" / "output" / "result.json"
 EVENTS = ROOT / "research" / "calendar" / "us_macro_events.csv"
 CALC_JS = Path(__file__).with_name("board_calc.js")
 # Model history requirements: BTC as article 17; QQQ and gold listed recently, shorter minimums declared in article 18.
 ASSETS = {
-    "BTC": {"symbol": "BTCUSDT", "name": "Bitcoin", "min_history": None, "cal_min_days": 180, "pool_min_days": 250,
+    "BTC": {"symbol": "BTCUSDT", "name": "Bitcoin", "min_history": None, "cal_min_days": 180, "pool_min_days": 250, "har_dvol": True,
             "evidence": "2022–2025", "eval": A17 / "eval.json", "monitor": A17 / "monitor.json", "mom": A17 / "momentum_tables_eval.json"},
     "QQQ": {"symbol": "QQQUSDT", "name": "Nasdaq-100 (QQQ)", "min_history": "90D", "cal_min_days": 60, "pool_min_days": 60,
             "evidence": "Oct–Dec 2026, exploratory", "eval": A18 / "QQQUSDT.json", "monitor": None, "mom": None},
@@ -39,6 +40,8 @@ ASSETS = {
              "evidence": "Jul–Dec 2026, exploratory", "eval": A18 / "XAUUSDT.json", "monitor": None, "mom": None},
 }
 RELEASE_NY = {"CPI": (8, 30), "NFP": (8, 30), "FOMC": (14, 0)}
+DVOL_MAX_AGE = pd.Timedelta("3h")
+EXAMPLE_Q = (0.10, 0.25, 0.50, 0.75, 0.90)
 FAN_HOURS = 120
 GRID_HOURS = (1, 4, 24, 72, 120)
 HOUR_NAME = {1: "1h", 4: "4h", 24: "24h", 72: "72h", 120: "120h"}
@@ -51,7 +54,7 @@ VN = "Asia/Ho_Chi_Minh"
 
 
 # ---------------------------------------------------------------- numbers
-def compute(bars, now, live, n_paths=5000, seed=17, check_paths=1000, asset=ASSETS["BTC"]):
+def compute(bars, now, live, n_paths=5000, seed=17, check_paths=1000, asset=ASSETS["BTC"], dvol=None):
     """Every number of the page from closed 15m bars up to `now` and live exchange facts. If L0 finds a problem the
     result holds only the problems (the page then shows no number)."""
     bars = bars[bars.index + state.BAR <= now][["open", "high", "low", "close"]]
@@ -70,16 +73,35 @@ def compute(bars, now, live, n_paths=5000, seed=17, check_paths=1000, asset=ASSE
     of = state.origin_frame(v, dvar, origins)
     year = of.index >= t - pd.Timedelta("365D")
 
+    # Article 19: for BTC the sigma shown is HAR + DVOL (calibrated) when DVOL is fresh; model B otherwise.
+    X = None
+    if asset.get("har_dvol") and dvol is not None and len(dvol) and dvol.index[-1] + pd.Timedelta("1h") >= t - DVOL_MAX_AGE:
+        x = pd.Series(r.to_numpy() ** 2 / p, index=r.index)
+        X = np.column_stack([state.har_inputs(x, of.index), np.log((deribit.known_at(dvol, of.index) / 100) ** 2)])
+    out["sigma_model"] = "HAR + DVOL" if X is not None else "seasonal EWMA"
+    if asset.get("har_dvol") and X is None:
+        out["notes"] = ["DVOL unavailable or stale: sigma from the seasonal EWMA model (article 17)"]
     vol = {}
     for name, n in state.H_BARS.items():
         a, b = state.horizon_variance(of, tables, n)
-        R, _ = state.targets(bars, of.index, n)
-        c = state.calibration(of.index, R ** 2 / b, pd.Timedelta(minutes=15 * n), min_days=asset["cal_min_days"])
-        m = year & ~np.isnan(R) & ~np.isnan(c) & ~np.isnan(b)
-        z2 = float(np.mean(R[m] ** 2 / (c[m] * b[m]))) if m.any() else float("nan")
+        R, RV = state.targets(bars, of.index, n)
+        hz = pd.Timedelta(minutes=15 * n)
+        f = b
+        if X is not None:
+            sp = b / of.v.to_numpy()
+            with np.errstate(divide="ignore", invalid="ignore"):
+                y = np.where(RV > 0, np.log(RV / sp), np.nan)
+            f = state.har_forecast(X, y, of.index, hz) * sp
+        c = state.calibration(of.index, R ** 2 / f, hz, min_days=asset["cal_min_days"])
+        m = year & ~np.isnan(R) & ~np.isnan(c) & ~np.isnan(f)
+        z2 = float(np.mean(R[m] ** 2 / (c[m] * f[m]))) if m.any() else float("nan")
         vol[name] = {"hours": n / 4, "sigma_A": math.sqrt(a[-1]), "sigma_B": math.sqrt(b[-1]), "c": float(c[-1]),
-                     "sigma": math.sqrt(c[-1] * b[-1]), "z2_365d": z2, "z2_n": int(m.sum()),
+                     "sigma": math.sqrt(c[-1] * f[-1]), "z2_365d": z2, "z2_n": int(m.sum()),
                      "grade": state.grade_z2(z2) if m.any() else "NA"}
+    if any(not np.isfinite(x["sigma"]) for x in vol.values()):
+        out["problems"].append("sigma undefined at the origin")
+        out["data_ok"] = False
+        return out
     out["vol"] = vol
 
     e = state.residuals(r, v, p)
@@ -90,6 +112,12 @@ def compute(bars, now, live, n_paths=5000, seed=17, check_paths=1000, asset=ASSE
     out["fan"] = {"hours": list(range(0, FAN_HOURS + 1)),
                   "q": [[c0] * len(Q)] + [[float(c0 * math.exp(x)) for x in np.quantile(paths[:, 4 * h - 1], Q)]
                                           for h in range(1, FAN_HOURS + 1)]}
+    # Example paths: the simulated path closest (squared distance, hourly) to each quantile track, so each line is a
+    # realistic single path that stays near the 10/25/50/75/90% band edges. Illustration only.
+    hourly = paths[:, 3:4 * FAN_HOURS:4]
+    track = np.quantile(hourly, EXAMPLE_Q, axis=0)
+    pick = [int(np.argmin(((hourly - q) ** 2).sum(1))) for q in track]
+    out["fan"]["paths"] = [[c0] + [float(c0 * math.exp(x)) for x in hourly[i]] for i in pick]
     out["hist"] = {}
     for h in (24, FAN_HOURS):
         x = paths[:, 4 * h - 1] * 100
@@ -237,7 +265,7 @@ def render(d, ev=None, mon=None, mom_tables=None, asset=ASSETS["BTC"], key="BTC"
             + (f"<div class='px'>{_f(d['close'], 1)}</div>" if d["data_ok"] else "") +
             f"<div class='meta'>{d['now']:%d %b %Y %H:%M} UTC · {now_vn:%H:%M} Vietnam<br>last closed 15m bar {d['last_bar']:%H:%M} UTC</div>"
             f"{status}</header>")
-    notes = []
+    notes = list(d.get("notes", []))
     if not clock_ok:
         notes.append(f"Local clock is {off / 1000:+.1f} s off Binance. Every time on this page uses Binance server time; "
                      "resync Windows Time before trading off your own clock.")
@@ -331,9 +359,13 @@ def render(d, ev=None, mon=None, mom_tables=None, asset=ASSETS["BTC"], key="BTC"
             "Stop-first chance comes from the simulated paths and assumes entry near the current price.</p>")
 
     live_vol = {h: {"mean": x["z2_365d"], "grade": x["grade"]} for h, x in vol.items()}
-    vrows = (validation_rows(asset["evidence"], {h: x["mean_z2"]["B_cal"] for h, x in ev["volatility"].items()} if ev else None,
-                             ev["montecarlo"] if ev else None)
-             + (validation_rows("Dec 2025 – Dec 2026", {h: x["mean_z2"]["B_cal"] for h, x in mon["volatility"].items()},
+    har = d.get("sigma_model") == "HAR + DVOL"
+    a19 = _json(A19) if har else None
+    vrows = ((validation_rows("2023–2025, HAR + DVOL σ", {h: x["z2_model"] for h, x in a19["C2_vs_B"].items()}, None) if a19 else [])
+             + validation_rows(asset["evidence"] + (", EWMA σ" if har else ""),
+                               {h: x["mean_z2"]["B_cal"] for h, x in ev["volatility"].items()} if ev else None,
+                               ev["montecarlo"] if ev else None)
+             + (validation_rows("Dec 2025 – Dec 2026, EWMA σ", {h: x["mean_z2"]["B_cal"] for h, x in mon["volatility"].items()},
                                 mon["montecarlo"]) if mon else [])
              + validation_rows("last 365 days", live_vol, _grade_mc(d["check_live"])))
     checks = ("<table><thead><tr><th>Sample</th><th>h</th><th class='n'>Size check z²</th><th class='n'>80% band</th>"
@@ -347,13 +379,22 @@ def render(d, ev=None, mon=None, mom_tables=None, asset=ASSETS["BTC"], key="BTC"
                          f"<td class='n'>{_f(x['c'])}</td><td class='n'>{_pc(x['sigma'], 2)}</td></tr>" for h, x in vol.items()) +
                  "</tbody></table><p class='cap'>Session-aware σ: EWMA of 15m returns scaled by the usual volatility of each "
                  "15-minute slot of the week (New York hours are the busiest). Board σ = session-aware σ × calibration factor, "
-                 "the factor being the average realised/forecast ratio of the last 365 days. Method and tests: research/article17.</p>")
+                 "the factor being the average realised/forecast ratio of the last 365 days. Method and tests: research/article17."
+                 + (" Board σ now comes from HAR + DVOL instead: the 1-, 7- and 30-day realised volatility (session-adjusted) plus "
+                    "Deribit's implied volatility index, refitted monthly, then calibrated the same way. It beat the session-aware "
+                    "model at every horizon in 2023–2025 (research/article19). The simulated paths still use the session-aware model."
+                    if har else "") + "</p>")
 
     body = (head + note_html + f"<section class='tiles'>{tiles}</section>"
             + context_cards(ctx, key, c0, vol) +
             "<section class='card'><h2>Price: last 5 days and 5,000 simulated paths for the next 5</h2>"
             "<div id='fan' class='chart'></div><div class='legend'><span><i class='sw b50'></i>50%</span><span><i class='sw b80'></i>80%</span>"
-            "<span><i class='sw b90'></i>90%</span><span><i class='sw b98'></i>98% of paths</span><span><i class='sw med'></i>median</span></div></section>"
+            "<span><i class='sw b90'></i>90%</span><span><i class='sw b98'></i>98% of paths</span><span><i class='sw med'></i>median</span>"
+            "<span><i class='sw ex'></i>example paths</span></div><p class='cap'>Example paths: 5 of the 5,000 simulations, each one "
+            "the path that stays closest to the 10, 25, 50, 75 or 90% line. They show how price typically wanders, with "
+            "pullbacks on the way; no single path is a forecast." + (" Bands and paths come from the session-aware model; the σ "
+            "table uses HAR + DVOL (scaling the paths to it did not pass its test, research/article20)." if d.get("sigma_model") == "HAR + DVOL" else "")
+            + "</p></section>"
             "<div class='grid2'><section class='card'><h2>Expected move by horizon</h2>" + move + "</section>"
             "<section class='card'><h2>Where price may end</h2><div class='seg' id='distseg'><button data-h='24' class='on'>24h</button>"
             "<button data-h='120'>5 days</button></div><div id='dist' class='chart'></div><div id='distcap' class='cap'></div></section></div>"
@@ -442,12 +483,20 @@ def main():
         hist = load(f"{a['symbol']}_last_15m", include_holdout=True)[["open", "high", "low", "close"]]  # see article 17/18 notes
         new = binance.fetch_klines_api(a["symbol"], "15m", hist.index[-1] + state.BAR, now, "last", raw_dir / key)
         bars[key] = pd.concat([hist, new[["open", "high", "low", "close"]]])
+    dvol = load("BTC_DVOL_1h", include_holdout=True)
+    try:
+        fresh = deribit.fetch_dvol(dvol.index[-1], now, raw_dir / "dvol")
+        dvol = pd.concat([dvol, fresh[fresh.index + pd.Timedelta("1h") <= now]])
+        dvol = dvol[~dvol.index.duplicated(keep="last")]
+    except OSError as e:                                    # network: board falls back to model B (shown on the page)
+        print("DVOL fetch failed:", e)
     events_json = _json(A18 / "events.json")
     ctx = {"now": now, "events": upcoming_events(now), "event_ratios": (events_json or {}).get("events"),
            "corr": cross_asset({k: b.close for k, b in bars.items()}, now)}
     OUT.mkdir(parents=True, exist_ok=True)
     for key, a in ASSETS.items():
-        d = compute(bars[key], now, {"clock_offset_ms": offset, **live_facts(a["symbol"], raw_dir / key, now)}, asset=a)
+        d = compute(bars[key], now, {"clock_offset_ms": offset, **live_facts(a["symbol"], raw_dir / key, now)}, asset=a,
+                    dvol=dvol if a.get("har_dvol") else None)
         (raw_dir / key / "board.json").write_text(json.dumps({k: v for k, v in d.items() if k != "calc"}, default=str), encoding="utf-8")
         page = render(d, _json(a["eval"]), _json(a["monitor"]), _json(a["mom"]), asset=a, key=key, ctx=ctx)
         (OUT / f"{key}_{now.tz_convert(VN):%Y-%m-%d_%H%M}.html").write_text(page, encoding="utf-8")
