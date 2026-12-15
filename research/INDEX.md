@@ -75,3 +75,6 @@ Until they are, treat them as unverified, neither confirmed nor disproven.
 - Board model studies: `article17/` (evaluation), `article20/` (σ scaling), `article21/` (tail challengers), `article22/` (touch probability M1 vs M0, board error vs reality), `article23/` (corrected EVT). All kept M0.
 - Dated status / plan snapshots from 2026-12-09 to 2026-12-14 moved to `research/notes/`; H1-R audits to `research/h1r/`.
 - Data integrity of every active dataset: `python -m research.data_quality.active_check` → `data_quality/active_check_<date>.md`.
+- L2 and order flow (late 2026-12-15): coverage `data_quality/l2_coverage.md` (daily, `python -m research.data_quality.l2_coverage`), feature definitions `orderflow/features.md`, validation `orderflow/feature_validation_20261215.md`, milestone report `notes/l2_milestone_20261215.md`.
+- SRL2-v0 (liquidity sweep → reclaim → order flow): rules `journal/strategy_SRL2_v0.md`, preregistration `journal/SRL2_v0_preregistration.md`, hashes `journal/prereg_registry.csv`. Article 14 step 3 readiness: `article14/readiness_l2.md` (BLOCKED on data).
+- Drafts awaiting the owner's approval (nothing run): `article24/design.md` (best-quote order flow on bookTicker 2023–24), `article25/design.md` (ML plan evaluator vs M0 / M1). ML review: `ml/ml_audit_20261215.md` (verdict PREPARE DATA FIRST).

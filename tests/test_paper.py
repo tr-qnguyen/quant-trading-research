@@ -100,3 +100,105 @@ def test_calibration_table_buckets_board_probability():
     t = paper.calibration_table(pd.DataFrame(rows))
     assert any(l.startswith("| 0%–30% | 1 | 20% | 0%") for l in t)
     assert any(l.startswith("| 55%–70% | 3 | 62% | 67%") for l in t)
+
+
+# ---------- cost split, lifecycle, audit trail, evaluation ----------
+
+def test_net_equals_gross_minus_slippage_fees_and_funding_for_every_exit_type():
+    f = pd.DataFrame({"rate": [0.0001], "mark_price": [100.0]}, index=pd.DatetimeIndex([pd.Timestamp("2026-12-14 12:30", tz="UTC")]))
+    cases = [(PLAN, minutes([[100, 101, 99.5, 100.5], [100.5, 100.6, 98.5, 98.6], [98.6, 99, 97.5, 98]])),   # stop
+             (PLAN, minutes([[100, 100.2, 99.8, 100], [96, 105, 95, 104]])),                                 # gapped stop
+             ({**PLAN, "entry_type": "maker", "entry": 99.0}, minutes([[100, 100.5, 98.9, 99.5], [99.5, 104.5, 99.4, 104]])),
+             (PLAN, minutes([[100, 100.5, 99.5, 100]] * 70))]                                                # time exit
+    for p, last in cases:
+        r = paper.settle(p, last, last, f, T0 + pd.Timedelta("2h"))
+        assert r["status"] == "CLOSED" and r["slippage_usd"] >= 0
+        assert r["net_pnl_usd"] == pytest.approx(r["gross_pnl_usd"] - r["slippage_usd"] - r["fees_usd"] - r["funding_usd"])
+    gapped = paper.settle(PLAN, cases[1][1], cases[1][1], NO_FUNDING, T0 + pd.Timedelta("2h"))
+    assert gapped["gross_pnl_usd"] == pytest.approx((96 - 100) * 2)           # GROSS uses the gapped open, not the stop
+
+
+def test_short_costs_have_the_right_sign():
+    p = {**PLAN, "side": "SHORT", "stop": 102.0, "target": 96.0}
+    last = minutes([[100, 100.2, 99.0, 99.5], [99.5, 99.6, 95.5, 96]])
+    r = paper.settle(p, last, last, NO_FUNDING, T0 + pd.Timedelta("2h"))
+    assert r["exit_reason"] == "target" and r["gross_pnl_usd"] == pytest.approx((100 - 96) * 2)
+    assert r["slippage_usd"] == pytest.approx(100 * 0.0001 * 2)
+
+
+def test_session_from_new_york_hours_with_daylight_saving():
+    assert paper.session_of(pd.Timestamp("2026-12-14 12:00", tz="UTC")) == "ny"           # 07:00 NY (winter)
+    assert paper.session_of(pd.Timestamp("2026-07-14 13:45", tz="UTC")) == "ny"           # 09:45 NY (summer)
+    assert paper.session_of(pd.Timestamp("2026-12-14 15:00", tz="UTC")) == "other"        # 10:00 NY, killzone ends
+    assert paper.session_of(pd.Timestamp("2026-12-14 08:00", tz="UTC")) == "london"       # 03:00 NY
+    assert paper.session_of(pd.Timestamp("2026-12-15 02:00", tz="UTC")) == "asia"         # 21:00 NY
+    assert paper.session_of(pd.Timestamp("2026-12-14 22:00", tz="UTC")) == "other"
+
+
+def test_lifecycle_log_settle_and_closed_trade_is_locked_except_through_amend(tmp_path):
+    path, audit = tmp_path / "j.csv", tmp_path / "audit.csv"
+    plan = {**{k: v for k, v in PLAN.items() if k not in ("id", "close_request_utc")}, "strategy_version": "SRL2-v0",
+            "setup_evidence": "swept PDL 99.2, closed 99.9", "orderflow_ref": "2026-12-14/12_1797.jsonl.gz@1797",
+            "rule_check": "ok"}
+    j = paper.add_plan(paper.read(path), plan, T0 + pd.Timedelta("1min"))
+    assert j.iloc[0].status == "OPEN" and j.iloc[0].session == "ny" and j.iloc[0].strategy_version == "SRL2-v0"
+    paper.write(j, path)
+    last = minutes([[100, 101, 99.5, 100.5], [100.5, 100.6, 98.5, 98.6], [98.6, 99, 97.5, 98]])
+    res = paper.settle(paper.read(path).iloc[0].to_dict(), last, last, NO_FUNDING, T0 + pd.Timedelta("2h"))
+    j = paper.read(path)
+    for k, v in res.items():
+        j.loc[0, k] = v
+    paper.write(j, path)                                        # OPEN -> CLOSED is allowed
+    j = paper.read(path)
+    tampered = j.copy()
+    tampered.loc[0, "net_r"] = 2.0
+    with pytest.raises(ValueError, match="audit"):
+        paper.write(tampered, path)
+    with pytest.raises(ValueError, match="audit"):
+        paper.write(j.iloc[0:0], path)                         # deleting a closed trade is an edit too
+    j2, done = paper.amend(j, "P0001", "note", "fat finger on stop", "owner note", T0 + pd.Timedelta("3h"), audit)
+    paper.write(j2, path, audited=[done])
+    assert paper.read(path).iloc[0].note == "fat finger on stop"
+    log = pd.read_csv(audit)
+    assert log.iloc[0].column == "note" and log.iloc[0].reason == "owner note"
+    with pytest.raises(ValueError):
+        paper.amend(j, "P0001", "note", "x", "", T0, audit)      # no reason, no amendment
+
+
+def test_evaluation_metrics_on_known_trades():
+    rows = []
+    for i, (r, pnl, g, sl, fe, sess) in enumerate([(1.0, 10.0, 12.0, 1.0, 1.0, "ny"), (-1.0, -10.0, -8.0, 1.0, 1.0, "london"),
+                                                   (2.0, 20.0, 22.0, 1.0, 1.0, "ny"), (-1.0, -10.0, -8.0, 1.0, 1.0, "ny")]):
+        rows.append({**PLAN, "id": f"P{i}", "status": "CLOSED", "exit_utc": f"2026-12-1{i} 12:00", "exit_reason": "target",
+                     "net_r": r, "net_pnl_usd": pnl, "gross_pnl_usd": g, "slippage_usd": sl, "fees_usd": fe,
+                     "funding_usd": 0.0, "risk_usd": 10.0, "mae_r": -0.5, "mfe_r": 1.0, "session": sess,
+                     "rule_check": "ok" if i < 3 else "stop moved"})
+    text = "\n".join(paper.evaluate(pd.DataFrame(rows)))
+    assert "expectancy +0.25 R" in text and "profit factor 1.50" in text and "win rate 50%" in text
+    assert "max drawdown 1.0 R" in text
+    assert "| GROSS (no fees, slippage, funding) | +0.45 |" in text and "| NET, fees and slippage x2 | +0.05 |" in text
+    assert "all rules met on 3" in text and "| london | 1 |" in text
+    assert paper.max_drawdown_r([1, -1, -1, 2]) == 2.0 and paper.max_drawdown_r([-1]) == 1.0
+
+
+def test_research_fields_are_asked_and_l2_reference_points_at_the_file_holding_the_plan_moment(tmp_path):
+    import os
+    ms = T0.value // 1_000_000
+    day = tmp_path / "BTCUSDT" / "2026-12-14"
+    day.mkdir(parents=True)
+
+    def raw(name, last_write_ms):
+        f = day / name
+        f.write_bytes(b"")
+        os.utime(f, (last_write_ms / 1000, last_write_ms / 1000))
+
+    raw(f"12_{ms - 3_000_000}.jsonl.gz", ms - 60_000)        # older connection, died before the plan
+    raw(f"12_{ms - 30_000}.jsonl.gz", ms + 600_000)          # the one writing at plan time
+    raw(f"12_{ms + 60_000}.jsonl.gz", ms + 900_000)          # opened after the plan
+    raw(f"13_{ms - 30_000}.jsonl.gz", ms + 4_000_000)        # same connection, next hour (still being written)
+    answers = iter(["SRL2-v0", "swept PDL", "ok"])
+    plan = paper.ask_research_fields({"plan_utc": str(T0)}, ask=lambda _: next(answers), out=tmp_path)
+    assert (plan["strategy_version"], plan["setup_evidence"], plan["rule_check"]) == ("SRL2-v0", "swept PDL", "ok")
+    assert plan["orderflow_ref"] == f"2026-12-14/12_{ms - 30_000}.jsonl.gz@{ms}"
+    (day / f"12_{ms - 30_000}.jsonl.gz").unlink()             # recorder down at plan time, up again later
+    assert paper.l2_ref(T0, tmp_path) == ""

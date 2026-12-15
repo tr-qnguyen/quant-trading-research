@@ -71,6 +71,57 @@ python -m research.article9.run      # rebuilds one article's report from the lo
 Raw and processed data are not in the repository; article 6 also needs the aggTrades archive
 (`python -m lab.data.aggtrades --symbol BTCUSDT`, about 34 GB).
 
+## Operations (research platform, no live trading)
+
+Scheduled by `lab/live/install_derivs_tasks.ps1` (Windows Task Scheduler, current user):
+
+| task | command | what it does |
+|---|---|---|
+| liquidation stream | `python -m lab.data.derivs_collector ws` | Binance `!forceOrder@arr` snapshots, heartbeat every minute in `ws_sessions` |
+| daily sync | `python -m lab.data.derivs_collector sync` | open interest 5m (Binance keeps 30 days), funding, fundingInfo; append-only SQLite with raw JSON |
+| board | `python -m lab.live.board --auto` (every 15 min) | rebuilds `research/live/board/latest_{BTC,QQQ,GOLD}.html` |
+| BTC order book (L2) | `python -m lab.data.l2_recorder` (watchdog every 15 min) | `btcusdt@depth@100ms` diffs + hourly REST snapshots, raw gzip per connection per hour in `data/raw/binance_l2/`, gaps, sessions and heartbeat logs (`heartbeats.csv`: one row a minute, so a killed process still counts as covered) |
+
+Health and data checks (all read-only):
+
+```
+python -m lab.data.collector_health              # per-instrument status -> research/data_quality/collector_health.md
+python -m lab.data.derivs_collector report       # coverage, holes, last runs -> research/data_quality/binance_derivs_health.md
+python -m research.data_quality.active_check     # integrity of every active dataset
+python -m research.data_quality.known_issues     # known data issues and their measured impact
+python -m research.data_quality.qqq_duka_check   # QQQ Dukascopy files and sessions (after dukascopy_export)
+python -m lab.data.l2_recorder --status         # is the L2 recorder writing now
+python -m lab.data.l2_book normalize --day YYYY-MM-DD   # rebuild the book from raw -> data/processed/l2 (levels + 1 s book)
+python -m research.data_quality.l2_benchmark     # L2 storage, CPU / memory, coverage, sequence breaks, rebuild accuracy
+python -m research.data_quality.l2_coverage      # daily L2 coverage: expected / recorded / valid time, gaps, clock lag, GB
+python -m research.orderflow.validate_features   # aggTrades vs klines, trade-to-book time join, OFI check (exploratory)
+```
+
+Statuses (`lab/data/gate.py`, shared by the data gate and collector health): HEALTHY, DEGRADED (usable with a
+warning), STALE (too old), INVALID (not fit for use), UNSUPPORTED (the venue does not offer that dataset). The board
+runs the gate on each asset's bars before any calculation and shows no number on STALE or INVALID; each page lists the
+data status, collector status per dataset, the actual data time, model version, forecast time and horizons, and the
+confirmed tail-risk warning (BTC only, articles 21–23). A page older than 20 minutes greys itself out in the browser.
+Collector problems do not block the board: its numbers come from klines, not from open interest or liquidations.
+
+The L2 book is rebuilt from raw only (Binance snapshot + diff rules): a sequence break or crossed book marks the book
+invalid from the last good event until the next snapshot resyncs it; invalid seconds are absent, never carried
+forward. The machine being off loses L2 and liquidation data for good (Binance offers no history of either).
+Coverage (valid book time / time since recording began) is not accuracy (mismatches inside valid time); the coverage
+report keeps them apart. The recorder may use at most 150 GB for raw L2 and always leaves 20 GB free on the disk: when
+either limit is reached it stops writing and says so in `heartbeat.json`, `sessions.csv` and collector health (which
+warns 30 days ahead); it never deletes data. The local clock can drift: join L2 to trades through the exchange time E
+carried by every event (`l2_book.replay_window(...)["lag_by_minute"]`), never through local time alone.
+`l2_book.replay_window(symbol, start_ms, end_ms)` rebuilds the book for any period (2 h warm-up) to re-check features
+or investigate an anomaly.
+
+Paper trading (`python -m lab.live.paper add | close | settle`) never sends orders. Plans are logged before the outcome;
+outcomes come from Binance 1-minute bars (mark-price stops, real funding events); closed trades change only through
+`paper.amend`, which writes `research/journal/paper_audit.csv`. The first studied setup is specified in
+`research/journal/strategy_SRL2_v0.md`; its evaluation plan is preregistered in
+`research/journal/SRL2_v0_preregistration.md`. Both are hashed in `research/journal/prereg_registry.csv` and
+`tests/test_prereg_registry.py` fails if either changes: a change is a new version, never an edit.
+
 ## Status
 
 No strategy tested so far has shown a tradable edge after costs, and the holdout remains unopened. The positive

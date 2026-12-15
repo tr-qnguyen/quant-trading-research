@@ -148,3 +148,33 @@ def test_page_carries_build_time_for_the_browser_stale_check_and_no_status_tag(r
     page = board.render(d, ctx=None)
     assert f"data-built='{int(d['now'].timestamp() * 1000)}'" in page and "classList.add('stale')" in page
     assert "class='status" not in page
+
+
+def test_each_asset_shows_data_and_collector_status_times_model_and_tail_warning(result):
+    _, d = result
+    h = {"status": "DEGRADED", "oi_5m": {"status": "HEALTHY", "why": "fresh", "last_success_ms": 0, "last_data_ms": 0},
+         "funding": {"status": "HEALTHY", "why": "fresh", "last_success_ms": 0, "last_data_ms": 0},
+         "liquidations": {"status": "DEGRADED", "why": "stream down 60 min", "heartbeat_ms": 0}}
+    btc = board.render(d, ctx={"now": d["now"], "events": [], "health": {"BTCUSDT": h}}, key="BTC")
+    for text in ("Data quality", "Actual data time", "Collector", "open interest <b class=''>HEALTHY</b>",
+                 "liquidations <b class='g-amber'>DEGRADED</b>", board.MODEL_VERSION, "horizons 1h–120h",
+                 "3σ drop within 3–5 days"):
+        assert text in btc
+    qqq = board.render(d, asset=board.ASSETS["QQQ"], key="QQQ", ctx={"now": d["now"], "events": [], "health": {"QQQUSDT": {"status": "INVALID", "why": "collector database not found"}}})
+    assert "not tested for this asset" in qqq and "collector database not found" in qqq
+
+
+def test_no_reference_price_degrades_with_a_note_but_numbers_stay(result):
+    _, d = result
+    assert d["gate"]["status"] == "DEGRADED"                  # LIVE has no mark_price
+    page = board.render(d)
+    assert d["data_ok"] and "Data quality DEGRADED" in page and "not checked" in page and "<script>" in page
+
+
+def test_gate_blocks_numbers_for_stale_or_unsupported_data(bars):
+    stale = board.compute(bars, bars.index[-1] + pd.Timedelta("3h"), LIVE)
+    page = board.render(stale)
+    assert not stale["data_ok"] and stale["gate"]["status"] == "STALE" and "<b class='g-red'>STALE</b>" in page
+    other = {**board.ASSETS["BTC"], "symbol": "ETHUSDT"}
+    d = board.compute(bars, bars.index[-1] + pd.Timedelta("20min"), LIVE, asset=other)
+    assert not d["data_ok"] and any("instrument_support" in p for p in d["problems"])

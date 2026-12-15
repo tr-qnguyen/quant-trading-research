@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from lab.data import binance, deribit
+from lab.data import binance, collector_health, deribit, gate
 from lab.data.store import load
 from lab.live import state
 from lab.signals.structure import atr
@@ -58,6 +58,10 @@ COSTS = {"taker": 0.0005, "maker": 0.0002, "slip_entry": 0.0001, "slip_stop_frac
          "liq_buffer_atr": 1.0}                    # SPEC section 4 defaults approved by the owner 2026-12-04
 MMR = 0.004                                        # SPEC: tier-1 public table; not checked on the account (UNVERIFIED)
 VN = "Asia/Ho_Chi_Minh"
+MODEL_VERSION = "M0 · seasonal EWMA + filtered historical simulation (article 17; kept after articles 21–23)"
+# Tail-risk problems confirmed by a test; an asset without an entry has had no tail test (articles 21-23: BTC only).
+TAIL_WARNING = {"BTC": "Confirmed (articles 21–23): a 3σ drop within 3–5 days happened 3–10 times more often "
+                       "than the simulated paths say, and the 1% loss line was crossed 2–3% of the time in 2025–26."}
 
 
 # ---------------------------------------------------------------- numbers
@@ -65,8 +69,12 @@ def compute(bars, now, live, n_paths=5000, seed=17, check_paths=1000, asset=ASSE
     """Every number of the page from closed 15m bars up to `now` and live exchange facts. If L0 finds a problem the
     result holds only the problems (the page then shows no number)."""
     bars = bars[bars.index + state.BAR <= now][["open", "high", "low", "close"]]
+    g = gate.check_bars(bars, now, asset["symbol"], mark_price=live.get("mark_price"),
+                        min_days=int(pd.Timedelta(asset["min_history"] or "365D").days))
     out = {"now": now, "last_bar": bars.index[-1], "clock_offset_ms": live["clock_offset_ms"],
-           "problems": state.bar_problems(bars, now), "data_ok": False}
+           "problems": state.bar_problems(bars, now), "data_ok": False, "gate": g}
+    if not out["problems"]:
+        out["problems"] = gate.reasons(g)        # gate checks bar_problems does not cover (schema, support, history)
     if out["problems"]:
         return out
     r, tables, p, v, dvar = state.build_model(bars, min_history=asset["min_history"])
@@ -275,7 +283,10 @@ def render(d, ev=None, mon=None, mom_tables=None, asset=ASSETS["BTC"], key="BTC"
     if ctx and ctx.get("collector"):
         text, ok = ctx["collector"]
         head += f"<div class='colline{'' if ok else ' g-amber'}'>{html.escape(text)}</div>"
+    head += health_strip(d, asset, key, ctx)
     notes = list(d.get("notes", []))
+    if d.get("gate") and d["gate"]["status"] == gate.DEGRADED:
+        notes.append("Data quality DEGRADED: " + "; ".join(html.escape(x) for x in gate.reasons(d["gate"], {gate.DEGRADED})))
     if not clock_ok:
         notes.append(f"Local clock is {off / 1000:+.1f} s off Binance. Every time on this page uses Binance server time; "
                      "resync Windows Time before trading off your own clock.")
@@ -425,6 +436,45 @@ def render(d, ev=None, mon=None, mom_tables=None, asset=ASSETS["BTC"], key="BTC"
     return _page(body, script, d["now"])
 
 
+def _st(status):
+    cls = {gate.DEGRADED: "g-amber", gate.STALE: "g-red", gate.INVALID: "g-red"}.get(status, "")
+    return f"<b class='{cls}'>{status}</b>"
+
+
+def _ago(ms, now):
+    return "never" if ms is None else f"{(pd.Timestamp(now).timestamp() * 1000 - ms) / 3_600_000:.1f} h ago"
+
+
+def health_strip(d, asset, key, ctx):
+    """Per-asset facts: data gate status, collector status per dataset, data and forecast times, model, tail warning."""
+    g = d.get("gate")
+    rows = [("Data quality", _st(g["status"]) + (f" <span class='dim'>({html.escape('; '.join(gate.reasons(g, {gate.STALE, gate.INVALID})))})</span>"
+                                                 if g["status"] in gate.BLOCKING else "") if g else "–"),
+            ("Actual data time", f"last closed 15m bar ended {g['last_bar_end']:%Y-%m-%d %H:%M} UTC" if g and g["last_bar_end"] is not None else "–"),
+            ("Built", f"{d['now']:%Y-%m-%d %H:%M} UTC from Binance klines fetched now")]
+    h = ((ctx or {}).get("health") or {}).get(asset["symbol"])
+    if h:
+        parts = []
+        for name, label in (("oi_5m", "open interest"), ("funding", "funding"), ("liquidations", "liquidations"),
+                            ("order_book", "order book (L2)")):
+            x = h.get(name)
+            if not x:
+                continue
+            when = (f", last data {_ago(x.get('last_data_ms') or x.get('last_event_ms'), d['now'])}"
+                    f", last ok sync {_ago(x['last_success_ms'], d['now'])}" if "last_success_ms" in x else
+                    f", heartbeat {_ago(x.get('heartbeat_ms'), d['now'])}" if "heartbeat_ms" in x else "")
+            parts.append(f"{label} {_st(x['status'])} <span class='dim'>({html.escape(x['why'])}{when})</span>")
+        rows.append(("Collector", _st(h["status"]) + (" · " + " · ".join(parts) if parts else
+                                                      f" <span class='dim'>({html.escape(h.get('why', ''))})</span>")))
+    rows.append(("Model", html.escape(MODEL_VERSION) + (f"; σ table: {d['sigma_model']}" if d.get("sigma_model") else "")))
+    if d.get("data_ok"):
+        rows.append(("Forecast", f"from {d['origin']:%Y-%m-%d %H:%M} UTC, horizons 1h–{FAN_HOURS}h"))
+    tail = TAIL_WARNING.get(key)
+    rows.append(("Tail risk", f"<span class='g-amber'>{tail}</span>" if tail else
+                 "<span class='dim'>not tested for this asset (articles 21–23 cover BTC only)</span>"))
+    return "<dl class='facts'>" + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows) + "</dl>"
+
+
 def context_cards(ctx, key, c0, vol):
     """US releases of the next 7 days (with the BTC event ratios of article 18) and cross-asset correlations."""
     if not ctx:
@@ -517,6 +567,7 @@ def live_facts(symbol, raw_dir, now):
     info = binance._api_json("/fapi/v1/exchangeInfo", {}, RAW / "exchangeInfo" / f"{now:%Y%m%d}")
     f = {x["filterType"]: x for x in next(s for s in info["symbols"] if s["symbol"] == symbol)["filters"]}
     return {"funding_rate": float(prem["lastFundingRate"]), "funding_interval_h": float(interval_h),
+            "mark_price": float(prem["markPrice"]),
             "step": float(f["LOT_SIZE"]["stepSize"]), "min_qty": float(f["LOT_SIZE"]["minQty"]),
             "min_notional": float(f["MIN_NOTIONAL"]["notional"])}
 
@@ -547,7 +598,8 @@ def main(auto=False):
         print("DVOL fetch failed:", e)
     events_json = _json(A18 / "events.json")
     ctx = {"now": now, "events": upcoming_events(now), "event_ratios": (events_json or {}).get("events"),
-           "corr": cross_asset({k: b.close for k, b in bars.items()}, now), "collector": collector_status(now)}
+           "corr": cross_asset({k: b.close for k, b in bars.items()}, now), "collector": collector_status(now),
+           "health": collector_health.health(DERIVS_DB, [a["symbol"] for a in ASSETS.values()], int(now.timestamp() * 1000))}
     OUT.mkdir(parents=True, exist_ok=True)
     for key, a in ASSETS.items():
         d = compute(bars[key], now, {"clock_offset_ms": offset, **live_facts(a["symbol"], raw_dir / key, now)}, asset=a,

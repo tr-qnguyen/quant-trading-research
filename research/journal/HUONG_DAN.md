@@ -7,11 +7,12 @@ Mọi thứ mở từ **một file: `Trading.cmd` trên Desktop**.
 | 2 | Mở nhật ký lệnh (Excel) |
 | 3 | Chấm điểm nhật ký |
 | 4 | Mở file hướng dẫn + checklist này |
-| 5 | Kiểm tra bộ ghi L2 còn chạy không |
+| 5 | Sức khoẻ collector: L2, liquidation, OI, funding, dung lượng đĩa (mở `collector_health.md`) |
 | 6 | Market State Board BTC / QQQ / vàng (tab trên cùng): biến động, Monte Carlo, sự kiện Mỹ, tương quan, máy tính lệnh |
 | 7 | Paper: dán kế hoạch vừa copy từ Board vào nhật ký paper |
 | 8 | Paper: đóng (hoặc huỷ) một lệnh paper ngay bây giờ |
 | 9 | Paper: tính kết quả các lệnh + chấm điểm |
+| W | Kiểm tra dữ liệu hằng tuần: báo cáo coverage L2 (~4 phút cho mỗi ngày mới) |
 | 0 | Thoát |
 
 Mục đích: kiểm chứng **kỹ năng đọc thị trường của bạn** (phần luật lập trình không bắt được) bằng số liệu thật.
@@ -71,6 +72,7 @@ Báo cáo tự in giờ mở cửa đúng của hôm đó, không cần nhớ b�
 
 | Chỗ | Ý nghĩa | Dùng để làm gì |
 |---|---|---|
+| **Khung trạng thái (đầu trang)** | Data quality: HEALTHY = dữ liệu đạt cả 10 kiểm tra; DEGRADED = dùng được nhưng có cảnh báo; STALE = dữ liệu quá cũ; INVALID = không dùng được. Collector: trạng thái OI / funding / liquidation của từng mã. Kèm giờ của nến cuối, phiên bản model, giờ dự báo và cảnh báo đuôi (BTC) | STALE hoặc INVALID: trang không hiện số, đừng giao dịch theo trang. DEGRADED: đọc dòng cảnh báo vàng trước. Collector lỗi không làm sai số trên trang (số lấy từ nến), chỉ là dữ liệu OI / liquidation đang thiếu |
 | **Typical move · 4h: ±2.7%** | Giá thường dao động trong khoảng này trong 4 giờ tới. Cứ 3 lần thì khoảng 2 lần giá kết thúc trong dải đó | Stop đặt gần hơn mức này nhiều thì dễ bị quét bởi dao động bình thường |
 | **Volatility regime** | Biến động hiện tại so với 365 ngày qua (Quiet / Normal / Elevated / Extreme) | Elevated hoặc Extreme: giảm khối lượng hoặc nới stop |
 | **Biểu đồ quạt** | Bên trái là giá thật 5 ngày qua; bên phải là 5,000 đường giá mô phỏng cho 5 ngày tới. Dải đậm chứa 50% số đường, dải nhạt nhất chứa 98% | Xem giá có thể đi xa tới đâu. Quạt đối xứng nghĩa là mô hình không đoán hướng |
@@ -112,6 +114,13 @@ Mỗi lệnh ~15 giây, kết quả do máy tính từ nến 1 phút Binance —
    Board phải báo **OK** (REJECT = sửa kế hoạch trước).
 2. Bấm **Copy plan → paper journal**, rồi phím **7** trong 10 phút. Kế hoạch được ghi kèm giờ server, σ, P(stop trước),
    trạng thái thị trường. Board cũ hơn 60 phút → mở lại Board (phím 6).
+   Máy hỏi thêm 3 dòng (Enter = bỏ trống): `strategy_version` (vd. `SRL2-v0`, luật ở `strategy_SRL2_v0.md`),
+   `setup_evidence` (mức bị quét, low/close của nến), `rule_check` (`ok` hoặc luật chưa đạt). File L2 đang ghi được tự
+   gắn vào `orderflow_ref` để dựng lại sổ lệnh đúng lúc đó; trống = lúc đó không có L2 → không phải lệnh SRL2 hợp lệ.
+   Với SRL2, gõ `setup_evidence` theo dạng `key=value; ...` với đủ 5 khoá, ví dụ:
+   `level=PDL 47210.5; sweep=low 47180.2; reclaim=close 47230.0; of1=delta -350 (p75 210); of2=imb 0.12`.
+   Thiếu khoá → lệnh vẫn được ghi nhưng `evidence_check` = `missing: ...` và bị tính là vi phạm luật. Spread lúc ghi
+   (`spread_bp`, từ bookTicker Binance) và `instrument` được máy tự điền.
 3. Muốn thoát sớm / huỷ lệnh limit chưa khớp: phím **8**, gõ mã lệnh (vd. P0003).
 4. Cuối ngày: phím **9** → kết quả từng lệnh + `research\journal\paper_score.md`.
 
@@ -158,8 +167,36 @@ File `paper_journal.csv` **không sửa tay**.
 - Mỗi tuần: chạy chấm điểm, đọc lại các lệnh `followed_plan = N`.
 - Khoảng tháng 3/2027:
   - ~100 lệnh nhật ký, và ~3 tháng dữ liệu L2 tự ghi.
-  - Hai bài test thật: kỹ năng của bạn (nhật ký) và heatmap theo luật (L2).
+  - Bài test thật: kỹ năng của bạn (nhật ký, ~100 lệnh). L2 theo luật SRL2 chưa test được (xem
+    `research/article14/readiness_l2.md`); bài 24 (bookTicker) và bài 25 (ML) là bản nháp chờ bạn duyệt.
   - Rủi ro thật trong giai đoạn này: **0.25–0.5% mỗi lệnh**, hoặc chỉ paper.
+
+## 3a. Vận hành vài tháng không có Claude (từ 2026-12-15)
+
+Máy tự làm (Task Scheduler, chỉ khi máy bật và bạn đã đăng nhập): Board 15 phút/lần, bộ ghi L2, luồng liquidation,
+đồng bộ OI/funding mỗi ngày. Máy không tự ngủ khi cắm sạc (đã chỉnh 2026-12-15); dùng pin thì vẫn ngủ sau 4 giờ.
+
+**Mỗi ngày (10 giây):** nhìn dòng trạng thái trên Board (phím 6). `Data quality HEALTHY` là đủ để dùng số.
+DEGRADED ở collector trong 24 giờ đầu sau khi máy tắt là bình thường, tự hết.
+
+**Mỗi tuần (5–30 phút):** phím 9 (tính kết quả + chấm điểm), phím 5 (sức khoẻ), phím W (coverage L2).
+
+| thấy gì | làm gì |
+|---|---|
+| Board ghi STALE / INVALID | không dùng số hôm đó; đợi 15 phút; vẫn vậy thì kiểm tra mạng, mở lại máy |
+| phím 5: L2 hoặc liquidation STALE ("process not running") | Task Scheduler → `QuantTrading-L2` / `QuantTrading-DerivsWS` → Run; hoặc khởi động lại máy rồi đăng nhập |
+| phím 5: "storage: N days left" | ổ đĩa sắp đầy hoặc gần 150 GB: không xoá gì trong `data\raw`; chép thư mục `data\raw\binance_l2` ra ổ ngoài rồi hỏi lại khi quay lại dự án |
+| phím 5: "storage full" | bộ ghi L2 đã tự dừng (đúng thiết kế); như dòng trên |
+| phím W: lag p50 vượt 1000 ms | đồng hồ máy lệch: Settings → Time → Sync now |
+| phím 7 báo "plan copied at ..." | kế hoạch cũ hơn 10 phút: copy lại từ Board |
+| phím 7 báo "ACCOUNT LIMIT REACHED" | dừng giao dịch đến hết ngày/tuần (luật −3R ngày, −6R tuần, 3 lệnh/ngày) |
+
+**Không làm:** sửa/xoá file trong `data\raw`, `research\trials.csv`, `research\holdout*.md`,
+`research\journal\strategy_SRL2_v0.md`, `SRL2_v0_preregistration.md` (test sẽ báo lỗi nếu bị sửa); sửa kết quả lệnh
+paper bằng tay (dùng `paper.amend`, có nhật ký).
+
+**Khi quay lại dự án:** mang theo `research\journal\paper_journal.csv`, `paper_score.md`, `l2_coverage.md`;
+quyết định bài 24 / 25 (bản nháp) và phiên bản SRL2 có thể kiểm định.
 
 ---
 
