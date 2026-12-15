@@ -68,6 +68,8 @@ Báo cáo tự in giờ mở cửa đúng của hôm đó, không cần nhớ b�
 
 ## 1a. Đọc Market State Board (phím 6)
 
+Mở nhanh: icon **Market Board** trên Desktop (cửa sổ riêng, không tab). Nút **↻ Update price** hỏi giá Binance ngay lúc bấm (trang cũng tự hỏi khi mở); các dải giá và xác suất vẫn theo lần dựng gần nhất (15 phút/lần, trang tự tải lại 5 phút/lần; phím 6 dựng lại ngay).
+
 Đọc theo thứ tự từ trên xuống:
 
 | Chỗ | Ý nghĩa | Dùng để làm gì |

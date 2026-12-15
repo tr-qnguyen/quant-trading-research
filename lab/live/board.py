@@ -7,6 +7,7 @@ direction the trader chooses. It never proposes a direction, entry, stop or targ
 Run: python -m lab.live.board   (Trading menu key 6) -> research/live/board/latest_{BTC,QQQ,GOLD}.html, raw API responses and every
 displayed number under data/raw/live/board/<run>/.
 """
+import base64
 import html
 import json
 import math
@@ -202,6 +203,7 @@ def cross_asset(closes, now):
 
 # ---------------------------------------------------------------- page
 UI_JS = Path(__file__).with_name("board_ui.js")
+ICON = Path(__file__).with_name("board_icon.png")          # made by lab/live/icon.py
 UI_CSS = Path(__file__).with_name("board.css")
 REGIMES = ((0.25, "Quiet"), (0.75, "Normal"), (0.95, "Elevated"), (1.01, "Extreme"))
 LOOKBACK_TEXT = {"4h": "4 hours", "24h": "1 day", "72h": "3 days", "14d": "2 weeks", "65d": "3 months"}
@@ -276,7 +278,10 @@ def render(d, ev=None, mon=None, mom_tables=None, asset=ASSETS["BTC"], key="BTC"
               "<br><span class='g-amber'>Clock off</span>" if d["data_ok"] else "<br><span class='g-red'>Data problem</span>")
     nav = "<nav>" + "".join(f"<a href='latest_{k}.html' class='{'on' if k == key else ''}'>{a['name']}</a>" for k, a in ASSETS.items()) + "</nav>"
     head = (nav + f"<header><div class='sym'>{asset['symbol']} <em>Perpetual · Binance</em></div>"
-            + (f"<div class='px'>{_f(d['close'], 1)}</div>" if d["data_ok"] else "") +
+            + (f"<div class='px'>{_f(d['close'], 1)}</div>" if d["data_ok"] else "")
+            + "<div class='live'><button id='refresh' title='Asks Binance for the price now. Model numbers stay those of the "
+              "last build (every 15 min; Trading menu key 6 rebuilds now).'>&#8635; Update price</button>"
+              "<div id='livepx' class='dim'></div></div>" +
             f"<div class='meta'>{d['now']:%d %b %Y %H:%M} UTC · {now_vn:%H:%M} Vietnam<br>last closed 15m bar {d['last_bar']:%H:%M} UTC"
             f"{status}</div></header><div id='age' class='g-amber'></div>")
     if ctx and ctx.get("collector"):
@@ -428,7 +433,7 @@ def render(d, ev=None, mon=None, mom_tables=None, asset=ASSETS["BTC"], key="BTC"
             "<details class='card'><summary>Model internals</summary>" + internals + "</details>"
             "<footer>Descriptive tool: it never chooses a direction, entry, stop or target. Prices: Binance USD-M last price, "
             "15m bars, times in UTC.</footer>")
-    view = {"close": c0, "now": str(d["origin"]), "recent": d["recent"], "fan": d["fan"],
+    view = {"symbol": asset["symbol"], "close": c0, "now": str(d["origin"]), "recent": d["recent"], "fan": d["fan"],
             "hist": {str(k): v for k, v in d["hist"].items()}}
     script = ("<script>const B = " + json.dumps(view) + ";\nconst CFG = " + json.dumps(d["calc"]) + ";\n"
               + CALC_JS.read_text(encoding="utf-8") + "\n" + UI_JS.read_text(encoding="utf-8") + "</script>")
@@ -522,13 +527,19 @@ box.textContent='Numbers from '+new Date(built).toISOString().slice(11,16)+' UTC
 tick();setInterval(tick,30000);setInterval(()=>{if(!edited)location.reload();},300000);})();""" % STALE_MIN
 
 
+def _favicon():
+    if not ICON.exists():
+        return ""
+    return "<link rel='icon' type='image/png' href='data:image/png;base64," + base64.b64encode(ICON.read_bytes()).decode() + "'>"
+
+
 def _page(body, script, built=None):
     built_ms = "" if built is None else f" data-built='{int(pd.Timestamp(built).timestamp() * 1000)}'"
     if script and built is not None:
         script = script.replace("</script>", "\n" + AGE_JS + "</script>", 1)
     refresh = "<meta http-equiv='refresh' content='300'>" if not script and built is not None else ""  # no-number page
     return ("<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
-            f"{refresh}<title>BTCUSDT Market State Board</title><style>{UI_CSS.read_text(encoding='utf-8')}</style></head>"
+            f"{refresh}<title>BTCUSDT Market State Board</title>{_favicon()}<style>{UI_CSS.read_text(encoding='utf-8')}</style></head>"
             f"<body{built_ms}><div class='stars' aria-hidden='true'><i></i><i></i><i></i></div><main>{body}</main>{script}</body></html>")
 
 

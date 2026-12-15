@@ -190,3 +190,35 @@ def test_pages_open_in_an_edge_app_window_or_fall_back_to_the_default_browser(tm
     edge.write_text("")
     assert window.open_page(page, edges=[edge], popen=calls.append, startfile=calls.append) == "edge-app"
     assert calls[-1] == [str(edge), f"--app={page.resolve().as_uri()}", "--window-size=1400,900"]
+
+
+def test_update_price_button_shows_the_live_binance_price(result, tmp_path):
+    _, d = result
+    page = board.render(d)
+    assert "id='refresh'" in page and '"symbol": "BTCUSDT"' in page
+    script = re.search(r"<script>(.*?)</script>", page, re.S).group(1)          # the board script, not the age check
+    harness = """
+const els = {};
+const node = id => (els[id] = els[id] || { textContent: "", innerHTML: "", addEventListener() {} });
+globalThis.document = { getElementById: id => (id === "refresh" || id === "livepx") ? node(id) : null,
+                        querySelectorAll: () => [], addEventListener() {},
+                        body: { dataset: { built: String(Date.now()) }, classList: { add() {} } } };
+globalThis.setInterval = () => 0;                                   // the page-age timer would keep node running
+globalThis.fetch = url => Promise.resolve({ json: () => Promise.resolve(url.includes("ticker/price")
+  ? { price: String(B.close * 1.01), time: 0 } : { markPrice: String(B.close) }) });
+""" + script + """
+setTimeout(() => { console.log(els.livepx.innerHTML); }, 50);
+"""
+    js = tmp_path / "live.js"
+    js.write_text(harness, encoding="utf-8")
+    out = subprocess.run(["node", str(js)], capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    assert "live <b>" in out.stdout and "1.00%" in out.stdout and "from the last build" in out.stdout
+
+
+def test_board_icon_is_drawn_in_every_size_and_used_as_the_page_favicon(tmp_path):
+    from PIL import Image
+    from lab.live import icon
+    ico = icon.main(tmp_path)
+    assert set(Image.open(ico).info["sizes"]) == set(icon.SIZES)
+    assert "rel='icon'" in board._page("<p>x</p>", "")

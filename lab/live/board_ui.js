@@ -187,6 +187,29 @@ function copyPlan() {
   else { document.execCommand("copy"); done(); }
 }
 
+// Live last and mark price from Binance's public API (CORS open); the model numbers on the page are not recomputed.
+async function refreshPrice() {
+  const box = document.getElementById("livepx");
+  if (!box || !B.symbol) return;
+  box.textContent = "asking Binance…";
+  try {
+    const q = "https://fapi.binance.com/fapi/v1/";
+    const [t, m] = await Promise.all([fetch(q + "ticker/price?symbol=" + B.symbol).then(r => r.json()),
+                                      fetch(q + "premiumIndex?symbol=" + B.symbol).then(r => r.json())]);
+    const last = +t.price, mark = +m.markPrice, at = new Date(+t.time || Date.now()).toISOString().slice(11, 19);
+    if (!(last > 0)) throw new Error(t.msg || "no price");
+    box.innerHTML = `live <b>${fmt(last, 1)}</b> · mark ${fmt(mark, 1)} · ${pct(last / B.close - 1, 2)} since the board's price`
+      + ` · ${at} UTC<br><span class="dim">ranges and probabilities below are from the last build</span>`;
+  } catch (e) {
+    box.textContent = "price not updated (" + e.message + "): check the internet connection";
+  }
+}
+
+if (typeof document !== "undefined" && document.getElementById("refresh")) {
+  document.getElementById("refresh").addEventListener("click", refreshPrice);
+  refreshPrice();
+}
+
 if (typeof document !== "undefined" && document.getElementById("fan")) {
   fanChart(document.getElementById("fan"));
   distChart(document.getElementById("dist"), "24");
