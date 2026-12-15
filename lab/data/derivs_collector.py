@@ -50,7 +50,7 @@ WS_HOST = "fstream.binance.com"
 # no events (checked 2026-12-15)
 WS_PATH = "/market/ws/!forceOrder@arr"
 CONFIG = {
-    "symbols": ["BTCUSDT"],
+    "symbols": ["BTCUSDT", "XAUUSDT", "QQQUSDT"],   # sumOpenInterest is in each asset's own unit: compare *_value
     "oi_period_ms": 300_000,
     "oi_page": 500,                       # Binance maximum per request
     "oi_history_ms": 30 * 86_400_000,     # Binance keeps only the latest 30 days
@@ -198,6 +198,18 @@ def sync_funding_info(db, now, get=http_get, sleep=time.sleep):
     return new, 1
 
 
+# Staleness limits, not interval assumptions: OI is a 5m series; no Binance funding interval is longer than 24 h
+FRESH_MS = {"oi_5m": ("oi_5m", "ts_ms", 30 * 60_000), "funding": ("funding", "funding_time_ms", 86_400_000)}
+
+
+def freshness(db, job, symbol, now):
+    """'ok' only if stored data is recent: a successful request that returned nothing (unknown symbol answers 200
+    with []) is 'empty', old data is 'stale'."""
+    table, col, limit = FRESH_MS[job]
+    last = db.execute(f"SELECT MAX({col}) FROM {table} WHERE symbol=?", (symbol,)).fetchone()[0]
+    return "empty" if last is None else "stale" if now - last > limit else "ok"
+
+
 def sync(db, symbols=None, get=http_get, sleep=time.sleep, now=None):
     """All REST jobs. A failing job is logged and the next one still runs; a 418 ban stops everything."""
     now = now or now_ms()
@@ -210,7 +222,9 @@ def sync(db, symbols=None, get=http_get, sleep=time.sleep, now=None):
         started = now_ms()
         try:
             new, req = fn()
-            _log_sync(db, started, job, symbol, "ok", new, req)
+            status = "ok" if symbol is None else freshness(db, job, symbol, now)
+            _log_sync(db, started, job, symbol, status, new, req)
+            ok = ok and status == "ok"
         except RateLimited as e:
             _log_sync(db, started, job, symbol, "banned", 0, 0, str(e))
             return False

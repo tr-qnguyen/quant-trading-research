@@ -256,3 +256,21 @@ def test_ws_connection_with_only_pings_is_dropped_and_reconnected(tmp_path, monk
     reason = db.execute("SELECT reason FROM ws_sessions").fetchone()[0]
     assert "only pings" in reason and stream.attempts == 3
     assert "WARNING: no liquidation received" in dc.report(db, now=10**7, symbols=["BTCUSDT"])
+
+
+def test_unknown_symbol_answering_200_empty_is_not_ok_and_old_data_is_stale(tmp_path):
+    db = dc.connect_db(tmp_path / "d.sqlite")
+    h = 3_600_000
+    events = [{"symbol": "BTCUSDT", "fundingTime": NOW - 8 * h, "fundingRate": "0.0001", "markPrice": "1"}]
+
+    def get(url):
+        if "NOPEUSDT" in url:
+            return 200, {}, b"[]"
+        return (funding_server(events) if "funding" in url else FakeOI(missing={NOW - P, NOW}))(url)
+
+    assert dc.sync(db, ["BTCUSDT", "NOPEUSDT"], get, no_sleep, now=NOW) is False
+    st = {(j, s): v for j, s, v in db.execute("SELECT job, symbol, status FROM sync_log")}
+    assert st[("oi_5m", "BTCUSDT")] == "ok" and st[("funding", "BTCUSDT")] == "ok"
+    assert st[("oi_5m", "NOPEUSDT")] == "empty" and st[("funding", "NOPEUSDT")] == "empty"
+    assert dc.freshness(db, "oi_5m", "BTCUSDT", NOW + 31 * 60_000) == "stale"
+    assert dc.freshness(db, "funding", "BTCUSDT", NOW + 17 * h) == "stale"
