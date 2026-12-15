@@ -3,7 +3,7 @@ volatility regime, key liquidity levels, session times and data status. Descript
 target, because no setup has passed validation (articles 13-14). Every number comes from closed bars, and every block
 carries a validation status (lab/live/checks.py): a block that fails is shown as its status and reason, not a number.
 
-Run: python -m lab.live.presession   (or DesktopTrading.cmd, key 1) -> research/live/presession/*.html
+Run: python -m lab.live.presession   (or the Trading menu: M, then 1) -> research/live/presession/*.html
 Sources (full registry: research/asset_data_model_review.md section B):
 - BTC, GOLD: Binance USD-M perps BTCUSDT / XAUUSDT, /fapi/v1/klines (last price), 1d and 15m, open-time UTC.
 - NQ, ES momentum + volatility: Yahoo ^NDX / ^GSPC CASH INDEX daily closes (not futures).

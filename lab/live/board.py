@@ -4,7 +4,7 @@ per asset for day/swing horizons.
 Descriptive only: volatility by horizon, Monte Carlo paths, past-move frequencies and a trade-plan calculator for a
 direction the trader chooses. It never proposes a direction, entry, stop or target.
 
-Run: python -m lab.live.board   (Trading menu key 6) -> research/live/board/latest_{BTC,QQQ,GOLD}.html, raw API responses and every
+Run: python -m lab.live.board   (Trading menu key 1) -> research/live/board/latest_{BTC,QQQ,GOLD}.html, raw API responses and every
 displayed number under data/raw/live/board/<run>/.
 """
 import base64
@@ -280,7 +280,7 @@ def render(d, ev=None, mon=None, mom_tables=None, asset=ASSETS["BTC"], key="BTC"
     head = (nav + f"<header><div class='sym'>{asset['symbol']} <em>Perpetual · Binance</em></div>"
             + (f"<div class='px'>{_f(d['close'], 1)}</div>" if d["data_ok"] else "")
             + "<div class='live'><button id='refresh' title='Asks Binance for the price now. Model numbers stay those of the "
-              "last build (every 15 min; Trading menu key 6 rebuilds now).'>&#8635; Update price</button>"
+              "last build (every 15 min; Trading menu key 1 rebuilds now).'>&#8635; Update price</button>"
               "<div id='livepx' class='dim'></div></div>" +
             f"<div class='meta'>{d['now']:%d %b %Y %H:%M} UTC · {now_vn:%H:%M} Vietnam<br>last closed 15m bar {d['last_bar']:%H:%M} UTC"
             f"{status}</div></header><div id='age' class='g-amber'></div>")
@@ -377,7 +377,7 @@ def render(d, ev=None, mon=None, mom_tables=None, asset=ASSETS["BTC"], key="BTC"
             "<label class='wide'>Note<input id='note'></label></div>"
             "<div id='out'></div>"
             "<div class='copyrow'><button id='copy'>Copy plan to paper journal</button><span id='copied' class='dim'>"
-            "then press 7 in the Trading menu</span></div><textarea id='plan' rows='2' readonly></textarea>"
+            "then press 2 in the Trading menu</span></div><textarea id='plan' rows='2' readonly></textarea>"
             f"<p class='cap'>Costs: taker {COSTS['taker'] * 100:.2f}% / maker {COSTS['maker'] * 100:.2f}%, entry slippage "
             f"{COSTS['slip_entry'] * 100:.2f}%, stop slippage max(0.02%, 0.1 × ATR15m = {_f(d['atr15'], 1)}), funding "
             f"{d['calc']['funding_rate'] * 100:.4f}% every {d['calc']['funding_interval_h']:.0f}h when your side pays. "
@@ -523,7 +523,7 @@ def context_cards(ctx, key, c0, vol):
 AGE_JS = """(function(){const built=+document.body.dataset.built,box=document.getElementById('age');let edited=false;
 document.addEventListener('input',()=>{edited=true;});
 function tick(){const m=(Date.now()-built)/60000;if(box&&m>%d){document.body.classList.add('stale');
-box.textContent='Numbers from '+new Date(built).toISOString().slice(11,16)+' UTC, '+Math.round(m)+' min old: stale, do not use. Rebuild the board (menu key 6).';}}
+box.textContent='Numbers from '+new Date(built).toISOString().slice(11,16)+' UTC, '+Math.round(m)+' min old: stale, do not use. Rebuild the board (menu key 1).';}}
 tick();setInterval(tick,30000);setInterval(()=>{if(!edited)location.reload();},300000);})();""" % STALE_MIN
 
 

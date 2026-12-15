@@ -182,7 +182,7 @@ function copyPlan() {
     state_72h: st["72h"], state_14d: st["14d"], state_65d: st["65d"], note: document.getElementById("note").value };
   const text = JSON.stringify(row), box = document.getElementById("plan");
   box.value = text; box.style.display = "block"; box.select();
-  const done = () => { msg.textContent = "copied at " + row.plan_utc.slice(11, 19) + " UTC: press 7 in the Trading menu within 10 minutes"; };
+  const done = () => { msg.textContent = "copied at " + row.plan_utc.slice(11, 19) + " UTC: press 2 in the Trading menu within 10 minutes"; };
   if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => { document.execCommand("copy"); done(); });
   else { document.execCommand("copy"); done(); }
 }
