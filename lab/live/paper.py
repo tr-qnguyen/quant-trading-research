@@ -280,7 +280,8 @@ def settle(p, last, mark, funding, now):
 
     held = bars[(bars.index >= bars.index[k]) & (bars.index <= exit_t)]
     f = funding[(funding.index > bars.index[k]) & (funding.index <= exit_t)]
-    px = f.mark_price.fillna(mark.open.reindex(f.index.floor("min")))
+    minute_mark = pd.Series(mark.open.reindex(f.index.floor("min")).to_numpy(), index=f.index)   # funding times carry ms
+    px = f.mark_price.fillna(minute_mark)
     if px.isna().any():
         raise ValueError(f"{p['id']}: funding mark price missing at {list(f.index[px.isna()])}")
     funding_usd = float((s * f.rate * px * qty).sum())

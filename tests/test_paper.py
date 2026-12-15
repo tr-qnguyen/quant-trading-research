@@ -57,6 +57,14 @@ def test_time_exit_with_funding_paid_by_long_and_open_while_window_runs():
     assert r["exit_price"] == pytest.approx(100 * (1 - 0.0001))
 
 
+def test_funding_without_a_mark_price_uses_the_mark_open_of_its_minute():
+    last = minutes([[100, 100.5, 99.5, 100]] * 70)
+    mark = minutes([[101, 101.5, 100.5, 101]] * 70)
+    f = pd.DataFrame({"rate": [0.0001], "mark_price": [float("nan")]},
+                     index=pd.DatetimeIndex([pd.Timestamp("2026-12-14 12:30:00.004", tz="UTC")]))   # Binance time has ms
+    r = paper.settle(PLAN, last, mark, f, T0 + pd.Timedelta("2h"))
+    assert r["funding_usd"] == pytest.approx(0.0001 * 101 * 2)
+
 def test_manual_close_and_add_plan_rules():
     last = minutes([[100, 100.5, 99.5, 100]] * 30)
     p = {**PLAN, "close_request_utc": "2026-12-14 12:10:20+00:00"}
