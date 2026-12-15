@@ -1,5 +1,7 @@
 # Quant trading research — does it have an edge after costs?
 
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white) ![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white) ![Tests](https://img.shields.io/badge/tests-703%20passing-2ea44f) ![Trials](https://img.shields.io/badge/logged%20trials-374-blue) ![Articles](https://img.shields.io/badge/research%20articles-25-informational) ![Holdout](https://img.shields.io/badge/holdout-locked%2C%20opened%20once-critical)
+
 A one-person research and backtesting system for Binance USDⓈ-M perpetual futures (BTCUSDT; Nasdaq-100 and gold as
 research markets). It is built to answer one question honestly: **does a trading idea have a real edge after fees,
 slippage and funding, or does it only look good in a backtest?**
@@ -7,6 +9,8 @@ slippage and funding, or does it only look good in a backtest?**
 The answer so far is *no* for every directional idea tested, and that is the point of the repository: a
 reproducible process that can say no. What did survive is on the risk side: volatility forecasts, price ranges and a
 cost model, which now drive a live "Market State Board" used for paper trading.
+
+![Market State Board: volatility ranges, regime and 5,000 simulated BTC paths, rebuilt every 15 minutes](docs/market_state_board.png)
 
 **In numbers:**
 - 25 research articles.
