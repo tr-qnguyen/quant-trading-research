@@ -1,72 +1,51 @@
-"""App icon for the Market State Board: a glowing price line that opens into the Monte Carlo probability fan.
+"""App icon for the Market State Board: a white pixel crab on black (owner's choice 2026-12-15).
 
     python -m lab.live.icon  -> lab/live/board_icon.ico (16-256 px) and board_icon.png (preview / page favicon)
 Drawn at 1024 px with Pillow and downsampled, so the small sizes stay smooth.
 """
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = Path(__file__).resolve().parent
 S = 1024
-CYAN, VIOLET, WHITE = (56, 232, 255), (139, 92, 246), (255, 255, 255)
+WHITE = (255, 255, 255)
 SIZES = [(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
 
 
-def _gradient(top, bottom):
-    g = Image.new("RGB", (1, S))
-    for y in range(S):
-        t = y / (S - 1)
-        g.putpixel((0, y), tuple(round(a + (b - a) * t) for a, b in zip(top, bottom)))
-    return g.resize((S, S))
-
-
-def _glow(layer, radius):
-    return ImageChops.add(layer.filter(ImageFilter.GaussianBlur(radius)), layer)
-
-
-def _cone(origin, top, bottom, color, alpha):
-    """Filled cone from `origin` to the right edge, brightest at the origin and fading outward."""
-    m = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(m).polygon([origin, (S, origin[1] - top), (S, origin[1] + bottom)], fill=255)
-    fade = Image.linear_gradient("L").rotate(90, expand=True).resize((S, S))     # 255 at left, 0 at right
-    fade = fade.point(lambda v: round(alpha * (0.25 + 0.75 * v / 255)))
-    layer = Image.new("RGBA", (S, S), color + (0,))
-    layer.putalpha(ImageChops.multiply(m, fade))
-    return layer
+# Pixel crab, 14 x 8 cells: X = white, . = black (eyes are the gaps in row 1).
+CRAB = [
+    "..XXXXXXXXXX..",
+    "..X.XXXXXX.X..",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "..XXXXXXXXXX..",
+    "..XXXXXXXXXX..",
+    "..X.X....X.X..",
+    "..X.X....X.X..",
+]
 
 
 def draw():
     mask = Image.new("L", (S, S), 0)
     ImageDraw.Draw(mask).rounded_rectangle((24, 24, S - 24, S - 24), radius=230, fill=255)
-    art = _gradient((12, 16, 34), (30, 16, 52)).convert("RGBA")
+    art = Image.new("RGBA", (S, S), (0, 0, 0, 255))
 
-    grid = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    g = ImageDraw.Draw(grid)
-    for x in range(128, S, 128):
-        g.line([(x, 0), (x, S)], fill=(120, 140, 255, 22), width=3)
-        g.line([(0, x), (S, x)], fill=(120, 140, 255, 22), width=3)
-    art = Image.alpha_composite(art, grid)
-
-    origin = (450, 560)
-    for top, bottom, color, alpha in ((470, 250, VIOLET, 120), (330, 150, VIOLET, 150), (200, 70, CYAN, 150)):
-        art = Image.alpha_composite(art, _cone(origin, top, bottom, color, alpha).filter(ImageFilter.GaussianBlur(4)))
-
-    lines = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lines)
-    history = [(90, 760), (160, 690), (220, 730), (290, 610), (350, 650), (400, 540), origin]
-    for (a, b), t in zip(zip(history, history[1:]), range(len(history) - 1)):
-        k = t / (len(history) - 2)
-        col = tuple(round(c1 + (c2 - c1) * k * 0.35) for c1, c2 in zip(CYAN, VIOLET))
-        d.line([a, b], fill=col + (255,), width=40)
-        d.ellipse((b[0] - 20, b[1] - 20, b[0] + 20, b[1] + 20), fill=col + (255,))          # round joints
-    d.line([origin, (600, 500), (760, 450), (S - 60, 380)], fill=WHITE + (230,), width=16)   # median path
-    r = 46
-    d.ellipse((origin[0] - r, origin[1] - r, origin[0] + r, origin[1] + r), fill=WHITE + (255,))
-    art = Image.alpha_composite(art, _glow(_glow(lines, 36), 12))
+    cell = 50
+    w, h = len(CRAB[0]) * cell, len(CRAB) * cell
+    x0, y0 = (S - w) // 2, (S - h) // 2 + cell // 2
+    crab = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(crab)
+    for r, row in enumerate(CRAB):
+        for c, ch in enumerate(row):
+            if ch == "X":
+                d.rectangle((x0 + c * cell, y0 + r * cell, x0 + (c + 1) * cell - 1, y0 + (r + 1) * cell - 1), fill=WHITE + (255,))
+    halo = crab.filter(ImageFilter.GaussianBlur(40))
+    halo.putalpha(halo.getchannel("A").point(lambda v: v * 0.35))
+    art = Image.alpha_composite(Image.alpha_composite(art, halo), crab)
 
     rim = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    ImageDraw.Draw(rim).rounded_rectangle((30, 30, S - 30, S - 30), radius=226, outline=(130, 120, 255, 150), width=10)
+    ImageDraw.Draw(rim).rounded_rectangle((30, 30, S - 30, S - 30), radius=226, outline=(70, 70, 70, 255), width=8)
     art = Image.alpha_composite(art, rim)
     out = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     out.paste(art, (0, 0), mask)

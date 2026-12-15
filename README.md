@@ -39,7 +39,7 @@ All results are NET of costs unless marked GROSS.
 | 24 | Best-quote order flow on bookTicker | Draft, not run |
 | 25 | ML plan evaluator: logistic regression for P(target before stop) vs the board's simulation | **Rejected**: worse log loss than the simple model in both brackets (0.374 vs 0.362) |
 
-Full index: `research/INDEX.md`. Project log: `SPEC.md` section 10.
+Full index: `research/INDEX.md`. Project log: `SPEC.md` section 10. What changed, by day: `CHANGELOG.md`.
 
 ## Method
 
