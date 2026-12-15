@@ -13,7 +13,6 @@ Raw responses are saved under data/raw/live/presession/<run>/.
 """
 from lab.live import mc_charts
 import json
-import os
 from pathlib import Path
 
 import numpy as np
@@ -21,7 +20,7 @@ import pandas as pd
 
 from lab.data import binance, cme_calendar, qqq
 from lab.data.us_calendar import NYSE_HOLIDAYS
-from lab.live import checks
+from lab.live import checks, window
 from lab.live.checks import CLOSED, FAILED, INCOMPLETE, INSUFFICIENT, STALE, VALID, WARNING
 from lab.signals import entry, momentum, structure, volatility
 
@@ -998,8 +997,7 @@ def main():
     for r in results:
         print(r["market"], "ERROR " + r["error"] if "error" in r else
               ", ".join(f"{k} {s}" for k, (s, _) in r["blocks"].items()))
-    if hasattr(os, "startfile"):
-        os.startfile(path)
+    window.open_page(path)
 
 
 if __name__ == "__main__":

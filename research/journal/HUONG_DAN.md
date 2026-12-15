@@ -219,6 +219,7 @@ quyết định bài 24 / 25 (bản nháp) và phiên bản SRL2 có thể kiể
 - [ ] Bằng chứng heatmap/order flow cụ thể, viết được thành 1 câu
 - [ ] Stop đặt ở nơi setup sai (không phải theo số tiền muốn mất)
 - [ ] TP ở mức liquidity tiếp theo; **R:R sau phí ≥ 1.5**
+- [ ] Stop BTC **≥ khoảng 0.75–1 %** giá: stop 0.25 % mất thêm 0.65 R phí mỗi lần dính stop và cần thắng 60 % mới hoà vốn (bảng `research/costs/stop_width.md`)
 - [ ] Máy tính khối lượng: lỗ ở stop = đúng % rủi ro. "Not even 1 contract fits" → **không vào**
 - [ ] **Ghi dòng nhật ký** (kế hoạch + ảnh chụp) → rồi mới bấm lệnh
 - [ ] Thấy setup nhưng quyết định không vào → vẫn ghi, `taken = N`

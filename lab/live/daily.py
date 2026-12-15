@@ -9,7 +9,6 @@ RETIRED 2026-12-14 (see RETIRED below): running it only prints the reason and ex
 import base64
 import io
 import json
-import os
 from pathlib import Path
 
 import matplotlib
@@ -20,6 +19,7 @@ import pandas as pd
 
 from lab.backtest import stops
 from lab.data import binance, qqq
+from lab.live import window
 from lab.signals import momentum, volatility
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -163,8 +163,8 @@ def main():
     rep.write_text("\n".join(html), encoding="utf-8")
     print(table[["market", "date", "action"]].to_string(index=False))
     print("Report:", rep)
-    if cfg.get("open_report", True) and hasattr(os, "startfile"):
-        os.startfile(rep)
+    if cfg.get("open_report", True):
+        window.open_page(rep)
 
 
 RETIRED = ("RETIRED 2026-12-14: article 12 rules have no edge (NQ p 0.51, S&P p 0.35, BTC p 0.087; T00098-T00100). "

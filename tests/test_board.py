@@ -178,3 +178,15 @@ def test_gate_blocks_numbers_for_stale_or_unsupported_data(bars):
     other = {**board.ASSETS["BTC"], "symbol": "ETHUSDT"}
     d = board.compute(bars, bars.index[-1] + pd.Timedelta("20min"), LIVE, asset=other)
     assert not d["data_ok"] and any("instrument_support" in p for p in d["problems"])
+
+
+def test_pages_open_in_an_edge_app_window_or_fall_back_to_the_default_browser(tmp_path):
+    from lab.live import window
+    page, edge = tmp_path / "latest_BTC.html", tmp_path / "msedge.exe"
+    page.write_text("x")
+    calls = []
+    assert window.open_page(page, edges=[tmp_path / "none.exe"], popen=calls.append, startfile=calls.append) == "default"
+    assert calls == [page]
+    edge.write_text("")
+    assert window.open_page(page, edges=[edge], popen=calls.append, startfile=calls.append) == "edge-app"
+    assert calls[-1] == [str(edge), f"--app={page.resolve().as_uri()}", "--window-size=1400,900"]

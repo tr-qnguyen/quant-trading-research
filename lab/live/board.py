@@ -10,7 +10,6 @@ displayed number under data/raw/live/board/<run>/.
 import html
 import json
 import math
-import os
 import sqlite3
 import sys
 import time
@@ -21,7 +20,7 @@ import pandas as pd
 
 from lab.data import binance, collector_health, deribit, gate
 from lab.data.store import load
-from lab.live import state
+from lab.live import state, window
 from lab.signals.structure import atr
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -611,8 +610,8 @@ def main(auto=False):
         (OUT / f"latest_{key}.html").write_text(page, encoding="utf-8")
         print(f"{key}: {'data ok' if d['data_ok'] else 'NO NUMBERS: ' + '; '.join(d['problems'])}")
     print("Board:", OUT / "latest_BTC.html")
-    if not auto and hasattr(os, "startfile"):
-        os.startfile(OUT / "latest_BTC.html")
+    if not auto:
+        window.open_page(OUT / "latest_BTC.html")
 
 
 if __name__ == "__main__":
