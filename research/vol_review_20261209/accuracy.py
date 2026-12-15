@@ -1,4 +1,4 @@
-"""Descriptive accuracy of the volatility forecast each dashboard page shows (research/volatility_summary_20261209.md).
+"""Descriptive accuracy of the volatility forecast each dashboard page shows (research/notes/volatility_summary_20261209.md).
 
 Reuses the saved article 15 v2 forecasts (no model is re-estimated). For each asset and period (validation, test =
 opened holdout) of the page model:

@@ -37,7 +37,7 @@ are counted separately below. They were used for quality counts only, not to des
 | funding events | 2021-01-01 00:00:00.002 → 2026-12-03 16:00 | 6,489 | 5,391 | 1,098 |
 | L2 depth (self-recorded, `data/raw/binance_l2/BTCUSDT`) | 2026-12-07 08:00 → 2026-12-09 02:18 | 15 hour-files (6 + 6 + 3) | 0 | all |
 
-Pre-2021 data (2019–2020) is in `data/processed/h1r_pre2021/` (audited in `research/h1r_data_readiness.md`). It was not
+Pre-2021 data (2019–2020) is in `data/processed/h1r_pre2021/` (audited in `research/h1r/h1r_data_readiness.md`). It was not
 re-audited here.
 
 ## 4. Validation results

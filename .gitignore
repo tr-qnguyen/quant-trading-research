@@ -15,3 +15,7 @@ research/archive/
 
 # Live paper-trading outputs (contain post-cutoff data; local only)
 research/live/
+
+# Resumable run checkpoints and console logs of research articles (rebuilt by run.py)
+research/article*/output/checkpoints/
+research/article*/output/*.log

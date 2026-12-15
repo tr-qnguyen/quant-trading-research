@@ -60,8 +60,8 @@ powershell -c "Get-CimInstance Win32_Process -Filter \"Name like 'python%'\" | S
 
 - Data audit for this phase closed as PARTIAL: per-asset table in `research/asset_data_model_review.md` A.2.
 - Binance latency: 12 bounded candles (weekday), 0 errors, 0 revisions; P90+ withheld until ≥ 100 (C.2b).
-- Next strategy phase: proposal `research/strategy_proposal_next.md` (volatility-managed BTC long, H1), awaiting
-  owner review. Nothing declared, run or downloaded for it. Review `research/strategy_proposal_next_review.md`:
+- Next strategy phase: proposal `research/notes/strategy_proposal_next.md` (volatility-managed BTC long, H1), awaiting
+  owner review. Nothing declared, run or downloaded for it. Review `research/notes/strategy_proposal_next_review.md`:
   H1 REJECTED as an alpha test (power ≈ 10 %); H1-R (risk control) proposed; pre-existing funding-timing bug in
   `lab/backtest/daily.py` reported, not fixed.
 
@@ -70,10 +70,10 @@ powershell -c "Get-CimInstance Win32_Process -Filter \"Name like 'python%'\" | S
 - Owner: H1 (alpha) REJECTED; H1-R (vol targeting as risk control, BTC, cap 1×) approved for data / engineering
   preparation only. No H1-R backtest and no article 16 trial yet.
 - Data: raw `data/raw/h1r_pre2021/` (143 files + 70 official CHECKSUM, `manifest.jsonl`), normalised
-  `data/processed/h1r_pre2021/`. Report `research/h1r_data_readiness.md`: 2020 prices + funding VERIFIED; 2019 REST
+  `data/processed/h1r_pre2021/`. Report `research/h1r/h1r_data_readiness.md`: 2020 prices + funding VERIFIED; 2019 REST
   PARTIALLY_VERIFIED (warm-up only); mark price not needed, PARTIALLY_VERIFIED / NOT_AVAILABLE before 2019-12-23.
 - Funding-timing fix in `lab/backtest/daily.py` (test first, 18 tests in `tests/test_daily_funding.py`); report
-  `research/h1r_funding_audit.md`; article 9 recheck trials T00295–T00297 (effect ≤ 0.002 Sharpe).
+  `research/h1r/h1r_funding_audit.md`; article 9 recheck trials T00295–T00297 (effect ≤ 0.002 Sharpe).
 - Re-run commands (idempotent; never overwrite): `python -m research.h1r.fetch` (skips existing archive files; API
   pages reused), `python -m research.h1r.fetch --checksums`, `python -m research.h1r.validate`,
   `python -m research.h1r.normalize`. Do NOT re-run `research.h1r.funding_fix_impact` (it logs new trials).
@@ -87,13 +87,13 @@ powershell -c "Get-CimInstance Win32_Process -Filter \"Name like 'python%'\" | S
 
 - Owner decisions applied: H1 rejected as alpha; H1-R = risk control only; BTCUSDT; ≤ 1×; weekly unit; old Article 9
   logs kept (corrected results = T00295–T00297); E4 approved; no orders. The three owner blockers above are closed.
-- Funding engines (`research/h1r_funding_engine_audit.md`):
+- Funding engines (`research/h1r/h1r_funding_engine_audit.md`):
   - B1 `engine.py`: entry-bar funding was charged before the fill. Fixed test-first. 1,950 of 31,622 saved trades
     affected; ≤ 0.005 R per trial. Not re-run.
   - B2 `stops.py` + `research/article12/run.py`: all 3 daily BTC events were charged to the overnight position.
     Fixed test-first. New trial **T00298** (Sharpe 0.6322 → 0.6334); T00100 untouched.
   - `futures_d1` has no funding (correct).
-- Precision (`research/h1r_funding_precision_audit.md`): BTC ≤ 0.01 %/yr. Not changed. The script had a
+- Precision (`research/h1r/h1r_funding_precision_audit.md`): BTC ≤ 0.01 %/yr. Not changed. The script had a
   double-count bug found by review; it was fixed and re-run.
 - Article 9 corrected record: T00295–T00297 (earlier today), linked to T00082–T00085. No new Article 9 trial,
   because nothing in this task changed `daily.py`.
@@ -102,15 +102,15 @@ powershell -c "Get-CimInstance Win32_Process -Filter \"Name like 'python%'\" | S
   Freeze status: see §12 of the prereg and `research/article16/FREEZE.sha256`.
 - **The E1b result has NOT been computed.** To run it after the owner signs §12: `python -m research.article16.run`,
   once. It logs one trial.
-- E4: `research/article16/run_forward.cmd`. Daily scheduling is suggested in `research/h1r_forward_collection.md`
+- E4: `research/article16/run_forward.cmd`. Daily scheduling is suggested in `research/h1r/h1r_forward_collection.md`
   and not registered. Resume = run it again.
 - Logs of the failing tests written first: `research/logs/h1r_engine_tests_before_fix_20261208.txt` and
   `research/logs/h1r_review_fixes_tests_before_20261208.txt`.
 
 ## Momentum validation + data readiness (2026-12-08 17:10 → 18:30 UTC)
 
-- Summary: `research/research_status_20261209.md`. Momentum: `research/momentum_lookback/report_20261209.md`.
-  Data: `research/data_readiness_20261209.md`.
+- Summary: `research/notes/research_status_20261209.md`. Momentum: `research/momentum_lookback/report_20261209.md`.
+  Data: `research/notes/data_readiness_20261209.md`.
 - Trials T00299–T00303 (exploratory) and T00304 (confirmatory, pre-1999 SPX/NDX, raw `data/raw/yahoo/pre1999/`).
   Do NOT re-run `research.momentum_lookback.explore` or `.confirm` (each logs trials).
 - 130/65/14/2 unvalidated; no lookback predictive on BTC; pullback vs reversal not distinguished. Dashboard
@@ -120,10 +120,10 @@ powershell -c "Get-CimInstance Win32_Process -Filter \"Name like 'python%'\" | S
 
 ## Final readiness (2026-12-08 17:40 → 18:15 UTC)
 
-- **Main document: `research/FINAL_SYSTEM_READINESS_20261209.md`.** Decisions: BTC CONDITIONAL (process-test paper
+- **Main document: `research/notes/FINAL_SYSTEM_READINESS_20261209.md`.** Decisions: BTC CONDITIONAL (process-test paper
   only); NQ, ES, GOLD NO-GO.
-- Sub-reports: `research/data_source_matrix_20261209.md`, `research/volatility_summary_20261209.md` (trial T00305),
-  `research/backtest_summary_20261209.md`.
+- Sub-reports: `research/notes/data_source_matrix_20261209.md`, `research/notes/volatility_summary_20261209.md` (trial T00305),
+  `research/notes/backtest_summary_20261209.md`.
 - Fixes: GOLD weekend σ (`presession.sigma_path` + verifier) and the momentum label "Descriptive, not validated".
 - Open (strict xfail): HAR floor (`volatility.py` is pinned by the article 16 hash, so it waits for the owner);
   article 12 stop slippage.

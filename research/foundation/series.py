@@ -77,7 +77,7 @@ def roll_flags(session_dates):
     2008-03-21 moves expiry to the Thursday).
 
     Yahoo NQ=F / ES=F switch to the next contract on the expiry Friday or the next business day
-    (research/data_source_matrix_20261209.md section 3.2), so the return on both sessions mixes two
+    (research/notes/data_source_matrix_20261209.md section 3.2), so the return on both sessions mixes two
     contracts and is excluded. shortcut: third-Friday rule; a holiday-shifted expiry (e.g. 2026-06-18)
     is approximated, upgrade with the CME last-trade calendar when past expiries are available."""
     dates = np.array(session_dates)

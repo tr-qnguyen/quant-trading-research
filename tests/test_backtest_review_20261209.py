@@ -1,4 +1,4 @@
-"""Findings of the 2026-12-09 backtest review (research/backtest_summary_20261209.md, section 4).
+"""Findings of the 2026-12-09 backtest review (research/notes/backtest_summary_20261209.md, section 4).
 
 Each test documents a confirmed deviation from SPEC section 4 and is expected to FAIL until the engine is fixed.
 strict=True: if the engine is changed so that the test passes, pytest reports XPASS as a failure, so the marker

@@ -44,7 +44,7 @@ None was found without sign-up.
 | D10 | data source: Yahoo continuous daily | NQ=F, ES=F, GC=F 1d | medium | Invalid OHLC on NQ=F 24 rows, ES=F 10, GC=F 441 (2001–2011). Expiry-day closes are off-tick (e.g. NQ=F 2003-06-20 close 1238.08 > high 1238.0). 43/43/83 NaN closes. 44 rows with a non-midnight stamp. |
 | D11 | data source: Yahoo `GCZ25.CMX` | expired gold contract | info | Returns weekly bars up to 2026-12-07 for a Dec-2025 contract, which is an identity mismatch. Expired NQ/ES contracts return 404. |
 | D12 | data source: Coinbase cross-check file `coinbase_BTC-USD_1d_20261002_2026-12-07.json` | second source for BTC | low | The 2026-11-13 row has close = low = 64113.26, and the next open is 68236.54. Kraken (68235.9) and Binance (68279.8) agree with each other. Do not use this row as truth. |
-| D13 | operations: latency probes | BTC, NQ, ES latency | medium | Both probes (PIDs 11696 and 10084 per `research/RESUME_CHECKPOINT.md`) were gone at 02:53 UTC. Last polls were 2026-12-08 21:02 UTC. The Binance probe was meant to run until 12-13 20:56 UTC. The L2 recorder was also not running (last file write 02:18 UTC). None was restarted. |
+| D13 | operations: latency probes | BTC, NQ, ES latency | medium | Both probes (PIDs 11696 and 10084 per `research/notes/RESUME_CHECKPOINT.md`) were gone at 02:53 UTC. Last polls were 2026-12-08 21:02 UTC. The Binance probe was meant to run until 12-13 20:56 UTC. The L2 recorder was also not running (last file write 02:18 UTC). None was restarted. |
 
 ## Could not verify
 

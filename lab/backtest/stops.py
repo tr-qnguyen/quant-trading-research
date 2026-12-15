@@ -9,7 +9,7 @@ Perpetual funding (BTC) has events during the day as well (08:00 / 16:00 UTC): `
 settled before the open's execution (paid by the overnight position, carry_long / carry_short) from those after it
 (carry_long_intraday / carry_short_intraday, paid by the position held after the open's entries and exits, valued
 at the open). A position stopped out intraday is charged that day's intraday events: daily bars do not show whether
-the stop came before or after 08:00 / 16:00 (stated convention, research/h1r_funding_engine_audit.md).
+the stop came before or after 08:00 / 16:00 (stated convention, research/h1r/h1r_funding_engine_audit.md).
 """
 import numpy as np
 import pandas as pd

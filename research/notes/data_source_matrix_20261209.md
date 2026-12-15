@@ -1,6 +1,6 @@
 # Data source matrix: BTC, NQ, ES, GOLD (2026-12-08 17:40 → 18:10 UTC)
 
-Builds on `research/data_readiness_20261209.md` and `research/asset_data_model_review.md` (A.0–A.2, B, C.2/C.2b, C.5,
+Builds on `research/notes/data_readiness_20261209.md` and `research/asset_data_model_review.md` (A.0–A.2, B, C.2/C.2b, C.5,
 K–R). Earlier results are not repeated unless a new number was measured here. Research only: no orders, no paid data, no
 commit. Nothing in `data/raw/` was changed. New raw files went to new paths only:
 `data/raw/yahoo/agent1_20261209/` (NQ=F, ES=F, MNQ=F, MES=F, ^NDX, ^GSPC, GC=F, GLD daily since 1999; NQ=F/ES=F/GC=F

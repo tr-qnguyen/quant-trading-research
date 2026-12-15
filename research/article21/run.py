@@ -95,7 +95,7 @@ def _ckpt_ok(path, stamp):
     return path.exists() and json.loads(path.read_text(encoding="utf-8")).get("stamp") == stamp
 
 
-def forecast_paths(model, origins, bars, r, tables, p, v, sig, stamp, tag):
+def forecast_paths(model, origins, bars, r, tables, p, v, sig, stamp, tag, ckpt=CKPT, seed=SEED):
     """Monthly checkpointed forecasts of one path model; returns {origin iso: {"f": forecast, "y": realised}}."""
     kind, kw = PATH_MODELS[model]
     e = state.residuals(r, v, p)
@@ -104,7 +104,7 @@ def forecast_paths(model, origins, bars, r, tables, p, v, sig, stamp, tag):
     c = np.log(bars.close.to_numpy())
     res = {}
     for month, grp in pd.Series(origins, index=origins).groupby(origins.to_period("M")):
-        f = CKPT / tag / model / f"{month}.json"
+        f = ckpt / tag / model / f"{month}.json"
         if _ckpt_ok(f, stamp):
             res.update(json.loads(f.read_text(encoding="utf-8"))["rows"])
             continue
@@ -113,7 +113,7 @@ def forecast_paths(model, origins, bars, r, tables, p, v, sig, stamp, tag):
         if kind == "t":                                    # monthly refit on the 365 days before the month
             a, b = t_ok.searchsorted(m0 - pd.Timedelta(f"{POOL_DAYS}D")), t_ok.searchsorted(m0)
             nu = tl.fit_nu(e_ok[a:b]) if b - a >= MIN_POOL_DAYS * state.PER_DAY else None
-        rng = np.random.default_rng([SEED, month.year, month.month])
+        rng = np.random.default_rng([seed, month.year, month.month])
         rows = {}
         for t in grp.index:
             tab, pos = state.table_at(tables, t), bars.index.get_loc(t)
@@ -148,15 +148,15 @@ def past_outcomes(bars, sig):
     return out
 
 
-def m3_fit(z, cutoff, h_hours):
+def m3_fit(z, cutoff, h_hours, quantile=tl.evt_quantile):
     """EVT fits at a monthly refit `cutoff`, from outcomes whose windows ended at or before it. None if undefined."""
     past = z[(z.ends <= cutoff)].dropna()
     if past.empty:
         return None
     hours = ((past.index - past.index[0]) / pd.Timedelta("1h")).to_numpy()
-    lo = tl.evt_quantile(-past.zR.to_numpy(), hours, h_hours, 0.01)
-    hi = tl.evt_quantile(past.zR.to_numpy(), hours, h_hours, 0.01)
-    mae = tl.evt_quantile(-past.zMAE.to_numpy(), hours, h_hours, 0.01)
+    lo = quantile(-past.zR.to_numpy(), hours, h_hours, 0.01)
+    hi = quantile(past.zR.to_numpy(), hours, h_hours, 0.01)
+    mae = quantile(-past.zMAE.to_numpy(), hours, h_hours, 0.01)
     if lo is None or hi is None or mae is None:
         return None
     return {"q01": -lo["q"], "q99": hi["q"], "mae_q01": min(0.0, -mae["q"]), "q10": float(past.zR.quantile(0.10)),
@@ -165,16 +165,16 @@ def m3_fit(z, cutoff, h_hours):
                     for k, f in (("lower", lo), ("upper", hi), ("mae", mae))}}
 
 
-def forecast_m3(origins, bars, sig, outcomes, stamp, tag):
+def forecast_m3(origins, bars, sig, outcomes, stamp, tag, ckpt=CKPT, fit=m3_fit, model="M3"):
     """Monthly-refit conditional EVT quantiles (in sigma units) times the board sigma at each origin."""
     res = {}
     for month, grp in pd.Series(origins, index=origins).groupby(origins.to_period("M")):
-        f = CKPT / tag / "M3" / f"{month}.json"
+        f = ckpt / tag / model / f"{month}.json"
         if _ckpt_ok(f, stamp):
             res.update(json.loads(f.read_text(encoding="utf-8"))["rows"])
             continue
         m0 = month.start_time.tz_localize("UTC")
-        fits = {name: m3_fit(outcomes[name], m0, n / 4) for name, n in H.items()}
+        fits = {name: fit(outcomes[name], m0, n / 4) for name, n in H.items()}
         rows = {}
         for t in grp.index:
             if sig.loc[t].isna().any():
@@ -187,7 +187,7 @@ def forecast_m3(origins, bars, sig, outcomes, stamp, tag):
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps({"stamp": stamp, "rows": rows, "fits": fits}, default=float), encoding="utf-8")
         res.update(rows)
-        print(tag, "M3", month, len(rows), flush=True)
+        print(tag, model, month, len(rows), flush=True)
     return res
 
 

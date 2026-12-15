@@ -1,4 +1,4 @@
-"""Article 9 before/after the funding-timing fix (research/h1r_funding_audit.md).
+"""Article 9 before/after the funding-timing fix (research/h1r/h1r_funding_audit.md).
 
 Re-runs the three article 9 arms (unchanged data, forecasts and weights: research.article9.run.arms) with the fixed
 lab.backtest.daily.run_daily, and rebuilds the OLD accounting on the same rows: old funding = w_d x (sum of all

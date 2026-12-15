@@ -1,6 +1,6 @@
 # Open data issues of the pre-session dashboard — measurements and plan (no code changed)
 
-Date: 2026-12-08. Follows `research/metric_model_spec.md` (findings F5, F6, F8, F9, F10). Scope: `lab/live/presession.py`
+Date: 2026-12-08. Follows `research/notes/metric_model_spec.md` (findings F5, F6, F8, F9, F10). Scope: `lab/live/presession.py`
 and the data it reads. Nothing in `lab/`, `tests/` or `data/` was changed; downloads for this audit went to the session
 scratchpad only.
 

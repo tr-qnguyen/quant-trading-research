@@ -1,4 +1,4 @@
-"""Impact of the two funding-timing fixes outside lab/backtest/daily.py (research/h1r_funding_engine_audit.md).
+"""Impact of the two funding-timing fixes outside lab/backtest/daily.py (research/h1r/h1r_funding_engine_audit.md).
 
 1. lab/backtest/engine.py (M15 setup engine): a funding stamped at the entry bar's open (00/08/16 UTC + ms) was
    charged although the fill happens after the signal bar has closed. Measured on every saved trade log that has

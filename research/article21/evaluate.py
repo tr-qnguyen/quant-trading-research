@@ -31,9 +31,9 @@ def block_len(h):
     return 2 * math.ceil(rn.H[h] / 4 / 12) + 2
 
 
-def load_rows(tag, model):
+def load_rows(tag, model, ckpt=None):
     rows = {}
-    for f in sorted((rn.CKPT / tag / model).glob("*.json")):
+    for f in sorted(((ckpt or rn.CKPT) / tag / model).glob("*.json")):
         rows.update(json.loads(f.read_text(encoding="utf-8"))["rows"])
     return rows
 
@@ -73,9 +73,9 @@ def calibration(d, h):
     return out
 
 
-def compare(tag, model, truth, m0_rows):
+def compare(tag, model, truth, m0_rows, ckpt=None):
     """Per horizon: paired tests of every score (challenger vs M0) on common origins, both block lengths."""
-    rows = load_rows(tag, model)
+    rows = load_rows(tag, model, ckpt)
     out = {}
     for h in rn.H:
         dc, d0 = frame(rows, truth, h), frame(m0_rows, truth, h)

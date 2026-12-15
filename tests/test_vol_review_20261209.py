@@ -1,4 +1,4 @@
-"""Findings of the volatility review 2026-12-09 (research/volatility_summary_20261209.md), reported to the lead.
+"""Findings of the volatility review 2026-12-09 (research/notes/volatility_summary_20261209.md), reported to the lead.
 The GOLD finding is fixed; the HAR floor is not (lab/signals/volatility.py is pinned by the article 16 freeze)."""
 import numpy as np
 import pandas as pd

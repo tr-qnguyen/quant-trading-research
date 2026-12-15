@@ -35,7 +35,7 @@ research/article16/ H1-R preregistration (frozen, awaiting owner sign-off) + E4 
 
 ## 3. Data source matrix
 
-Detail: `research/data_source_matrix_20261209.md` and `research/data_readiness_20261209.md`.
+Detail: `research/notes/data_source_matrix_20261209.md` and `research/notes/data_readiness_20261209.md`.
 
 | asset | instrument in research | instrument on dashboard | source | history | daily / intraday rule |
 |---|---|---|---|---|---|
@@ -116,7 +116,7 @@ with `include_holdout=True` for illustration).
 
   with σ̂ = 3.34 %/day.
 
-### 5.2 Volatility (`lab/signals/volatility.py`; per model, see `research/volatility_summary_20261209.md` §A)
+### 5.2 Volatility (`lab/signals/volatility.py`; per model, see `research/notes/volatility_summary_20261209.md` §A)
 
 - **EWMA (BTC, GOLD on the page):** h_{t+1} = λ h_t + (1 − λ) r_t².
   - r_t = ln(C_t / C_{t−1});
@@ -158,7 +158,7 @@ with `include_holdout=True` for illustration).
 - Funding: each real event costs rate × position notional. It is paid by the position held at fundingTime: events
   before open + 1 min belong to the old position. The funding interval is read from the data, never hard-coded.
 - Funding valuation error of weight × rate vs mark notional: ≤ 0.01 %/yr on BTC
-  (`research/h1r_funding_precision_audit.md`).
+  (`research/h1r/h1r_funding_precision_audit.md`).
 
 ## 6. Origin of the parameters
 
@@ -191,7 +191,7 @@ with `include_holdout=True` for illustration).
 - What it can say: how far price has moved, relative to volatility, over each window. What it cannot say: where price
   goes next.
 
-## 8. Volatility model comparison (`research/volatility_summary_20261209.md`)
+## 8. Volatility model comparison (`research/notes/volatility_summary_20261209.md`)
 
 | asset | page model | compared | evidence | validated on the page's instrument? |
 |---|---|---|---|---|
@@ -258,7 +258,7 @@ without a match have a reason: NQ PWL withheld as WARNING, GOLD percentile withh
 - **Not yet defined by the owner** (needed before paper trading): maximum loss per day and per week, maximum open
   trades, a stop-trading rule after N losses. SPEC §11 gives 0.25–3 % per trade and 1–2 trades a day per asset.
 
-## 11. Backtest methodology and results (`research/backtest_summary_20261209.md`)
+## 11. Backtest methodology and results (`research/notes/backtest_summary_20261209.md`)
 
 | strategy | trials | data / periods | rules | edge NET? | evidence |
 |---|---|---|---|---|---|
@@ -370,9 +370,9 @@ Known and **not fixed** (strict xfail tests document them):
 
 - **Created**
   - this file;
-  - `research/data_source_matrix_20261209.md`;
-  - `research/volatility_summary_20261209.md`;
-  - `research/backtest_summary_20261209.md`;
+  - `research/notes/data_source_matrix_20261209.md`;
+  - `research/notes/volatility_summary_20261209.md`;
+  - `research/notes/backtest_summary_20261209.md`;
   - `research/vol_review_20261209/accuracy.py` and `research/vol_review_20261209/output/accuracy_20261209.json`
     (trial T00305);
   - `tests/test_vol_review_20261209.py`, `tests/test_backtest_review_20261209.py`, `tests/test_verify_dashboard.py`
@@ -384,8 +384,8 @@ Known and **not fixed** (strict xfail tests document them):
   - `research/article15/verify_dashboard.py` (GOLD session σ);
   - `tests/test_presession.py` (+1).
 - **Earlier on 2026-12-08 / 09**
-  - `research/research_status_20261209.md`;
+  - `research/notes/research_status_20261209.md`;
   - `research/momentum_lookback/*`;
-  - `research/data_readiness_20261209.md`;
+  - `research/notes/data_readiness_20261209.md`;
   - `research/article16_preregistration.md` (frozen);
   - `research/h1r_*.md`.

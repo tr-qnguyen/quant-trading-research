@@ -1,4 +1,4 @@
-"""Funding valuation precision of lab/backtest/daily.run_daily (research/h1r_funding_precision_audit.md). Read-only,
+"""Funding valuation precision of lab/backtest/daily.run_daily (research/h1r/h1r_funding_precision_audit.md). Read-only,
 logs no trial: the article 9 weights are reused, nothing is re-optimised.
 
 run_daily charges a funding event as weight × rate (a fraction of equity at the day's open). Binance charges

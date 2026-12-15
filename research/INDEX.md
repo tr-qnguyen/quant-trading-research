@@ -36,9 +36,9 @@ Kept in place but legacy in content (other code imports them):
 - `lab/signals/ict.py`, `fvg.py`, `liquidity.py`, `mtf.py`, `orderflow.py`, `lab/data/aggtrades.py` — shared modules with
   tests; `liquidity`/`mtf`/`structure` are used by active code. Not moved.
 
-Dated reports from 2026-12-08/09 (`FINAL_SYSTEM_READINESS_20261209.md`, `research_status_20261209.md`,
-`data_readiness_20261209.md`, `data_source_matrix_20261209.md`, `volatility_summary_20261209.md`,
-`backtest_summary_20261209.md`, `momentum_lookback/report_20261209.md`) are **superseded** by
+Dated reports from 2026-12-08/09 (`notes/FINAL_SYSTEM_READINESS_20261209.md`, `notes/research_status_20261209.md`,
+`notes/data_readiness_20261209.md`, `notes/data_source_matrix_20261209.md`, `notes/volatility_summary_20261209.md`,
+`notes/backtest_summary_20261209.md`, `momentum_lookback/report_20261209.md`) are **superseded** by
 `research/foundation/REPORT.md` and kept as evidence. Their conclusions are not assumed valid.
 
 ## Legacy (moved 2026-12-09 to `research/legacy/`, original names kept)
@@ -70,3 +70,8 @@ Until they are, treat them as unverified, neither confirmed nor disproven.
   and trade Monte Carlo for BTCUSDT, QQQUSDT, XAUUSD (NQ/ES archived). Start with `SUMMARY.md`; per asset
   `REPORT_<ASSET>.md`; dashboard block `output/dashboard_status.json`. Trials T00325+. XAUUSD Family R trial waits for the
   owner's sign-off (`research/gold/XAUUSD_SIGNOFF.md`, runner `research/gold/xauusd_v11_run.py`).
+
+## Update 2026-12-15
+- Board model studies: `article17/` (evaluation), `article20/` (σ scaling), `article21/` (tail challengers), `article22/` (touch probability M1 vs M0, board error vs reality), `article23/` (corrected EVT). All kept M0.
+- Dated status / plan snapshots from 2026-12-09 to 2026-12-14 moved to `research/notes/`; H1-R audits to `research/h1r/`.
+- Data integrity of every active dataset: `python -m research.data_quality.active_check` → `data_quality/active_check_<date>.md`.

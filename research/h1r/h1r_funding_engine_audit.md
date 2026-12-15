@@ -1,6 +1,6 @@
 # Funding-engine audit — all backtest engines (2026-12-08)
 
-The `daily.py` fix (`research/h1r_funding_audit.md`) did not fix other engines automatically, so each engine was
+The `daily.py` fix (`research/h1r/h1r_funding_audit.md`) did not fix other engines automatically, so each engine was
 traced separately. **Status: 2 more timing bugs found and fixed test-first; impact measured; no published conclusion
 changes.** Independent review: §6.
 

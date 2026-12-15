@@ -1,4 +1,4 @@
-# Independent review of H1 (`research/strategy_proposal_next.md`) — 2026-12-08
+# Independent review of H1 (`research/notes/strategy_proposal_next.md`) — 2026-12-08
 
 Scope: a critical review before any implementation. No strategy code, no download, no trial, no change to models,
 forecasts, the dashboard or the proposal itself (left as written; this file supersedes it where they differ).
@@ -149,7 +149,7 @@ about ≥ 24 forward months for a usable bootstrap [assumption: rule of thumb, t
 
 ## Update 2026-12-08 ≈ 14:00 UTC — new evidence from the H1-R readiness work (sections above unchanged)
 
-Source: `research/h1r_data_readiness.md`, `research/h1r_funding_audit.md`.
+Source: `research/h1r/h1r_data_readiness.md`, `research/h1r/h1r_funding_audit.md`.
 
 1. **§2.3 / §5 "≈ 1.3 years unseen" is too generous.**
    - BTCUSDT perp history before 2021 is: 2019-09-08 → 2019-12-31 from REST only (3 defective days, first funding

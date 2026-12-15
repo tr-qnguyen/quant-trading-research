@@ -1,6 +1,6 @@
 # Foundation audit — data, momentum, volatility, workspace (2026-12-09)
 
-Supersedes the readiness conclusions of `research/FINAL_SYSTEM_READINESS_20261209.md`. Scope: BTC, NQ, ES, GOLD only.
+Supersedes the readiness conclusions of `research/notes/FINAL_SYSTEM_READINESS_20261209.md`. Scope: BTC, NQ, ES, GOLD only.
 Research only: no orders, no account connection, no commit, no strategy backtest, no old backtest touched, article 16
 untouched (all six frozen hashes re-checked and unchanged). Data window: up to the holdout cutoff 2025-12-02 for every
 instrument that has history before it; XAUUSDT exists only after it (2025-12-11 →), so all its numbers come from the

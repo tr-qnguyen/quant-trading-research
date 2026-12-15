@@ -239,7 +239,7 @@ with no SL/TP. Trade metrics (win rate in R, PF, Sharpe, DD) do not exist.
 
 Tags: **BUG** = deviates from SPEC or gives a wrong number; **RISK** = assumption or simplification that can bias
 results; **OK** = verified. The line numbers are those in the working tree on 2026-12-09, after fixes B1/B2 from
-`research/h1r_funding_engine_audit.md`.
+`research/h1r/h1r_funding_engine_audit.md`.
 
 ### Look-ahead and unclosed candles
 

@@ -2,7 +2,7 @@
 
 Writes data/processed/h1r_pre2021/BTCUSDT_{last_1d,last_15m,funding}.parquet for 2019-09-08 -> 2020-12-31.
 Per row: `source` = 'vision' (official monthly archive, 2020) or 'api' (REST, only for 2019, where no archive file
-exists). Known defects are FLAGGED in a `flag` column, never repaired or filled (research/h1r_data_readiness.md):
+exists). Known defects are FLAGGED in a `flag` column, never repaired or filled (research/h1r/h1r_data_readiness.md):
 - 2019-09-24 1d bar: frozen at ~19:00 UTC (low = close = 8645.61, volume 41 % of the 15m sum);
 - 15m bars with zero volume (listing day 2019-09-08/09: price repeated, no trades);
 - 2019-09-08: partial listing day (onboard 17:55 UTC); 1d bar 2019-09-09: open differs from the 15m bars.

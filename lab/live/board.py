@@ -314,7 +314,8 @@ def render(d, ev=None, mon=None, mom_tables=None, asset=ASSETS["BTC"], key="BTC"
             "<tbody>" + "".join(rows) + "</tbody></table>"
             "<p class='cap'>1σ = the size of a normal move over that horizon. Likely range: the price ends inside it about 2 times in 3. "
             "Touch: chance a 15m close reaches the edge of the likely range before the horizon ends (from the simulated paths; "
-            "too high by 10–15 points at 24h and longer). Confidence comes from the model checks below.</p>")
+            "too high by about 15 points at 24h and longer). Large moves are the opposite: a 3σ drop within 3–5 days happened "
+            "3–10 times more often than the paths say (BTC, article 22). Confidence comes from the model checks below.</p>")
 
     cells = {f"{c['lookback']}|{c['horizon']}": c for c in (ev or {}).get("momentum", [])}
     gauges, mrows = [], []
@@ -382,7 +383,9 @@ def render(d, ev=None, mon=None, mom_tables=None, asset=ASSETS["BTC"], key="BTC"
               "<th class='n'>90% band</th><th class='n'>98% band</th><th class='n'>Tail test p</th><th class='n'>Touch sim / real</th>"
               "<th class='n'>Origins</th></tr></thead><tbody>" + "".join(vrows) + "</tbody></table>"
               "<p class='cap'>Size check: average of (real move / predicted 1σ)², 1.00 is perfect, 0.90–1.10 passes. Bands: share of "
-              "real outcomes inside the simulated band, should equal the band. Amber: slightly outside tolerance; red: clearly outside.</p>")
+              "real outcomes inside the simulated band, should equal the band. Amber: slightly outside tolerance; red: clearly outside. "
+              "3–5 day tails (BTC): the 1% loss line was crossed 2–3% of the time in 2025–26; neither block bootstrap nor EVT "
+              "fixed it (articles 22–23), so read it as a 2–3% line.</p>")
     internals = ("<table><thead><tr><th>h</th><th class='n'>Naive σ (daily × √time)</th><th class='n'>Session-aware σ</th>"
                  "<th class='n'>Calibration factor</th><th class='n'>Board σ</th></tr></thead><tbody>" +
                  "".join(f"<tr><td>{h}</td><td class='n'>{_pc(x['sigma_A'], 2)}</td><td class='n'>{_pc(x['sigma_B'], 2)}</td>"
@@ -477,7 +480,7 @@ def _page(body, script, built=None):
     refresh = "<meta http-equiv='refresh' content='300'>" if not script and built is not None else ""  # no-number page
     return ("<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"{refresh}<title>BTCUSDT Market State Board</title><style>{UI_CSS.read_text(encoding='utf-8')}</style></head>"
-            f"<body{built_ms}><main>{body}</main>{script}</body></html>")
+            f"<body{built_ms}><div class='stars' aria-hidden='true'><i></i><i></i><i></i></div><main>{body}</main>{script}</body></html>")
 
 
 def collector_status(now, path=DERIVS_DB):

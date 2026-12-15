@@ -49,6 +49,13 @@ function fanChart(box) {
   const ft = B.fan.hours.map(h => now + h * HOUR);
   // Paths above the current price in blue, below in red: the split shows the gain and loss side of each band.
   const defs = el("defs", {}, svg), yc = Y(B.close);
+  // Decoration only: soft glow on the lines; sparks sit on points the chart already draws.
+  const glow = el("filter", { id: "glow", x: "-5%", y: "-30%", width: "110%", height: "160%" }, defs);
+  el("feGaussianBlur", { stdDeviation: 2.6, result: "b" }, glow);
+  const merge = el("feMerge", {}, glow);
+  el("feMergeNode", { in: "b" }, merge); el("feMergeNode", { in: "SourceGraphic" }, merge);
+  const spark = (x, y, r, delay) => el("circle", { cx: x, cy: y, r, fill: "#fff", filter: "url(#glow)", class: "spark",
+    style: `animation-delay:${delay}s`, "pointer-events": "none" }, svg);
   el("rect", { x: 0, y: 0, width: W, height: yc }, el("clipPath", { id: "above" }, defs));
   el("rect", { x: 0, y: yc, width: W, height: H - yc }, el("clipPath", { id: "below" }, defs));
   for (const [a, b, op] of [[0, 8, .17], [1, 7, .32], [2, 6, .5], [3, 5, .75]]) {
@@ -62,16 +69,17 @@ function fanChart(box) {
   const PATH_COLORS = ["#e76624", "#00a888", "#d28e05", "#e24d8b", "#9887ef"], PATH_Q = ["10", "25", "50", "75", "90"];
   (B.fan.paths || []).forEach((path, k) => {
     const line = el("polyline", { points: ft.map((tt, i) => `${X(tt).toFixed(1)},${Y(path[i]).toFixed(1)}`).join(" "), fill: "none",
-      stroke: PATH_COLORS[k], "stroke-opacity": .9, "stroke-width": 1.5, "stroke-linejoin": "round" }, svg);
+      stroke: PATH_COLORS[k], "stroke-opacity": .95, "stroke-width": 1.6, "stroke-linejoin": "round", filter: "url(#glow)" }, svg);
     el("title", {}, line).textContent = `Example path near the ${PATH_Q[k]}% line, ends at ${fmt(path[path.length - 1])}`;
+    spark(X(ft[ft.length - 1]), Y(path[path.length - 1]), 2.2, -k * 0.7);
   });
   el("polyline", { points: ft.map((t, i) => `${X(t).toFixed(1)},${Y(q[i][4]).toFixed(1)}`).join(" "), fill: "none",
-    stroke: "#e9eaec", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
+    stroke: "#e9eaec", "stroke-width": 1.5, "stroke-dasharray": "5 4", filter: "url(#glow)" }, svg);
   el("polyline", { points: hist.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ") + ` ${X(now)},${Y(B.close)}`,
-    fill: "none", stroke: "#e9eaec", "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+    fill: "none", stroke: "#f4f5f7", "stroke-width": 2, "stroke-linejoin": "round", filter: "url(#glow)" }, svg);
   el("line", { x1: X(now), x2: X(now), y1: T, y2: H - Bm, stroke: "#9aa0a8", "stroke-width": 1 }, svg);
   el("text", { x: X(now) + 6, y: T + 12, fill: "#9aa0a8" }, svg).textContent = "now";
-  el("circle", { cx: X(now), cy: Y(B.close), r: 4, fill: "#e9eaec", stroke: "#16191d", "stroke-width": 2 }, svg);
+  el("circle", { cx: X(now), cy: Y(B.close), r: 4, fill: "#fff", stroke: "#0c0e12", "stroke-width": 2, filter: "url(#glow)" }, svg);
   const last = ft.length - 1;
   [["98%", 8], ["90%", 7], ["80%", 6], ["50%", 5]].forEach(([lab, k]) => {
     el("text", { x: W - R - 4, y: Y(q[last][k]) - 4, "text-anchor": "end", fill: "#9aa0a8" }, svg).textContent = lab;

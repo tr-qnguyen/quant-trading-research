@@ -2,7 +2,7 @@
 
 Detail:
 - `research/momentum_lookback/report_20261209.md` (momentum);
-- `research/data_readiness_20261209.md` (data, dashboard).
+- `research/notes/data_readiness_20261209.md` (data, dashboard).
 
 No order, commit or paid data was used, and article 16 was not touched.
 
