@@ -185,7 +185,7 @@ DEGRADED ở collector trong 24 giờ đầu sau khi máy tắt là bình thư�
 |---|---|
 | Board ghi STALE / INVALID | không dùng số hôm đó; đợi 15 phút; vẫn vậy thì kiểm tra mạng, mở lại máy |
 | phím 5: L2 hoặc liquidation STALE ("process not running") | Task Scheduler → `QuantTrading-L2` / `QuantTrading-DerivsWS` → Run; hoặc khởi động lại máy rồi đăng nhập |
-| phím 5: "storage: N days left" | ổ đĩa sắp đầy hoặc gần 150 GB: không xoá gì trong `data\raw`; chép thư mục `data\raw\binance_l2` ra ổ ngoài rồi hỏi lại khi quay lại dự án |
+| phím 5: "storage: N days left" | ổ đĩa sắp đầy hoặc gần 50 GB (bộ ghi L2 dừng khi dùng 50 GB hoặc khi ổ C chỉ còn 50 GB trống, không bao giờ xoá): không xoá gì trong `data\raw`; chép thư mục `data\raw\binance_l2` ra ổ ngoài rồi hỏi lại khi quay lại dự án |
 | phím 5: "storage full" | bộ ghi L2 đã tự dừng (đúng thiết kế); như dòng trên |
 | phím W: lag p50 vượt 1000 ms | đồng hồ máy lệch: Settings → Time → Sync now |
 | phím 7 báo "plan copied at ..." | kế hoạch cũ hơn 10 phút: copy lại từ Board |

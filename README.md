@@ -108,7 +108,7 @@ The L2 book is rebuilt from raw only (Binance snapshot + diff rules): a sequence
 invalid from the last good event until the next snapshot resyncs it; invalid seconds are absent, never carried
 forward. The machine being off loses L2 and liquidation data for good (Binance offers no history of either).
 Coverage (valid book time / time since recording began) is not accuracy (mismatches inside valid time); the coverage
-report keeps them apart. The recorder may use at most 150 GB for raw L2 and always leaves 20 GB free on the disk: when
+report keeps them apart. The recorder may use at most 50 GB for raw L2 and always leaves 50 GB free on the disk: when
 either limit is reached it stops writing and says so in `heartbeat.json`, `sessions.csv` and collector health (which
 warns 30 days ahead); it never deletes data. The local clock can drift: join L2 to trades through the exchange time E
 carried by every event (`l2_book.replay_window(...)["lag_by_minute"]`), never through local time alone.

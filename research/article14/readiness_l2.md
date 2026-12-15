@@ -33,7 +33,7 @@ off or asleep; recording so far happened mainly during the Vietnamese day.
 
 Past event rates are an estimate; the current market may produce more or fewer sweeps.
 
-## 3. Storage (owner budget: 150 GB of raw L2)
+## 3. Storage (owner budget: 150 GB of raw L2; lowered to 50 GB later on 2026-12-15, recording stops around 2027-02/03 unless the owner archives)
 
 - Continuous recording: 0.57 GB per full day measured (0.66 GB at the 90th-percentile hour) → **227–263 days**.
   Started 2026-12-07 → budget reached around 2027-07 / 2027-08.

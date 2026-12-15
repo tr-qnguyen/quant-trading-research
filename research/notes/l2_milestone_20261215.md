@@ -96,7 +96,7 @@ MAE / MFE, by session / regime / version, cost sensitivity, strategy vs executio
 - The running recorder lacks the storage guard until restarted (next logon / reboot, or a manual task restart).
 - Recorder starts only after logon; a reboot without logon records nothing.
 - Book known to ~100 ms (stream batching): no sub-second trade-by-trade inference.
-- 150 GB is reached around 2027-07 / 08 at full recording.
+- 150 GB is reached around 2027-07 / 08 at full recording. **Update (same night): the owner lowered the budget to 50 GB and the disk reserve to 50 GB → recording stops around 2027-02 / 03.** The hashed SRL2 preregistration still says 150 GB / 2027-08; its own rule "recording stops for good" applies at the earlier date.
 - Uncounted but harmless: pending events trimmed after 50,000 without a snapshot; old snapshots skipped at a reconnect
   (their cost shows in the 98.5 % valid share).
 

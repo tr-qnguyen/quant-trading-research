@@ -12,7 +12,7 @@ rewritten every minute and appended to heartbeats.csv (a killed process cannot l
 so lab.data.collector_health can tell "process alive", "connected", "data received" and "covered" apart.
 A connection that sends no depth event for SILENT_S seconds is dropped (connected but silent); reconnects back off
 1 s -> 60 s. Binance closes every connection after 24 h; the reconnect takes a new snapshot.
-Storage: raw L2 data may use at most BUDGET_BYTES (owner, 2026-12-15: 150 GB) and must leave RESERVE_BYTES free on the
+Storage: raw L2 data may use at most BUDGET_BYTES (owner, 2026-12-15: 150 GB, lowered the same night to 50 GB to keep disk for study files) and must leave RESERVE_BYTES free on the
 disk. The room left is checked every heartbeat; when it is gone the recorder stops writing (reason "storage full" in
 sessions.csv and heartbeat.json) and exits. Nothing is ever deleted to make room.
 Run: python -m lab.data.l2_recorder --symbol BTCUSDT   (stop with Ctrl+C; lab/live/run_l2_recorder.cmd starts it)
@@ -42,8 +42,8 @@ WS_PATH = "/public/ws/{symbol}@depth@100ms"
 SILENT_S = 30              # depth@100ms sends about 10 events per second on BTCUSDT
 HEARTBEAT_S = 60
 LOCK_PORT = 47391          # single-instance lock: two recorders would append the same messages twice
-BUDGET_BYTES = 150e9       # owner 2026-12-15: L2 raw data may use at most 150 GB
-RESERVE_BYTES = 20e9       # always leave 20 GB free on the disk for the system and the other collectors
+BUDGET_BYTES = 50e9        # owner 2026-12-15: L2 raw data may use at most 50 GB (~75 days of recording)
+RESERVE_BYTES = 50e9       # always leave 50 GB free on the disk for the owner's own files, the system and other collectors
 WARN_DAYS = 30             # warn when the room left lasts fewer days than this at the measured rate
 
 
