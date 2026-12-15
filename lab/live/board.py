@@ -42,6 +42,7 @@ ASSETS = {
 RELEASE_NY = {"CPI": (8, 30), "NFP": (8, 30), "FOMC": (14, 0)}
 DVOL_MAX_AGE = pd.Timedelta("3h")
 EXAMPLE_Q = (0.10, 0.25, 0.50, 0.75, 0.90)
+PATH_COLORS = ("#e76624", "#00a888", "#d28e05", "#e24d8b", "#9887ef")  # same order as board_ui.js
 FAN_HOURS = 120
 GRID_HOURS = (1, 4, 24, 72, 120)
 HOUR_NAME = {1: "1h", 4: "4h", 24: "24h", 72: "72h", 120: "120h"}
@@ -390,7 +391,8 @@ def render(d, ev=None, mon=None, mom_tables=None, asset=ASSETS["BTC"], key="BTC"
             "<section class='card'><h2>Price: last 5 days and 5,000 simulated paths for the next 5</h2>"
             "<div id='fan' class='chart'></div><div class='legend'><span><i class='sw b50'></i>50%</span><span><i class='sw b80'></i>80%</span>"
             "<span><i class='sw b90'></i>90%</span><span><i class='sw b98'></i>98% of paths</span><span><i class='sw med'></i>median</span>"
-            "<span><i class='sw ex'></i>example paths</span></div><p class='cap'>Example paths: 5 of the 5,000 simulations, each one "
+            + "".join(f"<span><i class='sw ex' style='background:{c}'></i>path ~{q}%</span>" for c, q in zip(PATH_COLORS, ("10", "25", "50", "75", "90")))
+            + "</div><p class='cap'>Example paths: 5 of the 5,000 simulations, each one "
             "the path that stays closest to the 10, 25, 50, 75 or 90% line. They show how price typically wanders, with "
             "pullbacks on the way; no single path is a forecast." + (" Bands and paths come from the session-aware model; the σ "
             "table uses HAR + DVOL (scaling the paths to it did not pass its test, research/article20)." if d.get("sigma_model") == "HAR + DVOL" else "")

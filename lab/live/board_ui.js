@@ -58,9 +58,13 @@ function fanChart(box) {
       el("polygon", { points: up.concat(dn).join(" "), fill: col, "fill-opacity": op, "clip-path": `url(#${clip})` }, svg);
   }
   el("line", { x1: X(now), x2: W - R, y1: yc, y2: yc, stroke: "#9aa0a8", "stroke-width": 1, "stroke-dasharray": "2 3" }, svg);
-  for (const path of B.fan.paths || [])
-    el("polyline", { points: ft.map((tt, i) => `${X(tt).toFixed(1)},${Y(path[i]).toFixed(1)}`).join(" "), fill: "none",
-      stroke: "#e9eaec", "stroke-opacity": .55, "stroke-width": 1, "stroke-linejoin": "round" }, svg);
+  // Example paths follow EXAMPLE_Q order (10/25/50/75/90%); hues avoid the band blue/red, CVD-checked on the dark surface.
+  const PATH_COLORS = ["#e76624", "#00a888", "#d28e05", "#e24d8b", "#9887ef"], PATH_Q = ["10", "25", "50", "75", "90"];
+  (B.fan.paths || []).forEach((path, k) => {
+    const line = el("polyline", { points: ft.map((tt, i) => `${X(tt).toFixed(1)},${Y(path[i]).toFixed(1)}`).join(" "), fill: "none",
+      stroke: PATH_COLORS[k], "stroke-opacity": .9, "stroke-width": 1.5, "stroke-linejoin": "round" }, svg);
+    el("title", {}, line).textContent = `Example path near the ${PATH_Q[k]}% line, ends at ${fmt(path[path.length - 1])}`;
+  });
   el("polyline", { points: ft.map((t, i) => `${X(t).toFixed(1)},${Y(q[i][4]).toFixed(1)}`).join(" "), fill: "none",
     stroke: "#e9eaec", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
   el("polyline", { points: hist.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ") + ` ${X(now)},${Y(B.close)}`,
