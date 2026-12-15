@@ -97,3 +97,7 @@ nav a:hover { color: var(--ink); }
 nav a.on { color: var(--ink); border-bottom-color: var(--blue); font-weight: 600; }
 .conf.too { color: var(--ink3); }
 .sw.ex { height: 2px; vertical-align: 3px; }
+.colline { color: var(--ink3); font-size: 12px; margin: -6px 0 14px; }
+#age:not(:empty) { font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+body.stale main > *:not(header):not(nav):not(#age) { opacity: .3; }
+body.stale .px { opacity: .3; }

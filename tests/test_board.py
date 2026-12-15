@@ -114,3 +114,37 @@ def test_example_paths_start_at_the_close_and_follow_their_quantile_order(result
     assert len(paths) == 5 and all(len(p) == board.FAN_HOURS + 1 and p[0] == d["close"] for p in paths)
     ends = [np.mean(p[-24:]) for p in paths]
     assert ends == sorted(ends)
+
+
+def _derivs_db(path, liq_ms, sync_ms, status="ok"):
+    from lab.data import derivs_collector as dc
+    db = dc.connect_db(path)
+    if liq_ms is not None:
+        db.execute("INSERT INTO liquidations (recv_ms, raw) VALUES (?, 'x')", (liq_ms,))
+    db.execute("INSERT INTO sync_log VALUES (?,?,?,?,?,?,?,?)", (sync_ms, sync_ms, "oi_5m", "XAUUSDT", status, 0, 1, ""))
+    db.commit()
+    db.close()
+
+
+def test_collector_status_line_flags_silent_stream_failed_sync_and_missing_db(tmp_path):
+    now = pd.Timestamp("2026-12-15 10:00", tz="UTC")
+    ms = int(now.timestamp() * 1000)
+    _derivs_db(tmp_path / "a.sqlite", ms - 2 * 60_000, ms - 3_600_000)
+    text, ok = board.collector_status(now, tmp_path / "a.sqlite")
+    assert ok and "last event 2 min ago" in text and "not the full feed" in text and "all ok" in text
+    _derivs_db(tmp_path / "b.sqlite", ms - 40 * 60_000, ms - 3_600_000)
+    text, ok = board.collector_status(now, tmp_path / "b.sqlite")
+    assert not ok and "stream not running" in text
+    _derivs_db(tmp_path / "c.sqlite", ms, ms - 3_600_000, status="empty")
+    text, ok = board.collector_status(now, tmp_path / "c.sqlite")
+    assert not ok and "oi_5m XAUUSDT empty" in text
+    _derivs_db(tmp_path / "d.sqlite", ms, ms - 30 * 3_600_000)
+    assert board.collector_status(now, tmp_path / "d.sqlite")[1] is False
+    assert board.collector_status(now, tmp_path / "none.sqlite")[1] is False
+
+
+def test_page_carries_build_time_for_the_browser_stale_check_and_no_status_tag(result):
+    _, d = result
+    page = board.render(d, ctx=None)
+    assert f"data-built='{int(d['now'].timestamp() * 1000)}'" in page and "classList.add('stale')" in page
+    assert "class='status" not in page

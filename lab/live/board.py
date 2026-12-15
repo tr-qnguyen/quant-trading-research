@@ -11,6 +11,8 @@ import html
 import json
 import math
 import os
+import sqlite3
+import sys
 import time
 from pathlib import Path
 
@@ -25,6 +27,10 @@ from lab.signals.structure import atr
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "research" / "live" / "board"
 RAW = ROOT / "data" / "raw" / "live" / "board"
+DERIVS_DB = ROOT / "data" / "raw" / "binance_derivs" / "derivs.sqlite"
+STALE_MIN = 20          # a page older than this greys out its numbers in the browser
+LIQ_SILENT_MIN = 15     # all-market liquidations arrive every few seconds: longer silence = stream not running
+SYNC_MAX_H = 26         # daily sync plus slack
 A17 = ROOT / "research" / "article17" / "output"
 A18 = ROOT / "research" / "article18" / "output"
 A19 = ROOT / "research" / "article19" / "output" / "result.json"
@@ -260,19 +266,22 @@ def render(d, ev=None, mon=None, mom_tables=None, asset=ASSETS["BTC"], key="BTC"
     off = d["clock_offset_ms"]
     clock_ok = abs(off) <= state.CLOCK_MAX_MS
     status = ("" if d["data_ok"] and clock_ok else
-              "<span class='status warn'>Clock off</span>" if d["data_ok"] else "<span class='status bad'>Data problem</span>")
+              "<br><span class='g-amber'>Clock off</span>" if d["data_ok"] else "<br><span class='g-red'>Data problem</span>")
     nav = "<nav>" + "".join(f"<a href='latest_{k}.html' class='{'on' if k == key else ''}'>{a['name']}</a>" for k, a in ASSETS.items()) + "</nav>"
     head = (nav + f"<header><div class='sym'>{asset['symbol']} <em>Perpetual · Binance</em></div>"
             + (f"<div class='px'>{_f(d['close'], 1)}</div>" if d["data_ok"] else "") +
-            f"<div class='meta'>{d['now']:%d %b %Y %H:%M} UTC · {now_vn:%H:%M} Vietnam<br>last closed 15m bar {d['last_bar']:%H:%M} UTC</div>"
-            f"{status}</header>")
+            f"<div class='meta'>{d['now']:%d %b %Y %H:%M} UTC · {now_vn:%H:%M} Vietnam<br>last closed 15m bar {d['last_bar']:%H:%M} UTC"
+            f"{status}</div></header><div id='age' class='g-amber'></div>")
+    if ctx and ctx.get("collector"):
+        text, ok = ctx["collector"]
+        head += f"<div class='colline{'' if ok else ' g-amber'}'>{html.escape(text)}</div>"
     notes = list(d.get("notes", []))
     if not clock_ok:
         notes.append(f"Local clock is {off / 1000:+.1f} s off Binance. Every time on this page uses Binance server time; "
                      "resync Windows Time before trading off your own clock.")
     if not d["data_ok"]:
         notes.append("NO NUMBERS SHOWN: " + "; ".join(html.escape(x) for x in d["problems"]))
-        return _page(head + "".join(f"<div class='note bad'>{x}</div>" for x in notes), "")
+        return _page(head + "".join(f"<div class='note bad'>{x}</div>" for x in notes), "", d["now"])
     note_html = "".join(f"<div class='note warn'>{x}</div>" for x in notes)
 
     c0, vol = d["close"], d["vol"]
@@ -410,7 +419,7 @@ def render(d, ev=None, mon=None, mom_tables=None, asset=ASSETS["BTC"], key="BTC"
             "hist": {str(k): v for k, v in d["hist"].items()}}
     script = ("<script>const B = " + json.dumps(view) + ";\nconst CFG = " + json.dumps(d["calc"]) + ";\n"
               + CALC_JS.read_text(encoding="utf-8") + "\n" + UI_JS.read_text(encoding="utf-8") + "</script>")
-    return _page(body, script)
+    return _page(body, script, d["now"])
 
 
 def context_cards(ctx, key, c0, vol):
@@ -452,10 +461,48 @@ def context_cards(ctx, key, c0, vol):
             "<section class='card'><h2>Cross-asset</h2>" + cx_html + "</section></div>")
 
 
-def _page(body, script):
+# Runs in the browser: the page is a static file, so its age is judged when it is viewed, not when it was built.
+# Reload picks up the next scheduled build, unless the trade-plan form has been edited.
+AGE_JS = """(function(){const built=+document.body.dataset.built,box=document.getElementById('age');let edited=false;
+document.addEventListener('input',()=>{edited=true;});
+function tick(){const m=(Date.now()-built)/60000;if(box&&m>%d){document.body.classList.add('stale');
+box.textContent='Numbers from '+new Date(built).toISOString().slice(11,16)+' UTC, '+Math.round(m)+' min old: stale, do not use. Rebuild the board (menu key 6).';}}
+tick();setInterval(tick,30000);setInterval(()=>{if(!edited)location.reload();},300000);})();""" % STALE_MIN
+
+
+def _page(body, script, built=None):
+    built_ms = "" if built is None else f" data-built='{int(pd.Timestamp(built).timestamp() * 1000)}'"
+    if script and built is not None:
+        script = script.replace("</script>", "\n" + AGE_JS + "</script>", 1)
+    refresh = "<meta http-equiv='refresh' content='300'>" if not script and built is not None else ""  # no-number page
     return ("<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
-            f"<title>BTCUSDT Market State Board</title><style>{UI_CSS.read_text(encoding='utf-8')}</style></head>"
-            f"<body><main>{body}</main>{script}</body></html>")
+            f"{refresh}<title>BTCUSDT Market State Board</title><style>{UI_CSS.read_text(encoding='utf-8')}</style></head>"
+            f"<body{built_ms}><main>{body}</main>{script}</body></html>")
+
+
+def collector_status(now, path=DERIVS_DB):
+    """(one plain-text line, ok) about lab/data/derivs_collector.py, read-only. ok=False when the liquidation stream
+    has been silent too long or the last daily sync failed or is overdue. Liquidations are never shown as complete."""
+    path = Path(path)
+    if not path.exists():
+        return "Derivatives collector: no data yet (lab/live/install_derivs_tasks.ps1 not installed?)", False
+    db = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
+    try:
+        last_liq = db.execute("SELECT MAX(recv_ms) FROM liquidations").fetchone()[0]
+        runs = db.execute("SELECT job, symbol, status, MAX(started_ms) FROM sync_log GROUP BY job, symbol").fetchall()
+    finally:
+        db.close()
+    now_ms = pd.Timestamp(now).timestamp() * 1000
+    liq_min = None if last_liq is None else max(0.0, (now_ms - last_liq) / 60_000)   # local vs server clock
+    last_sync = max((r[3] for r in runs), default=None)
+    bad = sorted(f"{j} {s or ''}".strip() + f" {st}" for j, s, st, _ in runs if st != "ok")
+    sync_h = None if last_sync is None else (now_ms - last_sync) / 3_600_000
+    ok = (liq_min is not None and liq_min <= LIQ_SILENT_MIN and sync_h is not None and sync_h <= SYNC_MAX_H and not bad)
+    liq = "no event yet" if liq_min is None else f"last event {liq_min:.0f} min ago"
+    sync = "never" if sync_h is None else f"{sync_h:.0f} h ago" + (f", problems: {', '.join(bad)}" if bad else ", all ok")
+    stopped = "" if liq_min is not None and liq_min <= LIQ_SILENT_MIN else " (stream not running: start the computer task)"
+    return (f"Derivatives collector · liquidation stream {liq}{stopped} (snapshots, not the full feed) · "
+            f"open interest / funding sync {sync}"), ok
 
 
 # ---------------------------------------------------------------- IO
@@ -463,7 +510,8 @@ def live_facts(symbol, raw_dir, now):
     prem = binance._api_json("/fapi/v1/premiumIndex", {"symbol": symbol}, raw_dir)
     fund = binance.fetch_funding_api(symbol, now - pd.Timedelta("4D"), now, raw_dir)
     interval_h = fund.index.to_series().diff().median() / pd.Timedelta("1h")        # real fundingTime spacing, not 8h assumed
-    info = binance._api_json("/fapi/v1/exchangeInfo", {}, raw_dir)
+    # 1.2 MB, only lot sizes are read: one saved copy per UTC day is enough
+    info = binance._api_json("/fapi/v1/exchangeInfo", {}, RAW / "exchangeInfo" / f"{now:%Y%m%d}")
     f = {x["filterType"]: x for x in next(s for s in info["symbols"] if s["symbol"] == symbol)["filters"]}
     return {"funding_rate": float(prem["lastFundingRate"]), "funding_interval_h": float(interval_h),
             "step": float(f["LOT_SIZE"]["stepSize"]), "min_qty": float(f["LOT_SIZE"]["minQty"]),
@@ -474,7 +522,8 @@ def _json(path):
     return json.loads(Path(path).read_text(encoding="utf-8")) if path and Path(path).exists() else None
 
 
-def main():
+def main(auto=False):
+    """auto (scheduled refresh): only latest_*.html is rewritten; no dated page copy, no board.json, no browser."""
     run = pd.Timestamp.now(tz="UTC")
     raw_dir = RAW / run.strftime("%Y%m%d_%H%M%S")
     before = time.time() * 1000
@@ -495,20 +544,21 @@ def main():
         print("DVOL fetch failed:", e)
     events_json = _json(A18 / "events.json")
     ctx = {"now": now, "events": upcoming_events(now), "event_ratios": (events_json or {}).get("events"),
-           "corr": cross_asset({k: b.close for k, b in bars.items()}, now)}
+           "corr": cross_asset({k: b.close for k, b in bars.items()}, now), "collector": collector_status(now)}
     OUT.mkdir(parents=True, exist_ok=True)
     for key, a in ASSETS.items():
         d = compute(bars[key], now, {"clock_offset_ms": offset, **live_facts(a["symbol"], raw_dir / key, now)}, asset=a,
                     dvol=dvol if a.get("har_dvol") else None)
-        (raw_dir / key / "board.json").write_text(json.dumps({k: v for k, v in d.items() if k != "calc"}, default=str), encoding="utf-8")
         page = render(d, _json(a["eval"]), _json(a["monitor"]), _json(a["mom"]), asset=a, key=key, ctx=ctx)
-        (OUT / f"{key}_{now.tz_convert(VN):%Y-%m-%d_%H%M}.html").write_text(page, encoding="utf-8")
+        if not auto:
+            (raw_dir / key / "board.json").write_text(json.dumps({k: v for k, v in d.items() if k != "calc"}, default=str), encoding="utf-8")
+            (OUT / f"{key}_{now.tz_convert(VN):%Y-%m-%d_%H%M}.html").write_text(page, encoding="utf-8")
         (OUT / f"latest_{key}.html").write_text(page, encoding="utf-8")
         print(f"{key}: {'data ok' if d['data_ok'] else 'NO NUMBERS: ' + '; '.join(d['problems'])}")
     print("Board:", OUT / "latest_BTC.html")
-    if hasattr(os, "startfile"):
+    if not auto and hasattr(os, "startfile"):
         os.startfile(OUT / "latest_BTC.html")
 
 
 if __name__ == "__main__":
-    main()
+    main(auto="--auto" in sys.argv)
