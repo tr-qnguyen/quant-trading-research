@@ -59,8 +59,10 @@ Legacy runners are not maintained: some import `research.article3` / `research.a
 
 ## Known limitation
 
-Old backtest results (articles 1–14, trials T00001–T00305) have **not** been re-audited against the foundation audit.
-Until they are, treat them as unverified, neither confirmed nor disproven.
+Articles 1–14 were re-audited on 2026-12-15 (`research/audit_1_14/report.md`): every rerunnable number reproduces,
+later engine fixes move results by ≤ 0.005 R / 0.003 Sharpe, no conclusion changes (13 CONFIRMED, article 9 CONFIRMED
+WITH KNOWN CORRECTION). Their limits stay: bar data only for ICT/order flow, NQ/ES as cash-index proxies, one shared
+in-sample period.
 
 - Monte Carlo G1/G2 (2026-12-09): `research/montecarlo/REPORT.md` (T00323), status ENGINE_READY — STRATEGY_NOT_VALIDATED. Active scope BTC, NQ, ES; GOLD kept as history only.
 

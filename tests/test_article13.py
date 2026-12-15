@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -141,3 +143,10 @@ def test_next_ny_open_handles_dst():
     got = next_ny_open(t).strftime("%Y-%m-%d %H:%M").tolist()
     # winter EST 14:30 UTC, summer EDT 13:30 UTC; exactly at the open -> next day; DST starts 2024-03-10
     assert got == ["2024-01-11 14:30", "2024-07-11 13:30", "2024-07-12 13:30", "2024-03-10 13:30"]
+
+
+def test_in_sample_report_leaves_out_the_holdout_trials():
+    from research.article13.run import STRATEGY, in_sample_layer1
+    log = pd.read_csv(Path(__file__).parents[1] / "research" / "trials.csv")
+    ids = in_sample_layer1(log[log.strategy == STRATEGY]).trial_id
+    assert list(ids) == [f"T00{n}" for n in range(101, 113)]

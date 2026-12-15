@@ -1,60 +1,121 @@
-# Quant trading research — BTC perpetual futures
+# Quant trading research — does it have an edge after costs?
 
-> **Current scope (2026-12-09):** BTC, NQ, ES and GOLD only. ETH/SOL and the ICT articles are legacy (`research/legacy/`, see
-> `research/INDEX.md`). Current state of the research foundation: `research/foundation/REPORT.md`. The findings table below is
-> historical; old backtests have not yet been re-audited.
+A one-person research and backtesting system for Binance USDⓈ-M perpetual futures (BTCUSDT; Nasdaq-100 and gold as
+research markets). It is built to answer one question honestly: **does a trading idea have a real edge after fees,
+slippage and funding, or does it only look good in a backtest?**
 
-A research and backtesting framework for Binance USDⓈ-M perpetual futures (BTC first, ETH and SOL as out-of-sample
-checks), built to answer one question honestly: **does a strategy have a real edge after costs, or does it only
-look good in a backtest?**
+The answer so far is *no* for every directional idea tested, and that is the point of the repository: a
+reproducible process that can say no. What did survive is on the risk side: volatility forecasts, price ranges and a
+cost model, which now drive a live "Market State Board" used for paper trading.
 
-Every test is declared in writing before it is run, every run is logged, and a year of data is locked away as a
-holdout that has not been opened yet.
+**In numbers:**
+- 25 research articles.
+- 374 logged trials, failed runs included. None is ever deleted or edited.
+- 703 tests.
+- One locked holdout year, opened once.
+- Articles 1–14 re-audited on 2026-12-15 (see below).
 
-## Main findings
+## What the research found
+
+Each article has a `design.md` written before any result, a `run.py` that rebuilds the report, and a `report.md`.
+All results are NET of costs unless marked GROSS.
 
 | # | Question | Result |
 |---|---|---|
-| 1–4 | Does a popular discretionary price-action method (ICT fair value gaps, liquidity sweeps, trend filter, wide stops, reaction entries), written as exact rules, have positive expected value after costs? | **No.** 77 trials on BTC, ETH and SOL; no configuration has a significant positive mean net R after costs, and the best-looking ones rest on a handful of outlier trades |
-| 5 | Does bar-level order flow (delta, CVD, absorption, volume profile) predict the next 15 min – 4 h? | **No.** 0 of 8 pre-declared hypotheses significant |
-| 6 | Does tick-level order flow (footprint imbalances, stacked imbalances, large-trade "bubbles", delta divergence) from ~34 GB of BTC aggTrades predict price? | **No.** 0 of 10 significant (0 of 18 with article 5) |
-| 8 | Can EWMA, GARCH(1,1) or HAR-RV forecast tomorrow's volatility better than a 30-day average? | **Yes.** EWMA beats the baseline on BTC (Diebold–Mariano, Holm p = 0.025) and on ETH and SOL; GARCH is well calibrated (4.6% of days beyond 2σ) |
-| 9 | Does daily time-series momentum, sized by the GARCH forecast, beat buy & hold? | **No.** BTC Sharpe 0.43 vs 0.55 (Holm p = 0.37). Volatility targeting cut the max drawdown from −68% to −46% (observed, not a declared test) |
+| 1–4 | Do ICT fair-value-gap setups (trend filter, wide stops, ETH/SOL replication, reaction entry), written as exact rules, have positive expected value? | **No.** 77 trials; best BTC variant (+0.08 R) did not replicate on ETH/SOL (−0.005 R, p 0.59). Costs ≈ 0.2 R per trade at tight stops |
+| 5–6 | Does bar-level or tick-level order flow (delta, CVD, absorption, footprint, large-trade bubbles) predict 15 min – 4 h returns? | **No.** 0 of 18 declared tests significant after Holm; every effect is below the 12 bps round-trip cost |
+| 7 | Failed breakouts at the value area with order-flow confirmation | **No**, negative even GROSS (archived) |
+| 8 | Can EWMA, GARCH(1,1) or HAR-RV forecast next-day volatility better than a 30-day average? | **Yes.** EWMA beats the baseline (Diebold–Mariano, Holm p 0.025); HAR has the lowest QLIKE |
+| 9 | Daily time-series momentum sized by GARCH | **No** edge (Sharpe 0.43 vs buy & hold 0.55); volatility targeting cut drawdown −68% → −46% (observed) |
+| 10–11 | Order flow for execution timing; the owner's H4 trend-cycle rule | **No** (archived) |
+| 12 | Daily momentum with fixed 2% risk per trade on NQ, ES, BTC | **No** (NQ p 0.51, ES p 0.35, BTC p 0.087) |
+| 13 | Multi-horizon momentum + structure stops on BTC, NQ, ES | **No.** 0 of 12 variants after Holm; independent loop re-implementation matched all 1,525 trades; holdout also negative |
+| 14 | Liquidity-breakout / absorption event study (no order book) | **No.** 0 of 18; order-book step blocked on data |
+| 15 | Seven volatility models on BTC, NQ, ES, gold | BTC and gold keep EWMA; NQ/ES move to GJR-GARCH |
+| 16 | Volatility-based risk management (H1-R) | Preregistered, awaiting sign-off |
+| 17–18 | Market State Board: seasonal volatility, filtered historical simulation for BTC, QQQ, gold | Seasonal σ beats σ√t at all 6 horizons; Monte Carlo calibrated to ~4 h |
+| 19 | HAR and Deribit DVOL for the board's σ | **Adopted**: HAR + DVOL beats seasonal EWMA |
+| 20–23 | HAR-scaled paths, extreme-value tails, block bootstrap, corrected EVT | Board keeps its model; its measured errors are printed on the board |
+| 24 | Best-quote order flow on bookTicker | Draft, not run |
+| 25 | ML plan evaluator: logistic regression for P(target before stop) vs the board's simulation | **Rejected**: worse log loss than the simple model in both brackets (0.374 vs 0.362) |
 
-In total **97 trials** are logged. A few further experiments were dropped and are not published here, but their
-trials stay in the log and count for multiple testing.
+Full index: `research/INDEX.md`. Project log: `SPEC.md` section 10.
 
 ## Method
 
-- **No look-ahead:** a signal computed at the close of bar *t* trades at the open of bar *t+1*. A checker reruns
-  each signal function on truncated data and fails if any earlier decision changes.
-- **Realistic execution:** taker fees, slippage, real funding rates at their real times, stops triggered on the mark
-  price, liquidation and margin checks.
-- **Pre-registration:** each article starts with `design.md` (hypothesis, data, rules, test, decision rule), written
-  before any result was computed.
-- **Statistics:** moving-block bootstrap, Diebold–Mariano tests with Newey–West variance, Holm correction for
-  multiple testing, in-sample / out-of-sample splits.
-- **Trial registry:** every backtest run, failed ones included, is appended to `research/trials.csv` with its
-  parameters, data hash, cost settings, and GROSS and NET results. Rows are never edited or deleted.
-- **Locked holdout:** data from 2025-12-03 on is excluded by the only data reader (`lab.data.store.load`). It is to
-  be opened exactly once, for the final test of a final strategy.
+- **No look-ahead:** a signal computed at the close of bar *t* trades at the open of bar *t+1*.
+  `assert_no_lookahead` reruns each signal on truncated data and fails if any earlier decision changes.
+  This check caught a real bug: a microsecond/nanosecond comparison that let take-profit use a future price level.
+- **Realistic execution:**
+  - taker and maker fees;
+  - entry slippage, and stop slippage that grows with volatility;
+  - stops triggered on the mark price and filled with a gap rule;
+  - same-bar stop/target counted as the stop;
+  - real funding rates at their real times (no assumed 8 h);
+  - isolated-margin liquidation, with a buffer rule.
+- **Pre-registration:** hypothesis, data, rules and decision rule are written before any result. From article 21 on,
+  the design file is SHA-256 hashed into `research/journal/prereg_registry.csv` before data is touched, and a test
+  fails if a hashed file changes.
+- **Statistics:**
+  - moving-block bootstrap over several block lengths, reporting the widest interval;
+  - Diebold–Mariano with Newey–West variance;
+  - Holm correction within each declared family;
+  - t ≈ 3 as reference (Harvey–Liu–Zhu);
+  - purged expanding walk-forward;
+  - log loss, Brier score and reliability tables for probabilities.
+- **Trial registry:** every run is appended to `research/trials.csv` with:
+  - parameters and data hash;
+  - cost settings;
+  - GROSS and NET results.
+  The count is used when judging any result.
+- **Holdout:** 2025-12-03 → 2026-12-02 was locked by the only data reader (`lab.data.store.load`) and opened once, on
+  2026-12-07, for the frozen rules of articles 13–14 (`research/holdout_opening.md`). Clean BTC data now means data
+  recorded after 2026-12-08.
+
+## Re-audit of articles 1–14 (2026-12-15)
+
+Every old article was rerun from its logged parameters in a separate git worktree (`research/audit_1_14/report.md`).
+Each trade was compared with the saved trade logs, and each report with the published one. Summary:
+
+- Articles 1–7, 10, 11, 13 and 14 reproduce **every trade or every number** they published.
+- Article 8 is unchanged except for third-digit GARCH values (decisions identical).
+- Two later engine fixes move results by at most 0.005 R per trade (funding window, all 77 ICT trials) and 0.003
+  Sharpe (stop slippage, article 12). Article 9's funding fix was already measured (≤ 0.002 Sharpe).
+- No conclusion changes.
+- One reporting defect was fixed: article 13's in-sample report picked up holdout trials when regenerated.
+
+## Live tools (no orders are ever sent)
+
+- **Market State Board** (`lab/live/board.py`, rebuilt every 15 min) for BTCUSDT, QQQUSDT and XAUUSDT. It shows:
+  - a 10-check data gate;
+  - volatility by horizon;
+  - simulated price ranges, plus the stop-first / target-first probability of a planned trade;
+  - the full cost model (fees, stop slippage, funding);
+  - a live-price button, in its own app window.
+- **Paper journal** (`lab/live/paper.py`):
+  - plans are logged before the outcome;
+  - plans are settled on Binance 1-minute bars with mark-price stops and real funding.
+- **Collectors:**
+  - BTC L2 order book (self-recorded, budgeted to 50 GB);
+  - open interest, funding and liquidations;
+  - each dataset has a health report.
 
 ## Repository layout
 
 ```
 lab/                 shared code
-  data/              downloads (Binance, Yahoo), quality checks, processed-data store with the holdout lock
-  signals/           ICT setups, market structure, order flow, volatility models, momentum
+  data/              downloads (Binance, Yahoo, Deribit, Dukascopy), data gate, L2 recorder, store with holdout lock
+  signals/           market structure, volatility models, momentum, order flow, ICT setups (legacy)
   backtest/          trade engine, daily weight backtest, trial registry
-  validation/        bootstrap, Holm, look-ahead checker
+  validation/        bootstrap, Holm, Diebold–Mariano, look-ahead checker
+  live/              board, paper journal, pre-session report
 research/
-  articleN/          run.py, design.md (declared beforehand), report.md (results)
-  trials.csv         every trial
-  trades/            trade log of each trial
-  data_quality/      data-quality reports
-  dashboard/         data behind the results dashboard
-tests/               pytest suite (182 tests)
-SPEC.md              full specification and project log
+  articleN/          design.md (declared first), run.py, report.md
+  trials.csv         every trial; trades/ holds trade logs
+  journal/           owner guides (Vietnamese), preregistration registry, paper journal
+  legacy/            finished ICT and order-flow articles (2–6)
+tests/               pytest suite
+SPEC.md              specification and project log (Vietnamese)
 ```
 
 ## Reproduce
@@ -65,11 +126,12 @@ Python 3.11+.
 pip install -r requirements.txt
 python -m lab.data.download --symbol BTCUSDT --interval 1h --start 2021-01-01
 pytest -q
-python -m research.article9.run      # rebuilds one article's report from the logged trials
+python -m research.article8.run      # rebuilds one article's report
+python -m lab.live.board             # builds the board pages
 ```
 
-Raw and processed data are not in the repository; article 6 also needs the aggTrades archive
-(`python -m lab.data.aggtrades --symbol BTCUSDT`, about 34 GB).
+Raw and processed data are not in the repository. Every dataset is free: Binance Vision, the Binance and Deribit
+public APIs, Yahoo and Dukascopy.
 
 ## Operations (research platform, no live trading)
 
@@ -124,5 +186,9 @@ outcomes come from Binance 1-minute bars (mark-price stops, real funding events)
 
 ## Status
 
-No strategy tested so far has shown a tradable edge after costs, and the holdout remains unopened. The positive
-result is on risk, not return: next-day volatility is forecastable, and sizing positions by it reduces drawdowns.
+Frozen as version 1 (2026-12-15) for months of paper trading.
+
+- No directional strategy tested has shown a tradable edge after costs.
+- The positive results are on risk: volatility is forecastable, the board's ranges are calibrated to about 4 h, and
+  its measured errors beyond that (tails heavier than simulated) are printed next to the numbers.
+- The next clean evidence is forward data: the paper journal and the self-recorded order book.

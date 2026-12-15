@@ -167,10 +167,15 @@ def run_holdout():
     return out
 
 
+def in_sample_layer1(log):
+    """Layer-1 trials of the in-sample report; the 2026-12-07 holdout trials have their own report."""
+    return log[log.params.str.contains('"layer": 1') & ~log.params.str.contains('"period": "holdout"')]
+
+
 def report():
     log_all = pd.read_csv(ROOT / "trials.csv")
     log_all = log_all[log_all.strategy == STRATEGY]
-    log = log_all[log_all.params.str.contains('"layer": 1')]
+    log = in_sample_layer1(log_all)
     rows = {}
     for tid, p in zip(log.trial_id, log.params):
         p = json.loads(p)
